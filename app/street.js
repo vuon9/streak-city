@@ -45,7 +45,7 @@ function onLoop(p, a, b, r, s) {
   return p;
 }
 const PLAIN = { blocks: { car: 3, bus: 0.3 }, ring: { car: 8, bus: 2 }, people: { person: 12 } };
-export function street(scene, theme, blocks, half, outer) {  // blocks: centres of the 12 months; half and outer: half sizes of one block and of the city
+export function street(scene, theme, blocks, half, outer, loop) {  // blocks: centres of the 12 months; half and outer: half sizes of one block and of the city; loop: the way around it all, for the train or `street.loop`
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
   const set = { ...PLAIN, ...theme.street }, paint = { car: ['#f4f4f0', '#2d3440', '#b9c0c6', '#c8372d', '#2f66a8', '#e9e2d0'], person: ['#d9483b', '#2f6db5', '#f1c12f', '#f4f1e8', '#3f9a6b', '#7a5bb0', '#e58a3a', '#38424f'], ...set.paint };
   const all = {}, put = (kind, o) => (all[kind] ??= []).push({ ...o, hop: rnd() * 6 });
@@ -61,7 +61,7 @@ export function street(scene, theme, blocks, half, outer) {  // blocks: centres 
     for (const kind of NARROW) { const n = many(set.blocks[kind] ?? 0); for (let i = 0; i < n; i++) { const gap = 0.12 + (kind === 'scooter' ? rnd() * 0.18 : 0.06), L = lengthOf(half[0] + gap, half[1] + gap, 0.3); put(kind, { cx, cz, A: half[0] + gap, B: half[1] + gap, r: 0.3, d: dir, v: 1.5 * SLOW[kind] * (kind === 'scooter' ? 0.85 + rnd() * 0.3 : 1), s: ((i + rnd() * 0.6) / n) * L }); } }
     for (const [kind, share] of Object.entries(set.people)) for (let i = 0, n = Math.round((share / walkers) * crowd); i < n; i++) { const gap = -0.19 + rnd() * 0.2; put(kind, { cx, cz, A: half[0] + gap, B: half[1] + gap, r: 0.15, d: rnd() < 0.5 ? 1 : -1, v: 1.5 * SLOW[kind] * (0.75 + rnd() * 0.5), s: rnd() * 40, y: 0.12 }); }
   }
-  lane(expand(set.ring, () => true), 0, 0, outer, 1.15, 0.9, -dir);
+  lane(expand(set.ring, () => true), 0, 0, outer, 1.15, 0.9, -dir); lane(expand(set.loop, () => true), 0, 0, loop, 0, loop[2], dir);
   const body = new THREE.MeshLambertMaterial({ vertexColors: true });
   // only the white parts take the paint, so skin, tyres and leaf hats keep their own colour
   body.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <color_vertex>', 'vColor = color; if (min(color.r, min(color.g, color.b)) > 0.99) vColor *= instanceColor;'); };

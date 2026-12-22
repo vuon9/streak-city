@@ -6,7 +6,7 @@ I wanted something that lets people praise two things at once: their place, and 
 
 ### [Build your city](https://vuon9.github.io/streak-city/)
 
-![Da Nang at night, with moving water, cars and a train: a year of commits as towers, with the Dragon Bridge breathing fire behind them](images/da-nang.webp)
+![Da Nang at night, turning slowly: a year of commits as towers, with the Dragon Bridge breathing fire behind them](images/da-nang.webp)
 
 ## How a year becomes a city
 
@@ -53,6 +53,12 @@ jobs:
         with:
           city: da-nang      # any city above, in small letters with dashes
           picture: flat      # flat, or skyline for the 3D one
+```
+
+The 3D picture can show another side of your city, come closer, and turn slowly, a few degrees left and right. Add one more line under `with`, with any of these choices:
+
+```yaml
+          choices: side-left zoom-closer motion-sway   # side-left, side-right or side-back
 ```
 
 The picture appears at the top of your README, between two `streak-city` comments. Move the comments to move the picture. The pictures themselves live in a branch named `streak-city`, so your main branch stays clean.

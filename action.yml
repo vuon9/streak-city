@@ -14,7 +14,7 @@ inputs:
     description: skyline (3D) or flat. Shows that picture at the top of README.md. Leave it out to keep README.md as it is.
     default: ''
   choices:
-    description: Other choices, written like the buttons under Customise, such as colors-month names-off height-low
+    description: Other choices, written like the buttons of the page, such as colors-month names-off height-low. For the 3D picture also side-left, side-right or side-back, zoom-closer, and motion-sway for a city that turns slowly a few degrees left and right
     default: ''
 runs:
   using: composite

@@ -266,7 +266,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   add(new THREE.PlaneGeometry(br - bl, bf - bb).rotateX(-Math.PI / 2), mat.water, (bl + br) / 2, -1.2, (bb + bf) / 2);
   if (T.beach) scene.add(beach(mat.land, coast));
   if (dry.length) { const [l, r, b, f] = coast; add(slab(r - l - 0.2, f - b - 0.2, 6, 1.17), mat.park, (l + r) / 2, -1.2, (b + f) / 2); }   // grass between the city and the edge
-  add(slab(65, 36, 6, 1.2), mat.land, 0, -1.2, 0); add(slab(43, 29, 2, 0.03), mat.road, 0, 0, 0);
+  add(slab(65, 36, 6, 1.2), mat.land, 0, -1.2, 0); add(T.line ? slab(43, 29, 2, 0.03) : slab(46.8, 32.8, 4.6, 0.03), mat.road, 0, 0, 0);
   for (let m = 0; m < 12; m++) { const [x, z] = origin(m); mat['plot' + m] = std({}); add(slab(DW + 0.3, DD + 0.3, 0.35, 0.1), mat['plot' + m], x, 0.02, z); }
   // month names, three ways. Street: painted on the road, stretched like real road markings so they read from a low angle.
   const street = new THREE.Group(), faded = new THREE.Group(), plates = new THREE.Group(); scene.add(street, faded, plates);
@@ -315,14 +315,13 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     }
   }
   T.landmarks(kit);
-  // loop line, at street level so it does not hide the month names
+  // loop line, at street level so it does not hide the month names; in a city without trains the road is wider and vehicles drive there
   const track = new THREE.CurvePath(), V = (x, z) => new THREE.Vector3(x, 1.25, z), [LX, LZ, R] = [22.7, 15.7, 4];
   [[V(-LX + R, LZ), V(LX - R, LZ), V(LX, LZ)], [V(LX, LZ - R), V(LX, -LZ + R), V(LX, -LZ)], [V(LX - R, -LZ), V(-LX + R, -LZ), V(-LX, -LZ)], [V(-LX, -LZ + R), V(-LX, LZ - R), V(-LX, LZ)]].forEach(([a, b, c], i, all) => { track.add(new THREE.LineCurve3(a, b)); track.add(new THREE.QuadraticBezierCurve3(b, c, all[(i + 1) % 4][0])); });
   const rail = track.getSpacedPoints(180);
-  rail.forEach((p, i) => { const q = rail[(i + 1) % rail.length]; if (p.distanceTo(q) > 0.01) beam([p.x, 0.08, p.z], [q.x, 0.08, q.z], 0.34, '#aeb6bb'); });
-  const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.44, 0.5, 1.35), std({ color: T.line.body }), 20), stripe = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.14, 1.36), new THREE.MeshBasicMaterial({ color: T.line.stripe }), 20), glass = new THREE.InstancedMesh(new THREE.BoxGeometry(0.455, 0.15, 1.1), new THREE.MeshBasicMaterial({ color: '#2b3a48' }), 20);
-  for (const o of [cars, stripe, glass]) { o.frustumCulled = false; scene.add(o); }
-  const life = streetLife(scene, T, MONTHS.map((_, m) => origin(m)), [DW / 2 + 0.15, DD / 2 + 0.15], [origin(3)[0] + DW / 2 + 0.15, origin(8)[1] + DD / 2 + 0.15]); onMode((mode) => life.night(mode === 'night'));
+  if (T.line) rail.forEach((p, i) => { const q = rail[(i + 1) % rail.length]; if (p.distanceTo(q) > 0.01) beam([p.x, 0.08, p.z], [q.x, 0.08, q.z], 0.34, '#aeb6bb'); });
+  const wagons = T.line ? [[0.44, 0.5, 1.35, std({ color: T.line.body }), 0.5], [0.46, 0.14, 1.36, new THREE.MeshBasicMaterial({ color: T.line.stripe }), 0.36], [0.455, 0.15, 1.1, new THREE.MeshBasicMaterial({ color: '#2b3a48' }), 0.58]].map(([w, h, d, m, y]) => { const o = new THREE.InstancedMesh(new THREE.BoxGeometry(w, h, d), m, 20); o.frustumCulled = false; scene.add(o); return [o, y]; }) : [];
+  const life = streetLife(scene, T, MONTHS.map((_, m) => origin(m)), [DW / 2 + 0.15, DD / 2 + 0.15], [origin(3)[0] + DW / 2 + 0.15, origin(8)[1] + DD / 2 + 0.15], [LX, LZ, R]); onMode((mode) => life.night(mode === 'night'));
   // a crane over the days still to come, unless the year is complete
   if (days.at(-1).n === null) { const s = sites[Math.min(days.length - 1, days.findIndex((d) => d.n === null) + 4)], x = s.x, z = s.z, Y = '#3f7fd0'; box(x, 0.1, z, 0.24, 5.4, 0.24, Y); beam([x - 1.5, 5.5, z], [x + 3.6, 5.5, z], 0.2, Y); beam([x, 6.4, z], [x + 3.4, 5.6, z], 0.06, Y); beam([x, 6.4, z], [x - 1.4, 5.6, z], 0.06, Y); beam([x, 5.4, z], [x, 6.4, z], 0.16, Y); beam([x + 2.6, 5.5, z], [x + 2.6, 2.6, z], 0.04, '#444'); box(x - 1.4, 4.9, z, 0.5, 0.5, 0.4, '#8b959d'); }
 
@@ -371,7 +370,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     T.monthColors.forEach((h, m) => { const p = mat['plot' + m], own = colors === 'month'; p.color.set(own ? h : c.plot); if (own) p.color.lerp(C('#f4f8ff'), 0.3); p.emissive.set(own && mode === 'night' ? h : '#000').multiplyScalar(0.28); });
     for (const k of ['water', 'land', 'road', 'park']) mat[k].color.set(c[k]); mat.pool.color.set(pondColour(c));
     mat.wall.emissiveIntensity = c.win; mat.glow.emissiveIntensity = c.win * 0.6; mat.sign.color.setScalar(c.neon); mat.pink.color.set(c.quiet); mat.fir.color.set(c.trees);
-    mat.solid.emissive.set(c.glow); glass.material.color.set(mode === 'night' ? '#d6ebff' : '#2b3a48');
+    mat.solid.emissive.set(c.glow); wagons[2]?.[0].material.color.set(mode === 'night' ? '#d6ebff' : '#2b3a48');
     sun.color.set(c.sun); sun.intensity = c.sunI; hemi.color.set(c.hemiSky); hemi.groundColor.set(c.hemiGround); hemi.intensity = c.hemi;
     earth.paint(mode === 'night');
     paintSky(c, low, top);
@@ -385,32 +384,40 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   // the whole block fits the picture from every side: its corners and the tops of its buildings decide the distance
   const middle = new THREE.Vector3((bl + br) / 2, 3, (bb + bf) / 2), outline = [bl, br].flatMap((x) => [bb, bf].flatMap((z) => [BOTTOM, 0].map((y) => new THREE.Vector3(x, y, z))));
   scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.parent === earth.group) return; const p = o.geometry.attributes.position, v = new THREE.Vector3(); if (!p) return; for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y > 6 && cuts.every((c) => c.distanceToPoint(v) > 0)) outline.push(v.clone()); } });
+  const sights = [...outline.slice(8), ...[-LX, LX].flatMap((x) => [-LZ, LZ].map((z) => new THREE.Vector3(x, 0, z)))];   // the city and everything tall, without the edges of the block
   const AIR = 0.08;                                        // how far the block stands below the middle, as a share of the picture, so the mountains and the sky show above it
   const VIEWS = { skyline: [1.33, 0.55], above: [0.42, 0] };
-  function place(d, back = 1, wide = 0.92) {                            // d: the direction to look from
+  function place(d, back = 1, wide = 0.92, fit = outline) {             // d: the direction to look from; fit: the points that must be in the picture
     const x = new THREE.Vector3(0, 1, 0).cross(d).normalize(), y = d.clone().cross(x), h = Math.tan((cam.fov * Math.PI) / 360) * (view === 'above' ? 0.9 : 0.96 - 2 * AIR), w = Math.tan((cam.fov * Math.PI) / 360) * wide * cam.aspect, q = new THREE.Vector3();
     let far; for (let k = 0; k < 4; k++) {                     // four rounds bring the block to the middle of the height
-      far = Math.max(...outline.map((p) => { q.subVectors(p, middle); return q.dot(d) + Math.max(Math.abs(q.dot(x)) / w, Math.abs(q.dot(y)) / h); }));
-      const ups = outline.map((p) => { q.subVectors(p, middle); return q.dot(y) / (far - q.dot(d)); }); middle.y += ((Math.max(...ups) + Math.min(...ups)) / 2) * far;
+      far = Math.max(...fit.map((p) => { q.subVectors(p, middle); return q.dot(d) + Math.max(Math.abs(q.dot(x)) / w, Math.abs(q.dot(y)) / h); }));
+      const ups = fit.map((p) => { q.subVectors(p, middle); return q.dot(y) / (far - q.dot(d)); }); middle.y += ((Math.max(...ups) + Math.min(...ups)) / 2) * far;
     }
     cam.position.copy(d).multiplyScalar(far * back).add(middle); ctl.target.copy(middle);
   }
   const from = (v) => new THREE.Vector3().setFromSphericalCoords(1, ...VIEWS[v]);
   function setView(v) { view = v; lift(); place(from(v), zoom); if (v === 'above') ctl.autoRotate = false; ctl.update(); ask(); }
-  const fit = (z) => Math.min(1.6, Math.max(0.3, z));
-  let goal = 1, gliding = 0;
-  function zoomTo(z) {                                     // eases to the new distance, or jumps there for people who asked for less motion
-    goal = z; if (gliding) return; let then = performance.now();
-    const step = () => { const now = performance.now(), k = goal / zoom, end = still || Math.abs(k - 1) < 0.003, next = end ? goal : zoom * k ** (1 - Math.exp((then - now - 8) / 70)); then = now; cam.position.sub(ctl.target).multiplyScalar(next / zoom).add(ctl.target); zoom = next; gliding = end ? 0 : requestAnimationFrame(step); ask(); };
+  const fit = (z) => Math.min(1.6, Math.max(0.12, z));
+  let goal = 1, gliding = 0, aim = ctl.target;
+  const near = () => host.parentElement.classList.toggle('near', zoom < 0.6);   // the title makes way for the city
+  // Eases to the new distance, or jumps there for people who asked for less motion. Closer goes towards `at`, the place under the mouse; back out goes to the middle again.
+  function zoomTo(z, at = ctl.target) {
+    goal = z; aim = at.clone(); if (gliding) return; let then = performance.now();
+    const step = () => { const now = performance.now(), k = goal / zoom, end = still || Math.abs(k - 1) < 0.003, next = end ? goal : zoom * k ** (1 - Math.exp((then - now - 8) / 70)); then = now; const from = cam.position.clone().sub(ctl.target); if (next < zoom) ctl.target.sub(aim).multiplyScalar(next / zoom).add(aim); else if (zoom < 1) ctl.target.sub(middle).multiplyScalar(Math.max(0, (1 - next) / (1 - zoom))).add(middle); cam.position.copy(from).multiplyScalar(next / zoom).add(ctl.target); zoom = next; near(); gliding = end ? 0 : requestAnimationFrame(step); ask(); };
     step();
   }
   const zoomBy = (k) => zoomTo(fit((gliding ? goal : zoom) * k));
   // The mouse wheel and the trackpad zoom, a pinch too. data-wheel marks a larger area, so it also works over the text and buttons in it.
   const quiet = new AbortController();
   (host.closest('[data-wheel]') ?? renderer.domElement).addEventListener('wheel', (e) => {
-    e.preventDefault(); if (e.deltaY) zoomTo(fit((gliding ? goal : zoom) * Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0015))));
+    e.preventDefault(); if (e.deltaY) zoomTo(fit((gliding ? goal : zoom) * Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0015))), under(e));
   }, { passive: false, signal: quiet.signal });
 
+  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -2);
+  function under(e) {                                      // the place in the city under the mouse
+    const b = renderer.domElement.getBoundingClientRect(); mouse.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(mouse, cam);
+    const p = ray.ray.intersectPlane(floor, new THREE.Vector3()); return p && inside(p.x, p.z) ? p : ctl.target;
+  }
   // hover and tap
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#2b50e0' })); frame.visible = false; scene.add(frame);
   function show(s) { frame.material.color.set(mode === 'night' ? '#6fd6ff' : '#2b50e0'); if (names === 'faded') setNames(names, s ? s.m : -1); frame.visible = !!s; if (s) { const h = s.h + 0.2; frame.scale.set(s.w, h, 1.14); frame.position.set(s.x, 0.12 + h / 2, s.z); } ask(); }
@@ -423,7 +430,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   for (const [name, fn] of [['pointermove', (e) => { if (!e.buttons) probe(e); }], ['pointerup', probe], ['pointerleave', () => { show(null); onPick(null); }]]) renderer.domElement.addEventListener(name, fn, { signal: quiet.signal });
 
   const L = track.getLength(), o3 = new THREE.Object3D();
-  function trains(t) { life.move(t); float(t); for (let i = 0; i < 20; i++) { const u = (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1, p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, 0.5, p.z); o3.lookAt(p.x + g.x, 0.5, p.z + g.z); o3.updateMatrix(); cars.setMatrixAt(i, o3.matrix); o3.position.y = 0.36; o3.updateMatrix(); stripe.setMatrixAt(i, o3.matrix); o3.position.y = 0.58; o3.updateMatrix(); glass.setMatrixAt(i, o3.matrix); } for (const o of [cars, stripe, glass]) o.instanceMatrix.needsUpdate = true; }
+  function trains(t) { life.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1, p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
   const up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
   function draw() {
     const az = Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z), off = az - VIEWS.skyline[1];
@@ -449,9 +456,9 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   setTimeout(() => Promise.all([renderer.compileAsync(sky, eye), renderer.compileAsync(scene, cam)]).then(() => { if (gone) return; ready = true; last = performance.now(); renderer.shadowMap.needsUpdate = true; onReady?.(); if (!on) draw(); }));
   const pose = () => [cam.position.clone(), ctl.target.clone(), zoom, ctl.autoRotate], setPose = ([p, t, z, turning]) => { cam.position.copy(p); ctl.target.copy(t); zoom = z; ctl.autoRotate = turning; ctl.update(); ask(); };
   // a still of the skyline view for the README, drawn with the same choices as the page
-  function capture(w = 1680, h = 720) {
+  function capture(turn = 0, close = false, w = 1680, h = 720) {
     const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, was = view, look = ctl.target.clone(); frame.visible = false; view = 'skyline'; const g = grow.value; grow.value = 99; renderer.shadowMap.needsUpdate = true;
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; place(from('skyline'), 1, 0.7); cam.lookAt(middle); cam.updateProjectionMatrix(); draw(); view = was;
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); draw(); view = was;
     const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, 0, 0);
     [cam.aspect, cam.fov] = [keep[2], keep[3]]; cam.position.copy(keep[0]); cam.quaternion.copy(keep[1]); ctl.target.copy(look); lift(); frame.visible = fr; grow.value = g; renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(keep[4]); renderer.setSize(host.clientWidth, host.clientHeight); draw(); return out;
@@ -461,5 +468,5 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     gone = true; run(false); cancelAnimationFrame(once); cancelAnimationFrame(gliding); quiet.abort(); size.disconnect(); seenBy.disconnect(); ctl.dispose(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView: (v) => { zoom = goal = 1; setView(v); }, zoomBy, run };
+  return { get ready() { return ready; }, edges, rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView: (v) => { zoom = goal = 1; near(); setView(v); }, zoomBy, run };
 }

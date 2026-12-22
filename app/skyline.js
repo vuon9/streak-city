@@ -1,6 +1,14 @@
 // The flat README picture: one tower per week, one lit window per commit.
 import { MONTHS } from './data.js';
 const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const train = (c) => [0, 25, 50, 75, 100].map((x) => `<path fill="${c.body}" d="M${x} 0h24v9h-24z"/><path fill="${c.stripe}" d="M${x} 6h24v2h-24z"/><path fill="${c.glass}" d="M${x + 3} 2h18v2.600h-18z"/>`).join('');
+function traffic({ bus, taxi, scooter }, mode) {             // for a city without trains: scooters, taxis and a bus, driving to the right
+  const wheels = (...at) => at.map((x) => `<circle cx="${x}" cy="8.800" r="1.900" fill="#1d2329" stroke="#aab6bf" stroke-width=".7"/>`).join(''), lamp = (x, y) => (mode === 'night' ? `<circle cx="${x}" cy="${y}" r="1.100" fill="#fff0b0"/>` : ''), glass = '#26333f';
+  const big = (x, c) => `<path fill="${c}" d="M${x}-2h33q2 0 2 3v8h-35z"/><path fill="${glass}" d="M${x + 2} 0h23v4h-23zM${x + 27} 0h6l1 5h-7z"/>${wheels(x + 7, x + 28)}${lamp(x + 34, 7)}`;
+  const small = (x, c) => `<path fill="${c}" d="M${x} 9v-4l4-.700 3-4.300h7l4 4.300 4 1v3.700z"/><path fill="${glass}" d="M${x + 5.5} 4.300l2.300-3.300h5.200l3 3.300z"/>` + wheels(x + 5, x + 17) + lamp(x + 21.5, 6);
+  const ride = (x, c) => `${wheels(x + 2, x + 11)}<path fill="${c}" d="M${x} 7l2-2.500h5l1 1.500h1.500l-.5-4.500h1.800l1.200 6h-3l-1 1h-5z"/><path fill="#e9edf0" d="M${x + 3.5} 4.500l.5-5h3l1 2.200 2.500.8-.4 1.300-3.100-.6v1.300z"/><circle cx="${x + 5.8}" cy="-2" r="1.900" fill="${c}"/>${lamp(x + 11.5, 3.5)}`;
+  const s = (i) => scooter[i % scooter.length]; return ride(0, s(0)) + ride(16, s(1)) + small(34, taxi[0]) + ride(61, s(2)) + big(80, bus[0]) + ride(120, s(3)) + ride(135, s(4)) + small(154, taxi[1]);
+}
 export function skylineSVG(days, mode, who, theme, colors = 'original', names = 'street') {
   const YEAR = days[0].iso.slice(0, 4), T = theme.flat, c = T.look[mode], MONTH_COLORS = theme.monthColors, W = 840, H = 300, G = 258, r = (v) => +v.toFixed(1);
   const weeks = [];
@@ -32,13 +40,13 @@ export function skylineSVG(days, mode, who, theme, colors = 'original', names = 
     }
   });
   let far = `M0 ${G}`; for (let i = 0; i < 30; i++) far += `V${G - 24 - ((i * 37) % 11) * 4}h28`; far += `V${G}z`;
-  let car = ''; for (let i = 0; i < 5; i++) car += `<path fill="${T.line.body}" d="M${i * 25} 0h24v9h-24z"/><path fill="${T.line.stripe}" d="M${i * 25} 6h24v2h-24z"/><path fill="${T.line.glass}" d="M${i * 25 + 3} 2h18v2.600h-18z"/>`;
+  const line = T.line ? train(T.line) : traffic(theme.street.paint, mode);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${total} commits in ${YEAR} drawn as a ${theme.city} skyline, one tower per week">
-<style>text{font:600 11px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:${c.label}}.t{animation:t 16s linear infinite}.b{animation:b 2.4s ease-in-out infinite}@keyframes t{from{transform:translate(-140px,261px)}to{transform:translate(${W + 20}px,261px)}}@keyframes b{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.t,.b{animation:none}.t{transform:translate(300px,261px)}}</style>
+<style>text{font:600 11px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:${c.label}}.t{animation:t 16s linear infinite}.b{animation:b 2.4s ease-in-out infinite}@keyframes t{from{transform:translate(-190px,261px)}to{transform:translate(${W + 20}px,261px)}}@keyframes b{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.t,.b{animation:none}.t{transform:translate(300px,261px)}}</style>
 <defs><linearGradient id="s-${mode}" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset=".9" stop-color="${c.sky[1]}"/></linearGradient><clipPath id="c-${mode}"><rect width="${W}" height="${H}" rx="12"/></clipPath></defs>
 <g clip-path="url(#c-${mode})"><path fill="url(#s-${mode})" d="M0 0h${W}v${H}H0z"/>${T.back(c, mode, G)}
 <path fill="${c.far}" d="${far}"/>
 ${T.landmarks(c, mode, G)}${walls}<path fill="${c.dim}" d="${dim}"/><path fill="${colors === 'month' && mode === 'day' ? '#20384f' : c.win}" d="${lit}"/>${extra}
-<path fill="${c.ground}" d="M0 ${G}h${W}v${H - G}H0z"/><g class="t">${car}</g>${labels}
-<text x="22" y="38" style="font-size:22px;font-weight:700;fill:${c.ink}">${total.toLocaleString('en-US')} commits in ${YEAR}</text><text x="22" y="57" style="font-size:12px;font-weight:500;fill:${c.ink}">${who}. One tower per week${exact ? `, one ${mode === 'day' ? '' : 'lit '}window per commit` : ', special tops from 50 commits'}.</text></g></svg>`;
+<path fill="${c.ground}" d="M0 ${G}h${W}v${H - G}H0z"/><g class="t">${line}</g>${labels}
+<text x="22" y="38" style="font-size:22px;font-weight:700;fill:${c.ink}">${total.toLocaleString('en-US')} commits in ${YEAR}</text><text x="22" y="57" style="font-size:12px;font-weight:500;fill:${c.ink}">${who}. One tower per week${exact ? `, one ${mode === 'day' ? '' : 'lit '}window per commit` : ', special tops from 50 commits'}.</text><text x="818" y="38" text-anchor="end" style="font-size:22px;font-weight:700;fill:${c.ink}">${theme.city}</text></g></svg>`;
 }

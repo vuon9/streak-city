@@ -4,7 +4,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./dela-gothic-one.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+3099-309a, U+30aa-30ac, U+30b1-30b4, U+30b7-30b8, U+30c3, U+30c8-30c9, U+30d5-30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+53f8, U+5bff, U+5c40, U+5c45, U+5c4b, U+6708, U+85ac, U+9152;
 }
 @font-face {
   font-family: 'Zen Kaku Gothic New';
@@ -12,7 +12,7 @@
   font-weight: 500;
   font-display: swap;
   src: url(./zen-kaku-gothic-new-wght-500.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e;
 }
 @font-face {
   font-family: 'Zen Kaku Gothic New';
@@ -20,7 +20,7 @@
   font-weight: 700;
   font-display: swap;
   src: url(./zen-kaku-gothic-new-wght-700.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e;
 }
 @font-face {
   font-family: 'Paytone One';
@@ -28,7 +28,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./paytone-one.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+c0-c2, U+c8-ca, U+cc-ce, U+d2-d4, U+d9-db, U+dd, U+e0-e2, U+e8-ea, U+ec-ee, U+f2-f4, U+f9-fb, U+fd, U+106-109, U+110, U+11c-11d, U+124-125, U+134-135, U+139-13a, U+143-144, U+154-155, U+15a-15d, U+174-177, U+179-17a, U+1a0-1a1, U+1af-1b0, U+1f4-1f5, U+1f8-1f9, U+300-302, U+309, U+31b, U+323, U+1e04-1e05, U+1e0c-1e0d, U+1e24-1e25, U+1e30-1e33, U+1e36-1e37, U+1e3e-1e3f, U+1e42-1e43, U+1e46-1e47, U+1e54-1e55, U+1e5a-1e5b, U+1e62-1e63, U+1e6c-1e6d, U+1e7e-1e83, U+1e88-1e89, U+1e90-1e93, U+1ea0-1ea9, U+1eac-1ead, U+1eb8-1ebb, U+1ebe-1ec3, U+1ec6-1ed5, U+1ed8-1edf, U+1ee2-1eed, U+1ef0-1ef7;
 }
 @font-face {
   font-family: 'Mitr';
@@ -36,7 +36,7 @@
   font-weight: 600;
   font-display: swap;
   src: url(./mitr-wght-600.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40;
 }
 @font-face {
   font-family: 'ZCOOL QingKe HuangYou';
@@ -44,7 +44,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./zcool-qingke-huangyou.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+4e00, U+4e03, U+4e09, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+516b, U+516d, U+5305, U+5341, U+5408, U+5496, U+5561, U+56db, U+5b50, U+5e76, U+5e97, U+63a8, U+63d0, U+6708, U+70e4, U+8336, U+9001, U+996d, U+997a, U+9986, U+9e21, U+9e2d;
 }
 @font-face {
   font-family: 'Bungee';
@@ -52,7 +52,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./bungee.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+c0-c2, U+c8-ca, U+cc-ce, U+d2-d4, U+d9-db, U+dd, U+e0-e2, U+e8-ea, U+ec-ee, U+f2-f4, U+f9-fb, U+fd, U+106-109, U+11c-11d, U+124-125, U+134-135, U+139-13a, U+143-144, U+154-155, U+15a-15d, U+174-177, U+179-17a, U+1a0-1a1, U+1af-1b0, U+1f4-1f5, U+1f8-1f9, U+300-302, U+309, U+31b, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e80-1e83, U+1e90-1e91, U+1ea2-1ea9, U+1eba-1ebb, U+1ebe-1ec3, U+1ec8-1ec9, U+1ece-1ed5, U+1eda-1edf, U+1ee6-1eed, U+1ef2-1ef3, U+1ef6-1ef7, U+5496, U+5561, U+8336, U+996d, U+9e21;
 }
 @font-face {
   font-family: 'Potta One';
@@ -60,7 +60,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./potta-one.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+3044, U+304a, U+304d-304e, U+3053-3054, U+305f-3060, U+3066-306b, U+306d, U+307e-307f, U+3084, U+3093, U+3099, U+30ab-30ac, U+30b3-30b4, U+30c3-30c5, U+30c8-30c9, U+30df, U+4e32, U+4eac, U+5546, U+56e3, U+5927, U+597d, U+5b50, U+5e97, U+6247, U+62b9, U+65c5, U+6708, U+6e6f, U+6f2c, U+713c, U+7269, U+7740, U+8150, U+8336, U+83d3, U+8449, U+8857, U+8c46, U+962a, U+9928;
 }
 @font-face {
   font-family: 'Fugaz One';
@@ -68,7 +68,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./fugaz-one.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e;
 }
 @font-face {
   font-family: 'Bowlby One';
@@ -76,7 +76,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./bowlby-one.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e;
 }
 @font-face {
   font-family: 'Righteous';
@@ -84,7 +84,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./righteous.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+c1, U+c9, U+cd, U+d3, U+da, U+dd, U+e1, U+e9, U+ed, U+f3, U+fa, U+fd, U+106-107, U+139-13a, U+143-144, U+154-155, U+15a-15b, U+179-17a, U+1f4-1f5, U+301, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e82-1e83;
 }
 @font-face {
   font-family: 'Chiron GoRound TC';
@@ -92,5 +92,5 @@
   font-weight: 900;
   font-display: swap;
   src: url(./chiron-goround-tc-wght-900.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c1, U+c8-ca, U+cc, U+da, U+e1, U+e9, U+110, U+1a0, U+e01-e02, U+e04, U+e07, U+e14-e15, U+e17-e1a, U+e1e, U+e21-e22, U+e27, U+e2a, U+e2d, U+e34-e35, U+e40, U+1ea2, U+1ea4, U+1eac, U+1ebe, U+1ece, U+1ed0, U+1ede, U+1ee6, U+2212, U+3044, U+304a, U+304d, U+3053, U+305f, U+3067, U+3069-306b, U+306d, U+307e-307f, U+3084, U+3093, U+30aa-30ab, U+30b1, U+30b3, U+30b7-30b8, U+30c3-30c4, U+30c8, U+30d7, U+30de-30df, U+30e1, U+30e5, U+30e9, U+30f3, U+30fc, U+4e00, U+4e03, U+4e09, U+4e32, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+4eac, U+4f75, U+516b, U+516d, U+5305, U+5341, U+53f8, U+5408, U+5473, U+5496, U+5546, U+5561, U+56db, U+56e3, U+591c, U+5927, U+5976, U+597d, U+5b50, U+5bff, U+5c0f, U+5c40, U+5c45, U+5c4b, U+5e02, U+5e76, U+5e97, U+6247, U+62b9, U+63a8, U+63d0, U+65c5, U+6708, U+6e6f, U+6ef7, U+6f2c, U+70e4, U+713c, U+725b, U+7269, U+73cd, U+73e0, U+7740, U+7c60, U+8089, U+8150, U+82b1, U+8336, U+83d3, U+8449, U+85ac, U+8857, U+8c46, U+9001, U+9152, U+962a, U+9928, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9eb5;
+  unicode-range: U+20-7e, U+4f75, U+5305, U+5408, U+5473, U+591c, U+5976, U+5c0f, U+5e02, U+63a8, U+6708, U+6ef7, U+725b, U+73cd, U+73e0, U+7c60, U+8089, U+82b1, U+8336, U+8c46, U+9001, U+9eb5;
 }

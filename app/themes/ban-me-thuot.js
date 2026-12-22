@@ -33,9 +33,9 @@ export default {
   },
   paint: WALLS, roofs: TIN, offices: ['#fbf6ea', '#f3dfb8', '#dfe6e4', '#efd3b4'],
   signs: [['CÀ PHÊ', '#4b2a1a', '#ffd88a'], ['RANG XAY', '#f1b12c', '#4b2a1a'], ['COMMIT', '#0f7a55', '#fff'], ['BÚN ĐỎ', '#d2352a', '#fff'], ['MERGE', '#1f6aa8', '#fff'], ['MẬT ONG', '#fff3d6', '#b5560f'], ['CA CAO', '#7a3a24', '#fff1dc'], ['BƠ SÁP', '#8fb93a', '#20391a']],
-  line: { body: '#7c2f24', stripe: '#f2b233' },             // the city has no trains: a sightseeing tram in the colours of a coffee cherry
+  // no `line`: the city has no trains, so scooters, buses and cars use the loop
   density: 1151,                                          // people per km2, sets how crowded the pavements are
-  street: { blocks: { car: 1.1, taxi: 0.3, van: 0.4, scooter: 13 }, ring: { car: 6, taxi: 1, bus: 3, van: 2 }, people: { person: 8, cone: 5 }, paint: { taxi: ['#1f9a5a', '#f4f4f0'], bus: ['#e8b32c', '#3f8f6a'], scooter: ['#b8302a', '#2a5fa0', '#eceff1', '#3a3f45', '#d98a2b'] } },
+  street: { blocks: { car: 1.1, taxi: 0.3, van: 0.4, scooter: 13 }, ring: { car: 6, taxi: 1, bus: 3, van: 2 }, loop: { car: 8, taxi: 3, bus: 4, van: 4, scooter: 26 }, people: { person: 8, cone: 5 }, paint: { taxi: ['#1f9a5a', '#f4f4f0'], bus: ['#e8b32c', '#3f8f6a'], scooter: ['#b8302a', '#2a5fa0', '#eceff1', '#3a3f45', '#d98a2b'] } },
   sea: false,
   models: {
     tree(k, x, y, z, W, h, i) {                            // a coffee bush on red earth, white with blossom
@@ -223,6 +223,5 @@ export default {
       return bridge + rock + `<path fill="${c.fall}" d="${fall}"/><path fill="none" stroke="${c.fall2}" stroke-width="1.600" d="${thin}"/><path fill="${c.grass}" d="M584 98q4-6 20-6h36q14 0 18 6zM729 97q8-7 18-1l4 2zM817 96q12-8 30-3v6h-30z"/>`
         + `<g transform="translate(622 90) scale(.84)"><path fill="${c.wood}" d="M-36-9h72v3h-72zM-32-7h2.500V3h-2.500zM-16-7h2.500V3h-2.500zM0-7h2.500V3H0zM14-7h2.500V3H14zM30-7h2.500V3h-2.500zM-33-18h66v10h-66z"/><path fill="${c.thatch}" d="M-39-16h78l12-21h-102z"/><path fill="${mode === 'day' ? c.stone : c.win}" d="M-24-16h5v5h-5zM-10-16h5v5h-5zM5-16h5v5H5zM19-16h5v5h-5z"/></g>`
         + `<g transform="translate(262 ${G}) scale(.94)"><path fill="${c.stone}" stroke="${c.edge}" stroke-width="1" d="M-9 0-4.500-160h9L9 0zM-4.500-160l-6-10h21l-6 10z"/><path fill="none" stroke="${c.edge}" stroke-width="1" d="M-3 0-1.500-158M3 0 1.500-158"/><path fill="${c.stone}" stroke="${c.edge}" stroke-width="1" d="M-60 0C-52-68-26-104 0-106 26-104 52-68 60 0H53C44-60 22-91 0-93-22-91-44-60-53 0z"/><path fill="${c.edge}" d="M-11-174h22v4h-22z"/><g fill="${c.bronze}">${man(0, 0)}${man(-6.5, -1)}${man(6.5, 1)}</g></g>`; },
-    line: { body: '#8a3226', stripe: '#f2b233', glass: '#f6e3c0' },
   },
 };

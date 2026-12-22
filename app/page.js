@@ -2,14 +2,15 @@
 import { sampleYear, yearFrom, today, MONTHS, MODELS, modelFor } from './data.js';
 import { cachedCommits, isLogin } from './github.js';
 import { skylineSVG } from './skyline.js';
-import { CITIES, loadTheme } from './themes/index.js';
+import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
 const root = document.documentElement, ask = new URLSearchParams(location.search), thisYear = +today().slice(0, 4), FIRST = 2008;   // GitHub opened in 2008
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const login = isLogin(ask.get('user') ?? '') ? ask.get('user') : '';
 // The address keeps the choice: ?user=vuon9&year=2026#hanoi
 export const S = { who: '', yearNo: Math.min(thisYear, Math.max(FIRST, +ask.get('year') || thisYear)), year: sampleYear(thisYear - 1), theme: null, city: null, now: {} };
-const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, 'night'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'] };
+const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, 'night'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'], side: ['Side', { front: 'Front', left: 'Left', right: 'Right', back: 'Back' }, 'front'], zoom: ['Zoom', { whole: 'Whole block', closer: 'Closer' }, 'whole'], motion: ['Movement', { still: 'Still', sway: 'Gentle sway' }, 'still'] };
+const TURN = { front: 0, left: -60, right: 45, back: 180 };   // where the README picture is taken from, in degrees around the city
 for (const [id, [, , v]] of Object.entries(SET)) S.now[id] = v;
 let hooks = {}, engine, wish, turn = 0;
 
@@ -22,7 +23,7 @@ const press = () => { for (const b of document.querySelectorAll('[data-set]')) {
 export async function set(id, v) {
   if (id === 'city') { wish = v; await useCity(v); if (wish !== v) return; localStorage.setItem('streak:city', v); history.replaceState(null, '', location.search + '#' + v); }
   S.now[id] = v; press(); paint();
-  if (['streaks', 'city', 'height', 'windows'].includes(id)) build(id === 'city'); else S.city[{ time: 'setMode', view: 'setView', colors: 'setColors', names: 'setNames' }[id]](v);
+  if (['streaks', 'city', 'height', 'windows'].includes(id)) build(id === 'city'); else S.city[{ time: 'setMode', view: 'setView', colors: 'setColors', names: 'setNames' }[id]]?.(v);
   hooks.changed?.(id);
 }
 function paint() { root.classList.toggle('night', S.now.time === 'night'); const c = S.theme.look[S.now.time]; for (const [k, v] of [['--sky', 'top'], ['--haze', 'low'], ['--ground', 'water']]) root.style.setProperty(k, c[v]); }
@@ -78,14 +79,27 @@ export function facts() {                                    // what the year lo
 export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.to.iso >= d.iso);
 
 /* ---------- pictures ---------- */
-export function picture() {                                  // the 3D picture for the README
-  const c = S.city.capture(), g = c.getContext('2d'); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(`${number(facts().total)} commits in ${S.year[0].iso.slice(0, 4)}`, 48, 82); g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`One tower per day. ${S.who || 'A made-up year'}.`, 48, 124); return c.toDataURL('image/webp', 0.9);
+function shot(tilt = 0, w = 1680) {                          // the 3D picture for the README; tilt: a few degrees more, for the sway
+  const c = S.city.capture(((TURN[S.now.side] + tilt) * Math.PI) / 180, S.now.zoom === 'closer', w, Math.round(w * 3 / 7)), g = c.getContext('2d'); g.scale(w / 1680, w / 1680); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(`${number(facts().total)} commits in ${S.year[0].iso.slice(0, 4)}`, 48, 82);
+  g.textAlign = 'right'; g.fillText(S.theme.city, 1632, 82); g.textAlign = 'left'; g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`One tower per day. ${S.who || 'A made-up year'}.`, 48, 124); return c;
 }
-window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who, S.theme, S.now.colors, S.now.names) });   // for tools/picture.cjs
+export const picture = () => shot().toDataURL('image/webp', 0.9);
+const tilt = (k) => -4 * Math.cos((Math.PI * k) / 40);      // the sway is 80 pictures, 4 degrees to each side; the way back uses the pictures of the way there, 40 to 0
+window.citySet = (id, v) => { if (!SET[id]?.[1][v]) throw new Error(`There is no choice ${id}-${v}`); return set(id, v); };   // for tools/picture.cjs, like the two below
+window.citySway = (k) => shot(tilt(k), 1000).toDataURL('image/webp', 0.7);
+window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who || 'A made-up year', S.theme, S.now.colors, S.now.names) });
 const asImage = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
 export const flat = (theme = S.theme) => asImage(skylineSVG(S.year, S.now.time, S.who || 'A made-up year', theme, S.now.colors, S.now.names));
-export async function postcards(el) {                        // the same year in every city; click one to move there
-  const c = await Promise.all(CITIES.map(async (c) => { const svg = skylineSVG(S.year, S.now.time, '', await loadTheme(c.id), S.now.colors, 'off').replace(/<text x="22".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, ''); return `<button class="card" data-set="city:${c.id}" aria-pressed="${S.now.city === c.id}"><img src="${asImage(svg)}" alt="" width="840" height="300"><span>${c.city}</span></button>`; })); el.innerHTML = c.join('');
+let seen; const land = new Intl.DisplayNames('en', { type: 'region' }), plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export function postcards(el) {                              // the same year in every city; click one to move there. A card loads its city only when it is seen.
+  seen?.disconnect(); seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
+    seen.unobserve(target); const svg = skylineSVG(S.year, S.now.time, '', await loadTheme(target.dataset.set.slice(5)), S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, ''); target.firstChild.src = asImage(svg);
+  }), { root: el.parentElement, rootMargin: '300px' });
+  el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="840" height="300"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
+  for (const c of el.querySelectorAll('.card')) seen.observe(c); find(el, $('find').value);
+}
+export function find(el, words) {                            // keeps the cards whose city, country or part of the world has the words
+  for (const c of el.querySelectorAll('.card')) c.hidden = !c.dataset.find.includes(plain(words.trim())); for (const s of el.children) s.hidden = !s.querySelector('.card:not([hidden])'); $('none').hidden = [...el.children].some((s) => !s.hidden);
 }
 export const guideTo = (park) => `<div class="scroll"><div><img src="${engine.lineup(document.createElement('canvas'), S.now.time, S.now.colors, S.theme, S.now, park)}" alt="The ${park ? 'park' : 'tower'} models side by side"><ul class="names${park ? ' four' : ''}">${legend(park)}</ul></div></div>`;
 const legend = (park) => MODELS.filter((m) => !m.park === !park).map((m) => { const next = MODELS.slice(MODELS.indexOf(m) + 1).find((q) => q.min); return `<li><b>${m.id === 'tree' ? S.theme.quiet : S.theme.modelNames[m.id] ?? m.name}</b>${m.min === undefined ? '2+ quiet days' : m.min === 0 ? 'No commits' : !next ? `${m.min} or more` : next.min - 1 === m.min ? commits(m.min) : `${m.min} to ${next.min - 1}`}</li>`; }).join('') + (park ? '' : '<li><b>Streak</b>3+ busy days</li>');
@@ -101,7 +115,7 @@ export function fly(to, ms) {
 }
 
 /* ---------- the README ---------- */
-const HOME = 'https://vuon9.github.io/streak-city', REPO = 'vuon9/streak-city'; let profile = null, kind = 'skyline', sent = false, timer = 0;
+const REPO = 'vuon9/streak-city'; let profile = null, kind = 'skyline', sent = false, timer = 0;
 const get = (path) => fetch(`https://api.github.com/${path}`).then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(r.status)));
 async function person() {                                    // the public profile and whether its README repository exists; asked once per name
   if (profile?.name === S.who) return profile; const name = S.who; if (!name) return { name };
@@ -109,7 +123,7 @@ async function person() {                                    // the public profi
 }
 const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`);
 function workflow() {
-  const name = S.who || 'your-username', own = S.yearNo !== thisYear, choices = Object.keys(SET).filter((id) => !['time', 'view'].includes(id) && S.now[id] !== SET[id][2]).map((id) => `${id}-${S.now[id]}`).join(' '), minute = 5 + [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 50;   // not at the full hour, when GitHub is busy
+  const name = S.who || 'your-username', own = S.yearNo !== thisYear, choices = Object.keys(SET).filter((id) => !['time', 'view', ...(kind === 'flat' ? ['side', 'zoom', 'motion'] : [])].includes(id) && S.now[id] !== SET[id][2]).map((id) => `${id}-${S.now[id]}`).join(' '), minute = 5 + [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 50;   // not at the full hour, when GitHub is busy
   return `name: Streak City\non:\n  schedule:\n    - cron: '${minute} 0 * * *'\n  workflow_dispatch:\n  push:\n    paths: [.github/workflows/streak-city.yml]\npermissions:\n  contents: write\njobs:\n  draw:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${REPO}@main\n        with:\n          city: ${S.now.city}\n          picture: ${kind}${own ? `\n          year: ${S.yearNo}` : ''}${choices ? `\n          choices: ${choices}` : ''}\n`;
 }
 // Fills every .profile (how the GitHub profile will look) and .setup (how to get there) on the page.
@@ -119,18 +133,23 @@ export async function readme() {
   for (const el of document.querySelectorAll('.profile')) {
     if (!el.firstChild) el.innerHTML = '<aside><span class="face"></span><b></b><i></i><p></p></aside><div class="paper"><small></small><div class="slot"></div><div class="lines"><s></s><s></s><s></s></div></div>';
     const q = (s) => el.querySelector(s); q('.face').innerHTML = p.user?.avatar_url ? `<img src="${esc(p.user.avatar_url)}" alt="" width="260" height="260">` : ''; q('aside b').textContent = p.user?.name || name; q('aside i').textContent = name; q('aside p').textContent = p.user?.bio ?? ''; q('small').textContent = `${name} / README.md`;
-    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README">`;
+    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README">`; if (kind !== 'flat' && S.now.motion === 'sway') sway(q('.slot'));
   }
+}
+async function sway(slot) {                                  // the preview moves like the picture on GitHub will
+  const img = slot.firstChild, all = []; for (let k = 0; k <= 40; k++) { all.push(shot(tilt(k), 1000)); await new Promise((r) => setTimeout(r)); if (!img.isConnected) return; }
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = all[0].width; c.height = all[0].height; c.setAttribute('role', 'img'); c.setAttribute('aria-label', img.alt); img.replaceWith(c);
+  const step = (now) => { const k = Math.floor(now / 120) % 80; g.drawImage(all[k > 40 ? 80 - k : k], 0, 0); if (c.isConnected && !still) requestAnimationFrame(step); }; step(0);
 }
 function setup(el, p, name) {
   const repo = `https://github.com/${name}/${name}`, file = workflow(), link = `${repo}/new/${p.repo || 'main'}?${new URLSearchParams({ filename: '.github/workflows/streak-city.yml', value: file })}`, a = (href, t, c = '') => `<a class="button ${c}" href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
-  const pictures = `<fieldset class="choice"><legend>Picture</legend><div>${[['skyline', '3D city'], ['flat', 'Flat skyline']].map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div></fieldset>`;
+  const pictures = `<fieldset class="choice"><legend>Picture</legend><div>${[['skyline', '3D city'], ['flat', 'Flat skyline']].map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div></fieldset>${kind === 'flat' ? '' : choice('side') + choice('zoom') + choice('motion') + (S.now.motion === 'sway' ? '<p>On your profile the city turns slowly, a few degrees left and right. That picture is about 2 MB, so it loads slower than the still one.</p>' : '')}`;
   const act = !p.name ? `<form class="mine"><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" pattern="@?[A-Za-z0-9][A-Za-z0-9\\-]*" title="Letters, numbers and hyphens" required><button class="button main">Show my city</button></form><p class="said" role="status"></p><p>Then it takes one click here and one on GitHub.</p>`
     : p.repo === false ? `${a(`https://github.com/new?name=${name}&visibility=public`, `Create ${name}/${name} on GitHub`, 'main')}<p>GitHub shows the README of this repository on your profile, and you have no public one yet. Tick "Add a README" there and come back: this page notices.</p>`
     : sent === 'live' ? `<p class="done">${icon('check')}Your city is drawn. It is on your profile now.</p>${a(`https://github.com/${name}`, 'Open my profile', 'main')}`
     : sent ? `<p class="done"><span class="wait"></span>Waiting for the first picture. Press Commit changes on GitHub, then give it a few minutes.</p>${a(`${repo}/actions`, 'Watch it being drawn')}${a(link, 'Open the file again')}`
     : `${a(link, 'Add it to my profile', 'main send')}<p>GitHub opens with one small file filled in. Press <b>Commit changes</b>, and that is all: GitHub puts the city at the top of your README and redraws it every day.</p>`;
-  el.innerHTML = `${pictures}<div class="act">${act}</div><details><summary>What does the file do?</summary><p>It runs on GitHub's own computers, for free. It draws your city by day and by night, keeps the pictures in a branch called streak-city, and changes only its own part of README.md. Delete the file to stop it. GitHub may pause it after 60 days without other changes in the repository; you can turn it on again in the Actions tab.</p><pre>${esc(file)}</pre></details>${location.href.startsWith(HOME) ? '' : `<p class="soon">This works once ${REPO} is public on GitHub.</p>`}`;
+  el.innerHTML = `${pictures}<div class="act">${act}</div><details><summary>What does the file do?</summary><p>It runs on GitHub's own computers, for free. It draws your city by day and by night, keeps the pictures in a branch called streak-city, and changes only its own part of README.md. Delete the file to stop it. GitHub may pause it after 60 days without other changes in the repository; you can turn it on again in the Actions tab.</p><pre>${esc(file)}</pre></details>`;
 }
 addEventListener('click', (e) => {
   const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; readme(); }

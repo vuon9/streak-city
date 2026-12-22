@@ -28,16 +28,18 @@ export function globe(canvas, cities, choose) {              // cities: id, city
     g.globalAlpha = 1; g.font = '700 14px "Zen Kaku Gothic New",system-ui,sans-serif'; g.textBaseline = 'middle';
     const mid = seen.reduce((q, p) => q + p.x, 0) / (seen.length || 1);
     for (const side of [-1, 1]) {                             // names stand on both sides of the crowd and never on top of each other
-      const row = seen.filter((p) => (p.x < mid ? -1 : 1) === side).sort((p, q) => p.y - q.y); let y = -99, down = 0; for (const p of row) { p.ly = y = Math.max(y + 29, p.y); p.w = g.measureText(p.city).width + 20; down += (y - p.y) / row.length; }
+      const all = seen.filter((p) => (p.x < mid ? -1 : 1) === side), far = (p) => (p.hot ? -1 : Math.hypot(p.x - W / 2, p.y - H / 2)), row = all.sort((p, q) => far(p) - far(q)).slice(0, Math.min(10, Math.floor(H / 34))).sort((p, q) => p.y - q.y); for (const p of all) if (!row.includes(p)) p.tx = undefined;   // in a crowd only the ones near the middle show their name, the others a dot
+      let y = -99, down = 0; for (const p of row) { p.ly = y = Math.max(y + 29, p.y); p.w = g.measureText(p.city).width + 20; down += (y - p.y) / row.length; }
       for (const p of row) {
         const tx = Math.min(W - p.w - 4, Math.max(4, side < 0 ? p.x - 34 - p.w : p.x + 34)), ty = Math.max(16, p.ly - down), k = p.tx === undefined || still ? 1 : 0.25; p.side = side;
         p.tx = k === 1 ? tx : p.tx + (tx - p.tx) * k; p.ty = k === 1 ? ty : p.ty + (ty - p.ty) * k; if (Math.abs(tx - p.tx) + Math.abs(ty - p.ty) > 0.5) ask();
       }
     }
     seen.sort((p, q) => p.hot - q.hot);
-    for (const p of seen) { g.lineWidth = 1.5; g.strokeStyle = p.hot ? c.hot : c.ink; g.globalAlpha = p.hot ? 1 : 0.55; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.side < 0 ? p.tx + p.w : p.tx, p.ty); g.stroke(); }
+    const named = seen.filter((p) => p.tx !== undefined);
+    for (const p of named) { g.lineWidth = 1.5; g.strokeStyle = p.hot ? c.hot : c.ink; g.globalAlpha = p.hot ? 1 : 0.55; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.side < 0 ? p.tx + p.w : p.tx, p.ty); g.stroke(); }
     g.globalAlpha = 1; for (const p of seen) { g.fillStyle = p.hot ? c.hot : c.ink; g.beginPath(); g.arc(p.x, p.y, p.hot ? 6 : 4, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = c.panel; g.stroke(); }
-    for (const p of seen) { g.fillStyle = p.hot ? c.hot : c.panel; g.beginPath(); g.roundRect(p.tx, p.ty - 13, p.w, 26, 8); g.fill(); g.fillStyle = p.hot ? c.onHot : c.ink; g.fillText(p.city, p.tx + 10, p.ty + 1); }
+    for (const p of named) { g.fillStyle = p.hot ? c.hot : c.panel; g.beginPath(); g.roundRect(p.tx, p.ty - 13, p.w, 26, 8); g.fill(); g.fillStyle = p.hot ? c.onHot : c.ink; g.fillText(p.city, p.tx + 10, p.ty + 1); }
   }
   function ask() {
     raf ||= requestAnimationFrame(() => {

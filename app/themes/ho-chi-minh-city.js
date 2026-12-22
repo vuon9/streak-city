@@ -190,7 +190,7 @@ export default {
     back: (c, mode, G) => { let cab = ''; for (let k = 0; k < 11; k++) cab += `M${(532 + k * 2.6).toFixed(1)} ${G - 78 - k * 7.4}L${504 - k * 17} ${G - 44}`; for (let k = 0; k < 6; k++) cab += `M${545 + k * 3} ${G - 98 - k * 11}L${568 + k * 9} ${G - 44}`;
       return `<circle cx="${mode === 'day' ? 440 : 470}" cy="${mode === 'day' ? 104 : 70}" r="${mode === 'day' ? 34 : 18}" fill="${c.orb}"/><g fill="none" stroke="${c.bridge}"><path stroke-width="1" opacity=".85" d="${cab}"/><path stroke-width="7" stroke-linecap="round" d="M516 ${G}Q528 ${G - 92} 568 ${G - 160}"/><path stroke-width="5" d="M300 ${G - 42}H640"/></g>`; },
     landmarks: (c, mode, G) => `<g transform="translate(262 ${G})"><path fill="${c.glass}" d="M-17 0C-26-54-22-116 8-172 21-120 24-54 17 0z"/><path fill="none" stroke="${c.edge}" stroke-width="1.4" d="M-6 0C-13-60-8-120 8-172M7 0C11-60 13-120 8-172"/><path fill="${c.spire}" d="M-42-124h38l-2 6-10 14-6-2 4-12h-20z"/></g>`
-      + `<g transform="translate(640 ${G})"><path fill="${c.glass}" d="M-22 0V-88h7v-40h6v-34h5v-32h8v18h5v-36h0v36h5v42h6v52h5V0z"/><path fill="${c.edge}" d="M-3-194h6l-2.200-14L0-232l-.8 24z"/><path fill="none" stroke="${c.edge}" stroke-width="1.200" d="M-15 0V-128M-9 0V-162M-4 0V-194M4 0V-194M9 0V-176M14 0V-134M20 0V-82"/></g>`
+      + `<g transform="translate(608 ${G})"><path fill="${c.glass}" d="M-22 0V-88h7v-40h6v-34h5v-32h8v18h5v-36h0v36h5v42h6v52h5V0z"/><path fill="${c.edge}" d="M-3-194h6l-2.200-14L0-232l-.8 24z"/><path fill="none" stroke="${c.edge}" stroke-width="1.200" d="M-15 0V-128M-9 0V-162M-4 0V-194M4 0V-194M9 0V-176M14 0V-134M20 0V-82"/></g>`
       + '',
     line: { body: '#f3f6f8', stripe: '#1f74c9', glass: '#26333f' },
   },

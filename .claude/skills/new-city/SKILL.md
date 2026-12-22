@@ -11,7 +11,7 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 1. **Learn the place.** Look up real photos and facts before drawing: its 4 to 7 most loved landmarks with their true shapes and proportions, what its ordinary houses, shops and high-rises look like, its river, coast or hills, its trees, its public transport, how crowded it is (people per km2), and what stands on its horizon.
 2. **Sort what you found.** Famous places are `landmarks`. Ordinary buildings are the commit towers (`models`). The mountain or skyline far away is the `backdrop`.
 3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field.
-4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
+4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters), `area` (one of `AREAS`) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
 5. **Run `npm install`, then `npm run fonts`** if the city uses a new font or new characters.
 6. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture.
 
@@ -52,13 +52,13 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 | `look.day`, `look.night` | Sky (`top`, `low`), `water`, `land`, `road`, `plot`, `park`, light (`sun`, `sunI`, `hemi`, `hemiSky`, `hemiGround`, `glow`), windows `win`, signs `neon`, leaves `quiet` and `trees`. Your own keys reach `onMode` |
 | `paint`, `roofs`, `offices` | Wall and roof colours |
 | `signs` | Exactly 8 shop signs, `[word, background, ink]`, written top to bottom |
-| `line` | Colours of the loop train, tram or metro |
+| `line` | Colours of the loop train, tram or metro. Only for a city that has one: leave it out, here and in `flat`, and give `street.loop` the vehicles that drive there instead (see Da Nang) |
 | `density` | People per km2. It decides how many people walk |
 | `street` | `{ left, blocks, ring, people, paint }`. `left: true` drives on the left. `blocks` and `ring`: vehicles for each month and on the outer road, from car, taxi, bus, tallbus, van, scooter, bicycle, cyclo, rickshaw. `people`: person, cone (leaf hat), parasol. Never draw still cars or people |
 | `landmarks(kit)`, `trees(kit)` | Landmarks and ground; trees in the parks |
 | `backdrop({ THREE, far, onMode, rnd })` | The far background. Add it to `far`, around z = -520, with its feet near y = -4 and its top 40 to 70 high, mostly right of the middle. Use `MeshBasicMaterial` and fade its feet into `low`, the colour of the horizon that `onMode` passes. It is drawn behind everything and never cut |
 | `models` | Your own towers and parks: `house` (1 commit), `garden` (2), `shop` (3 to 5), `pond` (6 to 8), `office` (9), `round` (25), `twin` (50), `cocoon` (100), `sky` (200), `tree` (0) and `meadow` (quiet days in a row) |
-| `flat` | The flat picture as SVG: colours in `flat.look`, plus `back` and `landmarks`, which return SVG text. 840 wide, the ground line is `y = G`. Keep the top left (0 to 440 by 0 to 65) free for the title |
+| `flat` | The flat picture as SVG: colours in `flat.look`, plus `back` and `landmarks`, which return SVG text. 840 wide, the ground line is `y = G`. Keep the top left (0 to 440 by 0 to 65) free for the title, and the top right (from 635, down to 45) for the city name |
 
 A model is `(kit, x, y, z, W, h, i)`: the centre, the ground, the width, the height, and `i`, which every shape must pass on so that pointing at the day works. `W` is about 1.06 for one day and wider for a streak. The depth stays under 1.1, and the model must reach height `h`, which can be as low as 0.6 for `house`, 2.3 for `office`, 3.4 for `round`, 4.2 for `twin`, 5.1 for `cocoon` and 6 for `sky`.
 

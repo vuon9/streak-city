@@ -38,6 +38,31 @@ function palm({ beam, solid }, x, y, z, s, turn, i) {
     solid(P(0, 0, -w * 0.4), P(0, 0, w * 0.4), P(L, 0.1, w), P(L, 0.1, -w), c1, i); solid(P(L, 0.1, -w), P(L, 0.1, w), P(L * 1.95, -0.13, 0), P(L * 1.95, -0.13, 0), c1, i);
   }
 }
+const HEAD = [   // the dragon's head from back to front: [colour, plate], traced from the real bridge, with its heart-shaped eye
+  ['deep', 'M51.9 14.3C44.1 17.6 39.2 19.6 32.3 27.4C26.5 31.8 19.6 34.3 12.7 38.4C17.6 29.4 24.5 21.6 31.4 17.6L36.3 12.7Z'],
+  ['lo', 'M54.4 -27.4C54.9 -33.3 51.9 -40.2 44.1 -46.1C44.9 -42.1 44.1 -40 42.1 -38.4C40.2 -42.1 36.3 -45.1 30.4 -47C32.3 -43.1 31.9 -40.2 30.4 -37.8C36.3 -35.3 44.1 -32.3 48 -26.5Z'],
+  ['mid', 'M52.9 -29.4C51.9 -38.2 44.1 -42.1 35.3 -38C28.4 -37.8 21.6 -40 17.6 -43.3C12.7 -41.2 10.3 -38.2 9.6 -35.1C13.7 -35.9 17.6 -35.5 20.6 -34.5L15.7 -31.8C18.6 -30.8 20.6 -30.6 22.5 -30.4C15.7 -29 9.6 -29.2 4.1 -29.6C3.4 -34.5 -1 -37 -5.9 -36.7C-11.8 -36.1 -15.5 -31.8 -14.7 -26.9C-13.9 -21.4 -7.8 -19.8 -2.9 -20.8C6.9 -22.7 17.6 -25.7 26.9 -25.3L46.1 -13.7Z'],
+  ['hi', 'M36.3 -21.6L25.3 -22.2C13.7 -20.4 2 -20.4 -10.8 -17.1C2 -14.1 10.8 -12.9 17.6 -13.5C24.5 -14.5 30.4 -16.7 36.3 -17.4Z'],
+  ['mid', 'M40.2 -17.6C30.4 -16.7 24.5 -12.3 15.7 -12.5C7.8 -12.9 2 -12.5 -3.9 -9.6C5.9 -7.6 11.8 -4.9 18.6 -4.9C26.5 -5.5 31.4 -8.3 40.2 -8.8Z'],
+  ['hi', 'M44.1 -9.8C32.3 -8.8 24.5 -3.7 14.7 -3.7C7.8 -4.3 -1 -4.5 -7.8 0C3.9 3.5 10.8 6.5 17.6 6.3C26.5 5.7 34.3 2 44.1 1Z'],
+  ['mid', 'M69.6 9.4C64.7 12.7 62.7 16.7 62.5 21.6C58.8 18.6 57.8 15.7 58 13.3Z'],
+  ['mid', 'M59.3 13.7C52.9 17.6 50.5 22.5 49.5 28.4C45.6 23.5 44.9 18.6 46.1 13.9Z'],
+  ['mid', 'M71 8.8C59.8 15.2 48 15.5 35.8 14.3C29.4 20.2 20.6 24.5 9.8 25.1C16.7 18.6 22.5 11.8 31.4 7.4L44.1 -13.7L67.6 -4.9Z'],
+  ['mouth', 'M93.1 -17.4C83.3 -16.7 70.6 -15.1 63.7 -11.8C64.7 -6.9 69.6 -2.9 75.5 -2.9C82.3 -2.4 88.2 -2.9 92.1 -4.9C86.2 -6.9 86.2 -12.7 93.1 -17.4Z'],
+  ['hi', 'M97 -20.4C99.6 -25.1 96.8 -29.6 91.7 -29.4C90.4 -32.1 85.8 -32.5 83.7 -29.8C79.8 -28 75.9 -28 70.6 -30.4L63.1 -28C65.7 -22.9 66.6 -17.6 64.5 -11C67.8 -13.1 70.6 -13.7 73.3 -13.5L75.5 -9.6L77.6 -14.1C79.8 -14.9 81.7 -15.3 83.5 -15.3L85.5 -11.6L87.4 -16.1C91.5 -16.3 95.5 -17.2 97 -20.4Z'],
+  ['hi', 'M97.2 -7.6C96.2 -9.6 94.1 -10.2 91.7 -9.6C90.7 -6.9 88.2 -5.5 84.3 -5.7C76.4 -5.9 69.6 -7.3 65.7 -11.6C63.1 -14.9 57.8 -16.7 47 -18.2L39 -16.7L32.7 -8.4L45.1 -5.3L47.2 6.3L54.3 2.4L59.2 13.3L66.1 3.7L72.5 11.2L77.4 3.1L82.1 7.6L85.5 0L90 2.7L90.7 -2.4L95.6 -1.8Z'],
+  ['hi', 'M65.7 -11.6C68.4 -19.6 66.1 -28.4 58.6 -30.4L52.9 -30.4C48 -29.4 44.6 -26 45.6 -20.4C40.2 -25 31.4 -28.4 23.8 -22C29.9 -19.8 35.3 -17.6 39 -16.5C50 -18.1 58.8 -16.7 65.7 -11.6Z'],
+  ['mid', 'M64.5 -11.8C69.6 -20.6 68 -27.4 62.5 -29.4L66.6 -34.3C59.8 -33.3 54.9 -32.3 50 -28.6C48 -26.9 47.4 -25.1 48 -22.9C51.9 -25.9 56.8 -26.1 60.6 -24.3C63.5 -22.5 64.5 -18.6 63.1 -13.7Z'],
+  ['deep', 'M52.5 -21.2C52.5 -18.4 54.3 -17.1 56.4 -17.1C58.6 -17.1 60.4 -18.4 60.4 -21.2C60.4 -23.9 58.6 -25.3 56.4 -25.3C54.3 -25.3 52.5 -23.9 52.5 -21.2Z'],
+  ['eye', 'M56.8 -17.6C59.6 -19.8 60.2 -21.6 59.2 -23.1C58.2 -24.1 57 -23.9 56.4 -22.9C55.7 -24.1 54.3 -24.1 53.7 -23.1C53.1 -21.2 54.5 -19.6 56.8 -17.6Z'],
+  ['lo', 'M94.7 -22.1C93.7 -24.7 90.7 -25.3 88 -23.9C89.4 -21.8 92.1 -20.8 94.7 -22.1Z'],
+];
+const TAIL = [   // the tail: flames that curl back
+  ['lo', 'M8 2C-10 0-24-12-44-8-38-15-32-17-26-17-36-25-46-25-56-20-46-38-16-34 4-8z'],
+  ['mid', 'M10 0C-2-12-6-32-24-40-34-44-42-42-48-36-46-54-32-62-16-54 4-44 12-24 14 0z'],
+  ['mid', 'M8 0C20-18 26-40 20-58 16-70 8-76-2-78 14-86 32-76 37-58 42-36 32-12 16 4z'],
+  ['hi', 'M8 0C10-20 10-44-4-58-12-66-22-67-32-62-28-80-12-86 4-75 24-60 24-26 16 0z'],
+];
 export default {
   id: 'da-nang', city: 'Da Nang', country: 'Vietnam',
   signFont: '"Bungee",sans-serif', fontUrl: 'https://fonts.googleapis.com/css2?family=Bungee&display=swap', fontSample: 'Jan Th1 COMMIT MÌ QUẢNG MERGE HẢI SẢN PUSH CÀ PHÊ KEM BƠ BÁNH XÈO',
@@ -53,9 +78,9 @@ export default {
   paint: PAINT, roofs: ROOFS, offices: OFFICES,
   // commit, Quang noodles, merge, seafood, push, coffee, avocado ice cream, sizzling pancake
   signs: [['COMMIT', '#e6332a', '#fff'], ['MÌ QUẢNG', '#ffd21f', '#b3261a'], ['MERGE', '#0b8f6a', '#fff'], ['HẢI SẢN', '#0f7fc0', '#fff'], ['PUSH', '#e0408f', '#fff'], ['CÀ PHÊ', '#5a3420', '#ffe6b8'], ['KEM BƠ', '#b9dc5a', '#234d1c'], ['BÁNH XÈO', '#f47b20', '#fff']],
-  line: { body: '#ffffff', stripe: '#12a5b5' },
   density: 3312,                                          // people per km2, sets how crowded the pavements are
-  street: { blocks: { car: 1.4, taxi: 0.6, bus: 0.2, scooter: 9, bicycle: 1 }, ring: { car: 6, taxi: 2, bus: 2 }, people: { person: 8, cone: 3 }, paint: { taxi: ['#1f9a5a', '#f4c430'], bus: ['#35a7c4', '#f4f4f0'], scooter: ['#d7342c', '#2a6fb5', '#f0a92b', '#eceff1', '#25b0a6'] } },
+  // no `line`: the city has no metro, so cars and scooters use the loop
+  street: { blocks: { car: 1.4, taxi: 0.6, bus: 0.2, scooter: 9, bicycle: 1 }, ring: { car: 6, taxi: 2, bus: 2 }, loop: { car: 12, taxi: 5, bus: 4, scooter: 22 }, people: { person: 8, cone: 3 }, paint: { taxi: ['#1f9a5a', '#f4c430'], bus: ['#35a7c4', '#f4f4f0'], scooter: ['#d7342c', '#2a6fb5', '#f0a92b', '#eceff1', '#25b0a6'] } },
   beach: true,
   models: {
     tree(kit, x, y, z, W, h, i) { kit.lawn(x, y, z, 1, 1, i); palm(kit, x + kit.rnd() * 0.3 - 0.15, y, z + kit.rnd() * 0.3 - 0.15, 0.95 + kit.rnd() * 0.45, kit.rnd() * 6.283, i); },
@@ -293,19 +318,35 @@ export default {
   },
   flat: {
     look: {
-      day: { sky: ['#5fc0ea', '#e6f5f0'], orb: '#fff4c2', hill: '#6fb08a', far: '#a9d5d8', ink: '#0f3550', walls: ['#ffffff', '#d6ecef', '#bbd8ec', '#bed9ec', '#c3dfe9'], win: '#1f8fb0', dim: '#00000012', ground: '#5f7682', label: '#ffffff', gold: '#f2a900', fin: '#ffcf3a', glass: '#4f9dbd', stone: '#ffffff', edge: '#8fb7bd', rock: '#7f9a8c', plot: '#6bb35a' },
-      night: { sky: ['#0b1740', '#6a94dc'], orb: '#e4edff', hill: '#27406e', far: '#3f4a7c', ink: '#eef4ff', walls: ['#1f2d55', '#28305f', '#173a5a', '#363c54', '#1b2748'], win: '#cfe6ff', dim: '#ffffff10', ground: '#0c1430', label: '#eef4ff', gold: '#ffb21e', fin: '#ffe07a', glass: '#4b86b5', stone: '#ffe9c9', edge: '#b98a70', rock: '#4a5680', plot: '#3c7a5a' },
+      day: { sky: ['#5fc0ea', '#e6f5f0'], orb: '#fff4c2', hill: '#6fb08a', far: '#a9d5d8', ink: '#0f3550', walls: ['#ffffff', '#d6ecef', '#bbd8ec', '#bed9ec', '#c3dfe9'], win: '#1f8fb0', dim: '#00000012', ground: '#5f7682', label: '#ffffff', hi: '#f6bd22', mid: '#e09c0a', lo: '#b67804', deep: '#7d4d02', eye: '#ffffff', mouth: '#5a1408', deck: '#f4f7f7', pier: '#a9bcc2', under: '#7f979f', glass: '#4f9dbd', stone: '#ffffff', shade: '#d3e4ea', edge: '#8fb0bb', rock: '#7f9a8c', plot: '#6bb35a' },
+      night: { sky: ['#0b1740', '#6a94dc'], orb: '#e4edff', hill: '#27406e', far: '#3f4a7c', ink: '#eef4ff', walls: ['#1f2d55', '#28305f', '#173a5a', '#363c54', '#1b2748'], win: '#cfe6ff', dim: '#ffffff10', ground: '#0c1430', label: '#eef4ff', hi: '#ffd45c', mid: '#f0a41a', lo: '#c27a0e', deep: '#6b3c08', eye: '#fffbe8', mouth: '#4a0f08', deck: '#cfe0ff', pier: '#4a5c94', under: '#3fa4ff', glass: '#4b86b5', stone: '#fff6e6', shade: '#dccfcb', edge: '#a8909a', rock: '#4a5680', plot: '#3c7a5a' },
     },
     back: (c, mode, G) => `<circle cx="478" cy="52" r="${mode === 'day' ? 24 : 17}" fill="${c.orb}"/><path fill="${c.hill}" d="M300 ${G}Q360 176 420 164q26-6 48-26 22-14 46 2 24 18 50 20 44 6 78 34 60 40 150 ${G - 194}z"/>`,
     landmarks: (c, mode, G) => {
-      const knots = [[196, 96], [203, 60], [226, 34], [262, 92], [300, 112], [338, 82], [372, 34], [430, 118], [500, 164], [570, 118], [626, 34], [656, 84], [684, 100], [706, 76], [718, 84], [728, 116], [734, 140]], at = (t) => { const i = Math.min(knots.length - 2, Math.floor(t)), f = t - i, k = (j) => knots[Math.max(0, Math.min(knots.length - 1, j))], q = (a, b, d, e) => 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f); return [q(k(i - 1)[0], k(i)[0], k(i + 1)[0], k(i + 2)[0]), G - q(k(i - 1)[1], k(i)[1], k(i + 1)[1], k(i + 2)[1])]; };
-      let d = '', fins = '', ties = ''; const n = 110; for (let j = 0; j <= n; j++) { const t = (j / n) * (knots.length - 1.001), [x, y] = at(t), [u, v] = at(Math.min(t + 0.05, knots.length - 1.001)), l = Math.hypot(u - x, v - y) || 1, a = (u - x) / l, b = (v - y) / l; d += `${j ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; if (j % 3 === 1 && j > 4 && j < n - 2) fins += `M${(x + b * 4 - a * 4).toFixed(1)} ${(y - a * 4 - b * 4).toFixed(1)}L${(x + b * 13 - a * 5).toFixed(1)} ${(y - a * 13 - b * 5).toFixed(1)}L${(x + b * 4 + a * 5).toFixed(1)} ${(y - a * 4 + b * 5).toFixed(1)}z`; if (j % 3 === 0 && y < G - 40 && j > 12 && j < n - 12) ties += `M${x.toFixed(1)} ${y.toFixed(1)}V${G - 24}`; }
-      let rows = ''; for (let k = 1; k < 17; k++) rows += `M-${(15 + 1.6 * Math.sin(k / 6)).toFixed(1)}-${18 + k * 8}h${(30 + 3.2 * Math.sin(k / 6)).toFixed(1)}`;
-      return `<path stroke="${c.edge}" stroke-width="1" d="${ties}M190 ${G - 24}H840"/><path fill="${c.fin}" d="${fins}M196 ${G - 92}q-17-3-18-17 8 1 11 6-3-10 7-19 10 9 7 19 3-5 11-6-1 14-18 17z"/><path fill="none" stroke="${c.gold}" stroke-width="11" stroke-linejoin="round" d="${d}"/><path fill="none" stroke="${c.fin}" stroke-width="2" d="${d}"/>`
-        + `<g transform="translate(736 ${G - 150})"><path fill="${c.fin}" d="M-2-10Q-16-24-34-24-22-16-14-5-26-12-38-8-24-4-14 3-26 1-34 9-22 8-12 10-20 14-22 22-10 20-2 12zM4-11Q-4-24-18-32-8-32 12-12z"/><path fill="${c.gold}" d="M-14 10Q-16-13 6-13 18-13 25-7L42-9Q50-7 46 0L22 5 42 11Q38 17 16 14L-4 17z"/><path fill="#d92a1c" d="M20 4 42 1 40 9z"/><path fill="#fff" d="M28 3.500l2 4 2-4.500zM36 2l1.500 4 2-4.500z"/><path fill="#fff" stroke="#d92a1c" stroke-width="1.600" d="M12 0Q3-7 5.500-11.500 9.500-15 12-10.500 14.500-15 18.500-11.500 21-7 12 0z"/><circle cx="12.500" cy="-7" r="2.200" fill="#1a1420"/><path fill="#fff" d="M24 1l1.500 3.500 1.500-3.800zM32-.5l1.500 3.500 1.500-3.800z"/><path fill="none" stroke="${c.fin}" stroke-width="1.800" d="M44-5q12-8 13 3"/>${mode === 'night' ? '<path class="b" fill="#ff5a1f" d="M42 6Q62-4 86 10 66 9 74 22 58 14 42 9z"/><path fill="#ffd45a" d="M42 7Q56 2 68 11 54 12 42 9z"/>' : ''}</g>`
-        + `<path fill="${c.rock}" d="M752 ${G}q2-46 12-58 7-5 12 4l6 24q0-58 12-76 8-6 14 6 6 20 8 44 8-26 16-22 8 8 10 30v48z"/><g transform="translate(124 ${G})"><path fill="${c.edge}" d="M-34 0 -29-14H29L34 0z"/><path fill="${c.glass}" d="M-15-14Q-20-95-10-158L10-168Q20-95 15-14z"/><path stroke="${c.stone}" stroke-width="1.300" opacity=".75" d="${rows}"/><path fill="${c.stone}" d="M-10.500-154-9.500-164 10-174 11-154z"/></g>`
-        + `<g transform="translate(50 ${G})"><path fill="${c.hill}" d="M-40 0Q-24-30 0-30T40 0z"/><path fill="${c.stone}" stroke="${c.edge}" stroke-width=".8" d="M-14-28q14-9 28 0l-3 6h-22zM-10-32Q-7-58-10-78-9-90-5-93-8-106 0-112 8-106 5-93 9-90 10-78 7-58 10-32z"/><path fill="none" stroke="${c.edge}" d="M-3-93q3 4 6 0v-6q-3-5-6 0zM-6-84Q0-72 6-80M-4-70Q0-52-3-34M5-70Q3-52 5-34"/></g>`;
+      const D = G - 56, n = (v) => +v.toFixed(1), night = mode === 'night';   // D is the height of the road
+      const arch = (x0, x1, h) => [[x0, D + 12], [(x0 + x1) / 2, D - 12 - 2 * h], [x1, D + 12]], ARCHES = [arch(228, 326, 56), arch(326, 516, 104), arch(516, 622, 66)], NECK = [[622, D + 12], [636, D - 38], [650, D - 66], [700, D - 86]];   // the gold body: three arches, then the neck
+      const at = (p, t) => { while (p.length > 1) p = p.slice(1).map((q, i) => [p[i][0] + (q[0] - p[i][0]) * t, p[i][1] + (q[1] - p[i][1]) * t]); return p[0]; };   // a point on a curve
+      let scales = '', ties = '', piers = '';
+      for (const p of [...ARCHES, NECK]) {
+        const [x0, x1] = [p[0][0], p.at(-1)[0]], count = p === NECK ? 9 : Math.round((x1 - x0 - p[1][1] + D) / 19);
+        piers += `M${x0 - 7} ${D + 4}h14l-3 14v40h-8v-40z`;
+        for (let i = 1; i < count; i++) { const [x, y] = at(p, i / count), [u, v] = at(p, i / count + 0.01), a = Math.atan2(v - y, u - x); if (y < D - 4) scales += `<path transform="translate(${n(x + Math.sin(a) * 5)} ${n(y - Math.cos(a) * 5)}) rotate(${n((a * 180) / Math.PI)}) scale(${n(0.75 + 0.45 * Math.sin((Math.PI * i) / count))})" d="M9 0Q6-8-9-13-4-7-8 0z"/>`; }   // flame-shaped scales, tips towards the tail
+        if (p !== NECK) for (let x = x0 + 14; x < x1 - 8; x += 9) { const y = at(p, (x - x0) / (x1 - x0))[1]; if (y < D - 10) ties += `M${x} ${n(y)}V${D}`; }
+      }
+      const curve = ([[x, y], ...p]) => `M${x} ${y}${p.length > 2 ? 'C' : 'Q'}${p.flat().join(' ')}`, tubes = (d) => [[12, c.deep], [10.6, c.mid], [6.6, c.deep], [5.6, c.hi], [1, c.lo]].map(([w, k]) => `<path fill="none" stroke="${k}" stroke-width="${w}" d="${d}"/>`).join('');
+      const dragon = `<path stroke="${c.edge}" stroke-width=".8" d="${ties}"/><g transform="translate(214 ${D + 4})" stroke="${c.deep}" stroke-width=".7" stroke-linejoin="round">${TAIL.map(([k, d]) => `<path fill="${c[k]}" d="${d}"/>`).join('')}</g><g fill="${c.mid}" stroke="${c.deep}" stroke-width=".6">${scales}</g>${tubes(ARCHES.map(curve).join(''))}${tubes(curve(NECK))}`
+        + `<path fill="${c.pier}" d="${piers}"/><path fill="${c.under}" d="M172 ${D + 5}H840v4H172z"/><path fill="${c.deck}" d="M172 ${D}H840v5.500H172z"/>`
+        + (night ? `<g transform="translate(778 ${D - 90})"><path class="b" fill="#ff6a1f" d="M-10 0C2-14 14-10 28-24 26-13 32-8 48-10 34-4 32 4 40 12 24 5 8 14-10 5z"/><path fill="#ffd45a" d="M-10 1C2-6 12-6 22-12 19-5 22-1 28 3 14 2 4 7-10 5z"/></g>` : '')
+        + `<g transform="translate(694 ${D - 87}) rotate(-8) scale(1.04)" stroke="${c.deep}" stroke-width=".6" stroke-linejoin="round">${HEAD.map(([k, d]) => `<path fill="${c[k]}" d="${d}"/>`).join('')}</g>`;
+      let rows = ''; for (let k = 1; k < 17; k++) rows += `M-${n(15 + 1.6 * Math.sin(k / 6))}-${18 + k * 8}h${n(30 + 3.2 * Math.sin(k / 6))}`;
+      const hotel = `<g transform="translate(130 ${G})"><path fill="${c.edge}" d="M-34 0 -29-14H29L34 0z"/><path fill="${c.glass}" d="M-15-14Q-20-95-10-158L10-168Q20-95 15-14z"/><path stroke="${c.stone}" stroke-width="1.300" opacity=".75" d="${rows}"/><path fill="${c.stone}" d="M-10.500-154-9.500-164 10-174 11-154z"/></g>`;
+      const lady = `<path fill="${c.hill}" d="M0 ${G}V${G - 34}Q22 ${G - 50} 50 ${G - 50}T108 ${G}z"/><g transform="translate(52 ${G - 62})" fill="${c.stone}" stroke="${c.edge}" stroke-width=".5" stroke-linejoin="round" stroke-linecap="round"><path d="M-19 3H19L23 14H-23z"/><path fill="${c.shade}" d="M4 3H19L23 14H5z"/>${[-20, 20, -13, 13, -5, 5].map((x) => `<path d="M${x - 5} 6Q${x - 7}-2 ${x * 1.15}-6 ${x + 7}-2 ${x + 5} 6z"/>`).join('')}`   // Son Tra hill, the lotus, then the statue
+        + `<path d="M-14 0C-12-14-11-22-12-30-17-32-18-40-16-50-15-62-13-72-7-77H7C13-72 15-62 16-50 18-40 17-32 12-30 11-22 13-12 16 0 6 3-6 3-14 0z"/><path fill="${c.shade}" stroke="none" d="M7-77C13-72 15-62 16-50 18-40 17-32 12-30 11-22 13-12 16 0L8 1.500C8-12 6-24 7-34 11-46 10-62 7-77zM-12-30C-8-36-8-46-9-54-10-44-11-36-16-34z"/>`
+        + `<path fill="none" d="M-9-70Q0-58 9-70M-9-54C-8-46-8-36-12-30M9-54C10-46 10-36 12-30M-6-44Q0-39 6-44M-6-36Q0-31 6-36M-6-28Q0-23 6-28M-7-24C-6-14-8-6-9 1M-2-20C-1-12-2-6-3 2M4-22C4-12 5-6 5 2"/>`
+        + `<path d="M-8-77C-9-86-8-96 0-97 8-96 9-86 8-77 4-72-4-72-8-77z"/><path fill="${c.shade}" stroke="none" d="M2-97C8-96 9-86 8-77 6-74.500 4-74 2-74z"/><path fill="${c.edge}" stroke="none" d="M-5-84C-5-91-3-93.500 0-93.500S5-91 5-84C5-79 2-76.500 0-76.500S-5-79-5-84z"/><path stroke="none" d="M-3.800-84C-3.800-89-2-91 0-91S3.800-89 3.800-84 1.500-77.500 0-77.500-3.800-79-3.800-84z"/><path fill="none" d="M-2.600-85q.8.7 1.600 0M1-85q.8.7 1.600 0M-.8-80.500q.8.500 1.600 0"/><path d="M-4-95-4.800-101Q0-107 4.800-101L4-95Q0-97-4-95z"/>`
+        + `<path d="M-10-59C-8-61-3-61-1-59-2-52-5-47-8-45-10-49-11-54-10-59zM-6.500-60-6.800-68Q-6-72-4.700-69L-3.500-60zM1-55Q6-58 11-56 11-51 8-47 4-49 1-55zM3.500-57 3-62Q4.500-64 4.800-68H7.200Q7.500-64 9-62L8.500-57z"/></g>`;
+      const marble = `<path fill="${c.rock}" d="M726 ${G}q3-34 14-42 8-3 12 6l5 16q1-34 13-46 9-5 14 8l8 28q8-16 16-13 10 8 14 43z"/>`;
+      return hotel + marble + dragon + lady;
     },
-    line: { body: '#ffffff', stripe: '#12a5b5', glass: '#26333f' },
   },
 };
