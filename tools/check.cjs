@@ -45,7 +45,7 @@ const problems = [], shots = [];
   const globe = async () => {
     const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'Asia/Saigon', reducedMotion: 'reduce' }), p = await c.newPage(), bad = (t) => problems.push(`globe: ${t}`), title = (t) => p.waitForFunction((t) => document.title.includes(t) && cityReady.ready, t, { timeout: 20000 }).catch(async () => bad(`expected ${t}, got ${await p.title()}`));
     p.on('pageerror', (e) => bad(e.message)); await p.goto(base); await p.waitForFunction(() => window.cityReady?.ready); await title('Ho Chi Minh City'); await p.click('#earth-open'); await p.waitForTimeout(500); await p.screenshot({ path: path.join(out, 'globe.jpg'), type: 'jpeg', quality: 80 }); shots.push('globe.jpg');
-    const b = await p.locator('#globe').boundingBox(); await p.mouse.click(b.x + b.width / 2 - b.height * 0.2, b.y + b.height * 0.42); await title('Bangkok'); await p.waitForFunction(() => !document.getElementById('earth').open, null, { timeout: 20000 }).catch(() => bad('stays open')); await c.close();
+    const b = await p.locator('#globe').boundingBox(); await p.mouse.click(b.x + b.width / 2 - b.height * 0.05, b.y + b.height * 0.457); await title('Bangkok'); await p.waitForFunction(() => !document.getElementById('earth').open, null, { timeout: 20000 }).catch(() => bad('stays open')); await c.close();
   };
   const jobs = [...CITIES.filter((c) => !only || c.id === only).map((c) => () => city(c.id)), ...(!only || only === 'users' ? [mouse, globe, ...USERS.map((u) => () => user(u))] : [])];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); await j().catch((e) => problems.push(e.message.split('\n')[0])); } })); await close();

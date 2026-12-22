@@ -44,7 +44,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./zcool-qingke-huangyou.woff2) format('woff2');
-  unicode-range: U+20-7e, U+4e00, U+4e03, U+4e09, U+4e5d, U+4e66, U+4e8c, U+4e94, U+4ea4, U+516b, U+516d, U+5305, U+5341, U+5408, U+5496, U+5561, U+56db, U+5b50, U+5e76, U+5e97, U+63a8, U+63d0, U+6708, U+70e4, U+8336, U+9001, U+996d, U+997a, U+9986, U+9e21, U+9e2d;
+  unicode-range: U+20-7e, U+4e00, U+4e03, U+4e09, U+4e5d, U+4e66, U+4e8c, U+4e91, U+4e94, U+4ea4, U+516b, U+516d, U+51c9, U+5305, U+5341, U+5408, U+541e, U+5496, U+5561, U+56db, U+5b50, U+5e02, U+5e76, U+5e97, U+63a8, U+63d0, U+65e9, U+6708, U+70e4, U+7c89, U+80a0, U+82b1, U+8336, U+9001, U+996d, U+997a, U+9986, U+9e21, U+9e2d;
 }
 @font-face {
   font-family: 'Bungee';
@@ -53,6 +53,30 @@
   font-display: swap;
   src: url(./bungee.woff2) format('woff2');
   unicode-range: U+20-7e, U+c0-c2, U+c8-ca, U+cc-ce, U+d2-d4, U+d9-db, U+dd, U+e0-e2, U+e8-ea, U+ec-ee, U+f2-f4, U+f9-fb, U+fd, U+106-109, U+11c-11d, U+124-125, U+134-135, U+139-13a, U+143-144, U+154-155, U+15a-15d, U+174-177, U+179-17a, U+1a0-1a1, U+1af-1b0, U+1f4-1f5, U+1f8-1f9, U+300-302, U+309, U+31b, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e80-1e83, U+1e90-1e91, U+1ea2-1ea9, U+1eba-1ebb, U+1ebe-1ec3, U+1ec8-1ec9, U+1ece-1ed5, U+1eda-1edf, U+1ee6-1eed, U+1ef2-1ef3, U+1ef6-1ef7, U+5496, U+5561, U+8336, U+996d, U+9e21;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./baloo-2-wght-800.woff2) format('woff2');
+  unicode-range: U+20-7e, U+905, U+908, U+915, U+917, U+91a, U+91c, U+91f-921, U+924, U+926, U+928-92c, U+92e-932, U+935-936, U+938, U+93c, U+93e-942, U+948, U+94d;
+}
+@font-face {
+  font-family: 'Baloo Da 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./baloo-da-2-wght-700.woff2) format('woff2');
+  unicode-range: U+20-7e, U+985-987, U+98f, U+995, U+997-998, U+99a, U+99c, U+99f, U+9a1, U+9a6, U+9a8, U+9aa-9ae, U+9b0, U+9b2, U+9b8, U+9be-9bf, U+9c1, U+9c7, U+9cb, U+9cd, U+2022;
+}
+@font-face {
+  font-family: 'Righteous';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./righteous.woff2) format('woff2');
+  unicode-range: U+20-7e, U+c1, U+c9, U+cd, U+d3, U+da, U+dd, U+e1, U+e9, U+ed, U+f3, U+fa, U+fd, U+106-107, U+139-13a, U+143-144, U+154-155, U+15a-15b, U+179-17a, U+1f4-1f5, U+301, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e82-1e83;
 }
 @font-face {
   font-family: 'Potta One';
@@ -79,12 +103,20 @@
   unicode-range: U+20-7e;
 }
 @font-face {
-  font-family: 'Righteous';
+  font-family: 'Black Han Sans';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(./righteous.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c1, U+c9, U+cd, U+d3, U+da, U+dd, U+e1, U+e9, U+ed, U+f3, U+fa, U+fd, U+106-107, U+139-13a, U+143-144, U+154-155, U+15a-15b, U+179-17a, U+1f4-1f5, U+301, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e82-1e83;
+  src: url(./black-han-sans.woff2) format('woff2');
+  unicode-range: U+20-7e, U+e9, U+ad6d, U+b178, U+b798, U+ba38, U+bc0b, U+bc29, U+bd84, U+c2dc-c2dd, U+c57d, U+c6d4, U+c9c0, U+ce58, U+ce74, U+cee4, U+d0a8, U+d398, U+d478;
+}
+@font-face {
+  font-family: 'ZCOOL XiaoWei';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./zcool-xiaowei.woff2) format('woff2');
+  unicode-range: U+20-7e, U+4ea4, U+5408, U+5496, U+5561, U+5c0f, U+5e76, U+63a8, U+63d0, U+65d7, U+6708, U+714e, U+751f, U+7b3c, U+888d, U+9001, U+9968, U+9984;
 }
 @font-face {
   font-family: 'Chiron GoRound TC';
