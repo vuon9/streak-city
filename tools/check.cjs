@@ -13,9 +13,10 @@ const problems = [], shots = [];
   };
   const click = async (p, ...ids) => { await p.evaluate((ids) => { for (const i of ids) document.querySelector(`[data-set="${i}"]`).click(); }, ids); await p.waitForFunction(() => cityReady.ready); await p.evaluate(() => { cityReady.run(false); cityReady.draw(); }); };
   const city = async (id) => {
-    const { p, c } = await visit(id, `/#${id}`);
+    const { p, c, bad } = await visit(id, `/#${id}`);
     for (const h of ['tall', 'medium', 'low']) { await click(p, `height:${h}`); for (const t of ['day', 'night']) for (const v of ['skyline', 'above']) { await click(p, `time:${t}`, `view:${v}`); const f = `${id}-${v}-${t}-${h}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 80 }); shots.push(f); } }
-    await c.close(); console.log(`${id}: 12 pictures`);
+    const maps = await p.$$eval('.pins a', (all) => all.map((a) => a.href)); if (!maps.length || maps.some((h) => !h.startsWith('https://www.google.com/maps/search/?api=1&query='))) bad('its places have no link to Google Maps');
+    await c.close(); console.log(`${id}: 12 pictures, ${maps.length} places`);
   };
   const year = (n, y) => Array.from({ length: n }, (_, i) => ({ sha: `${y}-${i}`, commit: { author: { date: new Date(Date.UTC(y, 0, 1 + (i % 365), 12)).toISOString() } } }));
   const list = (all) => (q) => { const [, a, b] = q.get('q').match(/author-date:(\S+)\.\.(\S+)/), hit = all.filter((c) => c.commit.author.date.slice(0, 10) >= a && c.commit.author.date.slice(0, 10) <= b), page = +q.get('page'); return { body: { total_count: hit.length, items: hit.slice((page - 1) * 100, page * 100) } }; };
@@ -38,8 +39,13 @@ const problems = [], shots = [];
     await p.click('#t-guide'); await p.waitForSelector('#p-guide img'); await p.click('#t-share'); await p.waitForSelector('.slot img'); const b = await p.locator('#city canvas').boundingBox();
     let named = false; for (const y of [0.45, 0.5, 0.55, 0.6]) { await p.mouse.move(b.x + b.width / 2, b.y + b.height * y); named ||= /commit|not built/.test(await p.textContent('#tip')); } if (!named) bad('hovering a tower shows nothing');
     await wheel(-300); await pause(); if (await far() > 0.7) bad('the wheel does not zoom in'); await wheel(300, '#spin'); await pause(); if (Math.abs(await far() - 1) > 0.02) bad('the wheel does not zoom back out over a button');
+    // a double-click brings that place to the middle, zooming keeps it there, Shift and a drag slides the city, and a drag alone turns it
+    const middle = () => p.evaluate(() => { const [, t] = cityReady.pose(), c = cityReady.cam; c.updateMatrixWorld(); const v = t.clone().project(c); return Math.hypot(v.x, v.y); }), pose = () => p.evaluate(() => { const [a, t] = cityReady.pose(); return [t.x, t.z, Math.atan2(a.x - t.x, a.z - t.z)]; }), still = async () => { let was; do { was = String(await pose()); await pause(); } while (String(await pose()) !== was); };
+    const x = b.x + b.width / 2, y = b.y + b.height * 0.55, drag = async () => { const a = await pose(); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y, { steps: 4 }); await p.mouse.up(); await still(); const z = await pose(); return [Math.hypot(z[0] - a[0], z[1] - a[1]), Math.abs(z[2] - a[2])]; };
+    await p.mouse.dblclick(x - 60, y); await still(); if (await far() > 0.5 || await middle() > 0.01) bad('a double-click does not centre the place'); await wheel(-300); await still(); if (await middle() > 0.01) bad('zooming loses the picked place');
+    const [slid, turned] = await drag(); if (slid > 0.01 || turned < 0.1) bad('a drag does not turn the city'); await p.keyboard.down('Shift'); const [moved, spun] = await drag(); await p.keyboard.up('Shift'); if (moved < 0.5 || spun > 0.01 || await middle() > 0.01) bad('Shift and a drag does not slide the city');
     await p.click('#t-city'); await p.evaluate(() => { window.before = cityReady; before.was = before.cam.position.clone(); document.querySelector('[data-set="city:hanoi"]').click(); }); await p.waitForFunction(() => cityReady !== before && cityReady.ready, null, { timeout: 30000 }); await pause(); await wheel(-300); await pause(); if (await p.evaluate(() => before.was.distanceTo(before.cam.position) > 0.01)) bad('the wheel still moves the city that was left');
-    const d = await p.locator('#drag').boundingBox(), side = () => p.evaluate(() => document.querySelector('.side').offsetWidth), was = await side(); await p.mouse.move(d.x + 6, 300); await p.mouse.down(); await p.mouse.move(d.x - 144, 300, { steps: 3 }); await p.mouse.up(); if (Math.abs(await side() - was - 150) > 2) bad(`dragging the sidebar from ${was} gives ${await side()}`); await c.close(); console.log('mouse: hover, zoom and sidebar');
+    const d = await p.locator('#drag').boundingBox(), side = () => p.evaluate(() => document.querySelector('.side').offsetWidth), was = await side(); await p.mouse.move(d.x + 6, 300); await p.mouse.down(); await p.mouse.move(d.x - 144, 300, { steps: 3 }); await p.mouse.up(); if (Math.abs(await side() - was - 150) > 2) bad(`dragging the sidebar from ${was} gives ${await side()}`); await c.close(); console.log('mouse: hover, zoom, centre, turn and sidebar');
   };
   // a first visit opens the nearest city, and a click on the globe changes it
   const globe = async () => {

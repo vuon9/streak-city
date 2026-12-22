@@ -1,4 +1,5 @@
 // Bangkok: Wat Arun, the pixel tower of Sathorn, a golden temple, the Giant Swing, the Golden Mount and Rama VIII Bridge over the Chao Phraya River.
+import { banyan, basin, flats, gable, hedge, hip, lit, palm, parasol, path, pavilion, piers, podium, row, sash, slabs, stall, stools, strips, tank, tree, water } from '../parts.js';
 const PASTEL = ['#f6e2a6', '#f4c98a', '#cfe0c0', '#f3b9a4', '#f7efdc', '#bcd9d6', '#eed3b0', '#e8b7bd'];
 const GOLD = '#e9b03a', TILE = '#dd6b2c', LEAF = '#2f7d55', WHITE = '#faf5e9', GREEN = '#5fa653';
 const AWNING = ['#d8372c', '#1f7f5e', '#f0a92b', '#2a6fb5', '#e8559a'];
@@ -131,7 +132,92 @@ export default {
       const X = x - e + w * 0.15 + 0.05, Y = y + top + T; lathe(kit, X, Y, z, [[0.07, 0.1], [0.42, 0.1], [0.5, 0.38], [0.56, 0.38], [0.58, 0]], L, i, 16); box(X, Y + 0.58, z, 0.04, 0.17, 0.04, GOLD, i); kit.beacon(X, y + h + 0.1, z);
     },
   },
+  // other versions of the models, they take turns from day to day
+  more: {
+    house: [
+      (k, x, y, z, W, h, i) => {                           // a teak house on posts: two steep roofs with pointed ends, an open deck, water jars below
+        const f = h * 0.24, wood = '#8a5236', dark = '#6b3f2c'; for (const a of [-0.42, 0, 0.42]) for (const b of [-0.32, 0.1, 0.36]) k.box(x + a, y, z + b, 0.04, f, 0.04, dark, i); k.box(x, y + f, z + 0.02, 1.02, 0.035, 0.84, '#a86b48', i); for (const [q, w, s] of [[-0.24, 0.46, 1], [0.26, 0.42, 0.82]]) { const e = h * 0.3 * s; k.box(x + q, y + f + 0.03, z - 0.14, w - 0.06, e, 0.44, wood, i); for (const t of [-0.1, 0.1]) k.box(x + q + t, y + f + 0.08, z + 0.085, 0.1, e * 0.6, 0.012, '#d9b98a', i); gable(k, x + q, y + f + e, z - 0.14, w, 0.62, h * 0.5 * s, TILE, wood, i, true); for (const s2 of [-1, 1]) k.beam([x + q, y + f + e + h * 0.5 * s - 0.02, z - 0.14 + s2 * 0.3], [x + q, y + f + e + h * 0.5 * s + 0.09, z - 0.14 + s2 * 0.34], 0.025, dark, i); }
+        for (const q of [-0.48, -0.24, 0, 0.24, 0.48]) k.box(x + q, y + f, z + 0.43, 0.02, 0.12, 0.02, dark, i); k.box(x, y + f + 0.11, z + 0.43, 1, 0.018, 0.02, dark, i); k.beam([x + 0.3, y, z + 0.52], [x + 0.3, y + f, z + 0.42], 0.09, wood, i); for (const q of [-0.3, -0.16]) k.rounded(x + q, y, z + 0.24, 0.12, 0.055, 0.055, (t) => 0.7 + Math.sin(t * 3.1) * 0.3, '#7a5236', i, 3, 8); k.greenTree(x - 0.46, y, z + 0.48, 0.32);
+      },
+      (k, x, y, z, W, h, i) => {                           // a white town house with a gate, a balcony full of plants and a frangipani
+        const e = h * 0.76; k.box(x - 0.1, y, z - 0.14, 0.76, e, 0.68, WHITE, i); k.box(x + 0.02, y + e * 0.48, z + 0.24, 0.52, 0.04, 0.2, '#ffffff', i); k.box(x + 0.02, y + e * 0.48 + 0.04, z + 0.32, 0.5, 0.09, 0.05, GREEN, i); sash(k, x - 0.1, y, z - 0.14, 0.74, e, 0.68, 3, 2, '#5f7f88', i); hip(k, x - 0.1, y + e, z - 0.14, 0.9, 0.84, h * 0.24, '#5f8f7a', i); for (const q of [-0.42, 0.42]) k.box(x + q, y, z + 0.47, 0.2, 0.17, 0.05, WHITE, i); for (let q = 0; q < 8; q++) k.box(x - 0.28 + q * 0.08, y, z + 0.47, 0.018, 0.16, 0.018, '#3a4a4a', i); tree(k, x + 0.4, y, z + 0.14, 0.2, 0.72, 'round', '#7fb565', i, 0.35); for (const [a, b] of [[0.36, 0.2], [0.44, 0.06], [0.34, 0.06]]) k.box(x + a, y + 0.66, z + b, 0.05, 0.04, 0.05, '#ffffff', i);
+      },
+    ],
+    shop: [
+      (k, x, y, z, W, h, i) => {                           // a corner shop house of the 1950s: a curved front, a tall fin, colourful umbrellas on the pavement
+        const c = k.pick(PASTEL), n = Math.max(2, Math.round((h - 0.45) / 0.5)), s = (h - 0.45) / n; k.box(x - 0.14, y, z - 0.06, 0.68, h, 0.82, c, i); k.rounded(x + 0.2, y, z - 0.06, h, 0.3, 0.41, () => 1, c, i, 1, 16); for (let f = 0; f < n; f++) { const Y = y + 0.45 + f * s; k.box(x - 0.14, Y + s * 0.22, z - 0.06, 0.6, s * 0.46, 0.835, '#5f7f88', i); k.rounded(x + 0.2, Y + s * 0.22, z - 0.06, s * 0.46, 0.306, 0.418, () => 1, '#5f7f88', i, 1, 16); k.box(x - 0.1, Y - 0.02, z - 0.06, 0.76, 0.05, 0.9, '#ffffff', i); k.rounded(x + 0.2, Y - 0.02, z - 0.06, 0.05, 0.34, 0.45, () => 1, '#ffffff', i, 1, 16); if (k.rnd() < 0.6) lit(k, x - 0.2, Y + s * 0.24, z - 0.05, 0.18, s * 0.42, 0.83, '#fff0cf', i); }
+        k.box(x + 0.06, y + 0.4, z + 0.36, 0.06, h - 0.1, 0.12, '#ffffff', i); lit(k, x - 0.14, y + 0.05, z - 0.05, 0.56, 0.28, 0.83, '#fff0cf', i); for (const [q, col] of [[-0.34, '#e8559a'], [0.0, '#2a6fb5'], [0.34, '#f0a92b']]) { parasol(k, x + q, y, z + 0.42, col, i, 0.16); } tank(k, x - 0.3, y + h, z - 0.2, 0.1, 0.2, '#cfd6d8', i);
+      },
+      (k, x, y, z, W, h, i) => {                           // a market hall with a green iron roof, stalls all around, rooms above
+        const g = 0.62, e = Math.max(g + 0.3, h - 0.34); k.box(x, y, z, 1, 0.03, 0.98, '#cfcabc', i); for (const a of [-0.46, 0.46]) for (const b of [-0.4, 0.4]) k.box(x + a, y, z + b, 0.05, g, 0.05, LEAF, i); for (const [q, c] of [[-0.26, AWNING[0]], [0.26, AWNING[2]]]) stall(k, x + q, y, z + 0.32, c, i, 0.4, ['#6fae5a', '#e6c04a', '#e0702a']); stall(k, x, y, z - 0.06, AWNING[1], i, 0.6, ['#d8574a', '#8fbf5a', '#f2d06a', '#9a7fe0']); k.box(x, y + g, z - 0.02, 0.96, e - g, 0.86, '#e6ddc4', i); strips(k, x, y + g, z - 0.02, 0.96, e - g, 0.86, Math.max(1, Math.round((e - g) / 0.45)), '#6f8f90', i); k.box(x, y + g - 0.03, z, 1.04, 0.06, 1, '#ffffff', i); gable(k, x, y + e, z - 0.02, 1.06, 1.02, 0.24, '#3f8f6b', '#e6ddc4', i); k.box(x, y + e + 0.16, z - 0.02, 0.8, 0.12, 0.2, '#e6ddc4', i); gable(k, x, y + e + 0.26, z - 0.02, 0.9, 0.34, 0.1, '#3f8f6b', '#e6ddc4', i);
+      },
+    ],
+    office: [
+      (k, x, y, z, W, h, i) => {                           // rooms to rent: a tiled block, a rail with plants and an air conditioner for every room, a stair tower
+        const n = Math.max(5, Math.round(h / 0.4)), s = h / n, c = k.pick(['#cfe0dc', '#efe0c0', '#e9cfc0']); k.box(x - 0.06, y, z - 0.06, 0.84, h, 0.78, c, i); strips(k, x - 0.06, y, z - 0.06, 0.84, h, 0.78, n, '#6b8a92', i); for (let f = 1; f < n; f++) { k.box(x - 0.06, y + f * s - 0.02, z + 0.4, 0.88, 0.04, 0.18, '#ffffff', i); for (const q of [-0.34, -0.06, 0.22]) { for (const t of [-0.1, -0.03, 0.04, 0.11]) k.box(x + q + t, y + f * s, z + 0.485, 0.012, 0.12, 0.012, '#6f8f90', i); const r = k.rnd(); if (r < 0.4) k.box(x + q, y + f * s + 0.02, z + 0.45, 0.2, 0.12, 0.05, GREEN, i); else if (r < 0.8) k.box(x + q + 0.06, y + f * s + 0.02, z + 0.42, 0.11, 0.09, 0.07, '#eef2f2', i); } k.box(x - 0.06, y + f * s + 0.12, z + 0.485, 0.86, 0.014, 0.014, '#6f8f90', i); }
+        k.box(x + 0.42, y, z - 0.1, 0.18, h + 0.22, 0.5, '#ffffff', i); for (let f = 0; f < n; f++) k.box(x + 0.42, y + (f + 0.4) * s, z + 0.152, 0.1, 0.05, 0.01, '#6b8a92', i); lit(k, x - 0.06, y + 0.05, z - 0.05, 0.7, s * 0.6, 0.79, '#fff0cf', i); for (const q of [-0.3, -0.04]) tank(k, x + q, y + h, z - 0.2, 0.1, 0.2, '#cfd6d8', i);
+      },
+      (k, x, y, z, W, h, i) => {                           // an office of the 1990s boom: green mirror glass with white stone corners, a stepped top with a small golden roof
+        const e = h - 0.7; podium(k, x, y, z, 1.02, 0.45, '#efe6d2', i); k.block(x, y + 0.45, z, 0.86, e - 0.45, 0.84, '#6fa898', i); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(x + a * 0.41, y + 0.45, z + b * 0.4, 0.13, e - 0.45, 0.13, WHITE, i); slabs(k, x, y + 0.45, z, 0.86, e - 0.45, 0.84, 4, WHITE, i, 0.06, 0.08); k.block(x, y + e, z, 0.62, 0.36, 0.6, '#6fa898', i); k.box(x, y + e + 0.36, z, 0.7, 0.05, 0.68, WHITE, i); hip(k, x, y + e + 0.41, z, 0.6, 0.58, 0.26, GOLD, i); for (const q of [-0.36, 0.36]) k.box(x + q, y + e, z + 0.36, 0.12, 0.1, 0.12, GREEN, i); k.beacon(x, y + h, z);
+      },
+    ],
+    round: [
+      (k, x, y, z, W, h, i) => row(x, W, 1.9, (X, w, q) => {   // 25+: a new condo: grey and white boxes pushed in and out, tall green walls, a garden on the top
+        const H = h * (q % 2 ? 1 : 0.9) - 0.15, a = w - 0.14, n = Math.round((H - 0.5) / 0.42), s = (H - 0.5) / n; k.box(X, y, z, w - 0.02, 0.5, 1, '#8f989a', i); for (let t = 0; t < 7; t++) k.box(X + (t / 6 - 0.5) * a, y + 0.06, z + 0.505, 0.03, 0.38, 0.012, '#c9b08a', i); k.box(X, y + 0.5, z - 0.05, a, H - 0.5, 0.78, '#f4f4f0', i); strips(k, X, y + 0.5, z - 0.05, a, H - 0.5, 0.78, n, '#7f9ba4', i); for (let f = 0; f < n; f++) { const t = (f >> 1) % 2 ? 1 : -1; k.box(X + t * a * 0.24, y + 0.5 + f * s, z + 0.4, a * 0.44, s - 0.03, 0.16, f % 4 < 2 ? '#aeb6b8' : '#ffffff', i); k.box(X + t * a * 0.24, y + 0.5 + f * s + s * 0.3, z + 0.484, a * 0.34, s * 0.5, 0.005, '#6f8b94', i); } k.box(X + a / 2, y + 0.5, z - 0.05, 0.08, H - 0.8, 0.4, GREEN, i); k.lawn(X, y + H, z, a, 0.76, i); for (const t of [-0.3, 0.25]) tree(k, X + t * a, y + H, z, 0.14, 0.5, 'round', GREEN, i, 0.3); k.box(X, y + H, z - 0.2, a * 0.3, 0.26, 0.3, '#ffffff', i); k.beacon(X, y + H + 0.32, z - 0.2);
+      }),
+    ],
+    twin: [
+      (k, x, y, z, W, h, i) => {                           // 50+: a shopping mall with a glass front and gardens on top, two hotel towers behind
+        const p = Math.min(1.1, h * 0.2), w = Math.max(0.36, W * 0.32), o = W / 2 - w / 2 - 0.06; k.box(x, y, z, W, p, 1.06, WHITE, i); lit(k, x, y + 0.1, z + 0.02, W * 0.7, p * 0.7, 1.05, '#dff0ff', i); row(x, W * 0.7, 0.3, (X) => k.box(X, y + 0.08, z + 0.55, 0.03, p * 0.76, 0.03, '#8fa9ae', i)); k.box(x, y + p - 0.05, z, W + 0.04, 0.07, 1.1, GOLD, i); k.lawn(x, y + p + 0.02, z, W * 0.96, 1.02, i); row(x, W * 0.9, 0.5, (X) => tree(k, X, y + p, z + 0.38, 0.1, 0.38, 'round', GREEN, i, 0.3)); water(k, x, y + p + 0.01, z + 0.12, Math.max(0.12, W - 2 * w - 0.35), 0.26, i);
+        for (const s of [-1, 1]) { const X = x + s * o, H = (s > 0 ? h : h * 0.86) - p; k.block(X, y + p, z - 0.1, w, H - 0.3, 0.76, '#8fb6bc', i); piers(k, X, y + p, z - 0.1, w, H - 0.3, 0.76, Math.max(1, Math.round(w / 0.36)), '#f4ecd8', i, 0.05); slabs(k, X, y + p, z - 0.1, w, H - 0.3, 0.76, 6, '#f4ecd8', i, 0.05, 0.09); k.box(X, y + p + H - 0.3, z - 0.1, w * 0.7, 0.3, 0.5, WHITE, i); lit(k, X, y + p + H - 0.24, z - 0.1, w * 0.72, 0.1, 0.52, '#ffe2a0', i); k.beacon(X, y + p + H + 0.1, z - 0.1); }
+      },
+    ],
+    cocoon: [
+      (k, x, y, z, W, h, i) => {                           // 100+: a hotel tower of soft round floors with four hanging gardens cut out of its side
+        const w = Math.min(W, 2.6) / 2 - 0.05, p = 0.6, n = Math.round((h - p) / 0.44), s = (h - p) / n; podium(k, x, y, z, W, p, '#efe6d2', i); k.rounded(x, y + p, z, h - p, w * 0.9, 0.42, () => 1, '#7fa9b4', i, 1, 22); for (let f = 1; f <= n; f++) { const cut = f % 7 === 4 || f % 7 === 5; k.rounded(x, y + p + f * s - 0.06, z, 0.07, w * (1 + 0.03 * Math.sin(f * 0.7)), 0.5, () => 1, f % 7 === 6 ? GOLD : '#fbf8ef', i, 1, 22); if (cut) { k.rounded(x, y + p + f * s, z, s * 0.4, w * 0.95, 0.47, (t) => 1 - t * 0.08, f % 2 ? GREEN : '#79b86a', i, 1, 16); } else for (let q = 0; q < 6; q++) if (k.rnd() < 0.4) { const a = 0.2 + q * 0.5; lit(k, x + Math.cos(a) * w * 0.89, y + p + f * s + 0.04, z + Math.sin(a) * 0.41, 0.16, s * 0.56, 0.05, '#ffe9b8', i); } } k.rounded(x, y + h, z, 0.18, w * 0.5, 0.26, () => 1, '#efe6d2', i, 1, 16); k.mast(x, y + h + 0.18, z, 0.5, i);
+      },
+    ],
+    garden: [
+      (k, x, y, z, W, h, i) => {                           // a spirit house: a small golden house on a post, garlands, offerings, in the shade of a big tree
+        k.lawn(x, y, z, 1.06, 1.06, i); path(k, x, y, z + 0.1, 0.7, 0.7, i, '#e6e0d0'); banyan(k, x - 0.26, y, z - 0.3, 0.36, 1.3, i); k.box(x + 0.14, y, z, 0.36, 0.06, 0.36, '#ffffff', i); k.box(x + 0.14, y + 0.06, z, 0.09, 0.28, 0.09, WHITE, i); k.box(x + 0.14, y + 0.34, z, 0.3, 0.03, 0.3, GOLD, i); k.box(x + 0.14, y + 0.37, z, 0.17, 0.14, 0.17, WHITE, i); lit(k, x + 0.14, y + 0.39, z + 0.05, 0.08, 0.1, 0.08, '#ffd98a', i); gable(k, x + 0.14, y + 0.51, z, 0.26, 0.26, 0.13, TILE, GOLD, i, true); gable(k, x + 0.14, y + 0.51, z, 0.27, 0.2, 0.1, '#2f7d55', GOLD, i); k.box(x + 0.14, y + 0.6, z, 0.02, 0.2, 0.02, GOLD, i); for (const [a, c] of [[-0.1, '#f0a92b'], [0.02, '#e8559a'], [0.14, '#f0a92b'], [0.26, '#ffffff'], [0.38, '#f0a92b']]) k.box(x + a, y + 0.02, z + 0.3, 0.07, 0.07, 0.07, c, i); for (const s of [-1, 1]) { k.box(x + 0.14 + s * 0.3, y, z + 0.06, 0.09, 0.09, 0.09, '#b5653e', i); k.box(x + 0.14 + s * 0.3, y + 0.09, z + 0.06, 0.13, 0.13, 0.13, GREEN, i); }
+      },
+      (k, x, y, z, W, h, i) => {                           // a plant market: rows of pots, orchids in hanging baskets, shade nets
+        path(k, x, y, z, 1.06, 1.06, i, '#cfcabc'); for (const b of [-0.3, 0.12]) { for (const a of [-0.46, 0, 0.46]) k.box(x + a, y, z + b, 0.03, 0.44, 0.03, '#8fa0a0', i); k.box(x, y + 0.44, z + b, 1, 0.012, 0.3, '#4f7f6a', i); for (let q = 0; q < 6; q++) { k.box(x - 0.4 + q * 0.16, y + 0.28, z + b, 0.012, 0.16, 0.012, '#8fa0a0', i); k.box(x - 0.4 + q * 0.16, y + 0.24, z + b, 0.09, 0.06, 0.09, k.pick(['#c97fd8', '#ffffff', '#f0c33c', '#e8559a']), i); } for (let q = 0; q < 8; q++) { k.box(x - 0.44 + q * 0.125, y + 0.02, z + b, 0.09, 0.06, 0.2, '#b5653e', i); k.box(x - 0.44 + q * 0.125, y + 0.08, z + b, 0.1, 0.06 + (q % 3) * 0.02, 0.2, q % 2 ? GREEN : '#7fb565', i); } } for (const a of [-0.42, -0.14, 0.14, 0.42]) palm(k, x + a, y, z + 0.42, 0.45, i);
+      },
+    ],
+    pond: [
+      (k, x, y, z, W, h, i) => {                           // a park lake with an open hall in the old style: two stacked roofs, white posts
+        k.lawn(x, y, z, 1.1, 1.1, i); k.pond(x, y, z + 0.12, 0.48, 0.38, i); const Z = z - 0.12; k.box(x + 0.1, y, Z, 0.44, 0.08, 0.36, '#e6e0d0', i); for (const a of [-0.17, 0.17]) for (const b of [-0.13, 0.13]) k.box(x + 0.1 + a, y + 0.08, Z + b, 0.03, 0.24, 0.03, WHITE, i); gable(k, x + 0.1, y + 0.32, Z, 0.52, 0.46, 0.18, '#2f7d55', GOLD, i); gable(k, x + 0.1, y + 0.4, Z, 0.36, 0.34, 0.2, TILE, GOLD, i); for (const s of [-1, 1]) k.box(x + 0.1 + s * 0.17, y + 0.58, Z, 0.02, 0.08, 0.02, GOLD, i); for (const [a, b] of [[-0.26, 0.18], [0.02, 0.32], [0.28, 0.2]]) { k.box(x + a, y + 0.045, z + b, 0.12, 0.015, 0.11, '#5fa65f', i); k.box(x + a + 0.02, y + 0.06, z + b, 0.05, 0.06, 0.05, '#ee9dbb', i); } palm(k, x - 0.42, y, z - 0.34, 1.25, i); palm(k, x - 0.28, y, z - 0.44, 1, i); k.quietTree(x + 0.44, y, z - 0.42, 0.8); k.bench(x - 0.4, y, z + 0.46, i);
+      },
+    ],
+    tree: [
+      null,
+      (k, x, y, z, W, h, i) => { k.lawn(x, y, z, 1, 1, i); tree(k, x, y, z, 0.46, 1.15, 'flat', GREEN, i, 0.42); },   // a rain tree
+      (k, x, y, z, W, h, i) => { k.lawn(x, y, z, 1, 1, i); for (const [a, b, H] of [[-0.24, 0.1, 1.2], [0.2, -0.16, 1.45], [0.24, 0.28, 1]]) palm(k, x + a, y, z + b, H, i); },
+    ],
+    meadow: [
+      (k, x, y, z, W, h, i) => {                           // a forest park: water with many small round islands, each with its tree, and a raised walk above it
+        k.lawn(x, y, z, W + 0.06, 1.1, i); const a = W / 2, t = y + 0.03; k.pool([x - a, t, z + 0.5], [x + a, t, z + 0.5], [x + a, t, z - 0.38], [x - a, t, z - 0.38], '#ffffff', i); for (const [b, o] of [[-0.24, 0], [0.32, 0.5]]) row(x, W, 0.52, (X, w, q) => { const Q = X + (o - 0.25) * w * 0.8; k.rounded(Q, y, z + b, 0.09, 0.17, 0.14, (e) => 1 - e * 0.35, '#7fae5a', i, 1, 12); tree(k, Q, y + 0.08, z + b, 0.13, 0.6 + k.rnd() * 0.3, 'round', q % 2 ? GREEN : '#79b86a', i, 0.35); }); k.box(x, y + 0.2, z + 0.06, W + 0.06, 0.03, 0.14, '#cfd6d2', i); for (const s of [-1, 1]) k.box(x, y + 0.29, z + 0.06 + s * 0.07, W + 0.06, 0.014, 0.014, '#8fa0a0', i); row(x, W, 0.6, (X) => { k.box(X, y, z + 0.06, 0.04, 0.2, 0.04, '#aeb6b2', i); for (const s of [-1, 1]) k.box(X, y + 0.22, z + 0.06 + s * 0.07, 0.014, 0.08, 0.014, '#8fa0a0', i); });
+      },
+      (k, x, y, z, W, h, i) => {                           // a wide park lawn under rain trees
+        k.lawn(x, y, z, W + 0.06, 1.1, i); path(k, x, y, z + 0.2, W + 0.06, 0.13, i, '#d9a890'); row(x, W, 1.05, (X, w, q) => { tree(k, X, y, z - 0.3, 0.44, 1.15, 'flat', q % 2 ? GREEN : '#4f9a52', i, 0.42); k.quietTree(X + w * 0.36, y, z + 0.4, 0.75); k.bench(X - 0.2, y, z + 0.08, i); });
+      },
+    ],
+    corner: [
+      (k, x, y, z) => { k.lawn(x, y, z, 1.2, 1.2); path(k, x, y, z + 0.08, 0.94, 0.66, undefined, '#cfcabc'); k.box(x - 0.2, y + 0.05, z, 0.34, 0.16, 0.18, '#dfe5e4'); lit(k, x - 0.2, y + 0.21, z - 0.02, 0.32, 0.12, 0.14, '#fff6dc'); for (const q of [-0.3, -0.1]) k.box(x + q, y + 0.02, z + 0.1, 0.02, 0.08, 0.08, '#3a4244'); parasol(k, x - 0.12, y + 0.12, z - 0.04, k.pick(AWNING), undefined, 0.3); stools(k, x + 0.22, y + 0.02, z + 0.16, undefined, '#d8372c', '#eef2f2'); stools(k, x + 0.42, y + 0.02, z + 0.02, undefined, '#2a6fb5', '#eef2f2'); tree(k, x + 0.36, y, z - 0.38, 0.32, 1, 'flat', GREEN); },   // a food cart
+      null,
+      (k, x, y, z) => { k.lawn(x, y, z, 1.2, 1.2); tree(k, x - 0.1, y, z - 0.1, 0.5, 1.2, 'flat', GREEN, undefined, 0.42); k.quietTree(x + 0.4, y, z + 0.4, 0.6); k.bench(x - 0.3, y, z + 0.36); },
+    ],
+  },
+  kerb: {                                                  // golden lamps, tamarind trees in cut shapes, thick black wires
+    light: '#ffe6b4',
+    lamp(k, x, y, z) { k.box(x, y, z, 0.09, 0.14, 0.09, '#2f7d55'); k.box(x, y, z, 0.035, 0.82, 0.035, GOLD); k.box(x, y + 0.76, z, 0.3, 0.025, 0.025, GOLD); k.box(x, y + 0.8, z, 0.05, 0.12, 0.05, GOLD); for (const s of [-1, 1]) lit(k, x + s * 0.14, y + 0.66, z, 0.07, 0.1, 0.07, '#fff3cf'); },
+    tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.25) k.quietTree(x, y, z, 0.75 * s); else if (r < 0.5) { k.box(x, y, z, 0.05, 0.5 * s, 0.05, '#6b5243'); for (const [a, H, R] of [[0, 0.62, 0.14], [0.1, 0.44, 0.1], [-0.1, 0.5, 0.1]]) k.rounded(x + a * s, y + H * s, z, R * 1.7 * s, R * s, R * s, (t) => Math.sqrt(Math.max(0.04, 1 - (t * 2 - 1) ** 2)), GREEN, undefined, 3, 7); } else tree(k, x, y, z, 0.24 * s, 0.98 * s, 'flat', k.pick([GREEN, '#4f9a52']), undefined, 0.48); },
+    side(k, x, y, a, b) { const at = (q) => a + ((b - a) * q) / 2; for (let q = 0; q <= 2; q++) { k.box(x, y, at(q), 0.055, 1.45, 0.055, '#b3b0a6'); k.box(x, y + 1.26, at(q), 0.2, 0.05, 0.05, '#b3b0a6'); } k.box(x + 0.02, y + 1.02, at(1), 0.16, 0.16, 0.16, '#8f9a9a'); for (let q = 0; q < 2; q++) for (const [d, H, t] of [[-0.06, 1.3, 0.04], [0.06, 1.26, 0.03], [0, 1.16, 0.05]]) { const m = (at(q) + at(q + 1)) / 2; k.beam([x + d, y + H, at(q)], [x + d, y + H - 0.15, m], t * 0.6, '#2e3436'); k.beam([x + d, y + H - 0.15, m], [x + d, y + H, at(q + 1)], t * 0.6, '#2e3436'); } },
+    quay: [(k, x, y, z) => { k.box(x, y, z, 0.7, 0.05, 0.6, '#a86b48'); for (const a of [-0.28, 0.28]) for (const b of [-0.22, 0.22]) k.box(x + a, y, z + b, 0.03, 0.34, 0.03, WHITE); gable(k, x, y + 0.34, z, 0.8, 0.66, 0.24, TILE, GOLD); gable(k, x, y + 0.46, z, 0.5, 0.44, 0.22, '#2f7d55', GOLD); }, (k, x, y, z) => { palm(k, x - 0.2, y, z, 1.4); palm(k, x + 0.3, y, z, 1.1); }, (k, x, y, z) => { k.bench(x, y, z); parasol(k, x + 0.4, y, z, '#2a6fb5', undefined, 0.2); }],
+  },
   block: { size: [-36, 38, -50, 29], land: ['left', 'right'] },
+  places: [{ name: 'Wat Arun', at: [-27.9, 14.7, 4.6] }, { name: 'Giant Swing', at: [-28.6, 7.8, -8] }, { name: 'Mahanakhon', at: [27.8, 23.2, -9.4], find: 'Mahanakhon SkyWalk, Bangkok' }, { name: 'Wat Phra Kaew', at: [27.5, 5.8, 1.6] }, { name: 'Golden Mount', at: [21, 9.7, -43.6], find: 'Golden Mount, Wat Saket, Bangkok' }, { name: 'Rama VIII Bridge', at: [-18.8, 16.9, -35.5] }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, beam, beacon, solid, wall, glow, rnd, greenTree, parkMat, onMode } = kit;
     add(slab(8.8, 29, 3.4, 0.05), parkMat, -27.8, 0, -0.5); add(slab(8.4, 25, 3.4, 0.05), parkMat, 27.8, 0, -3);
