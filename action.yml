@@ -1,5 +1,8 @@
 name: Streak City
 description: Draws your year of public commits as a 3D city and keeps the pictures in the streak-city branch of your repository.
+branding:
+  icon: map-pin
+  color: blue
 inputs:
   city:
     description: The city, written as in the address of the page, such as tokyo or da-nang.

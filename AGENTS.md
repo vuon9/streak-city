@@ -47,6 +47,12 @@ npm run fonts               # after new characters or a new font
 
 To add or redraw a city, follow `.claude/skills/new-city/SKILL.md`.
 
+## Releases
+
+The Action is listed on GitHub Marketplace. Profiles that use `vuon9/streak-city@v1` get the commit that the tag `v1` points to. Profiles set up by the Share tab use `@main`, so that the page and the Action always know the same cities.
+
+To bring new cities or fixes to `@v1`: publish a release with the next number, such as `v1.1.0`, then move `v1` to the same commit. A change that breaks existing profiles needs `v2`.
+
 ## Rules of the product
 
 - Public commits only. Every search for commits keeps `is:public`. Never show, store or log the names of private repositories.

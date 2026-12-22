@@ -49,7 +49,7 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     steps:
-      - uses: vuon9/streak-city@main
+      - uses: vuon9/streak-city@v1
         with:
           city: da-nang      # any city above, in small letters with dashes
           picture: flat      # flat, or skyline for the 3D one
@@ -60,6 +60,8 @@ The 3D picture can show another side of your city, come closer, and turn slowly,
 ```yaml
           choices: side-left zoom-closer motion-sway   # side-left, side-right or side-back
 ```
+
+`@v1` gets new cities with each [release](https://github.com/vuon9/streak-city/releases). Write `@main` instead to get them as soon as they are on the page.
 
 The picture appears at the top of your README, between two `streak-city` comments. Move the comments to move the picture. The pictures themselves live in a branch named `streak-city`, so your main branch stays clean.
 
@@ -81,3 +83,7 @@ One city is one file. The skill in [`.claude/skills/new-city`](.claude/skills/ne
 ## Made with
 
 [three.js](https://threejs.org) (MIT) for the 3D, and fonts from [Google Fonts](https://fonts.google.com) (SIL Open Font License). Everything in the cities is drawn by code in [`app/themes`](app/themes), one file per city.
+
+## Licence
+
+The code is under the [PolyForm Shield licence](LICENSE.md). You may use it for free, also at work, and change it. You may not use it to offer a product that competes with Streak City, paid or free. three.js and the fonts keep their own licences.
