@@ -35,5 +35,17 @@ export const CITIES = [
   { id: 'tehran', city: 'Tehran', country: 'IR', area: 'Asia', at: [35.7, 51.4] },
   { id: 'hyderabad', city: 'Hyderabad', country: 'IN', area: 'Asia', at: [17.38, 78.48] },
   { id: 'chongqing', city: 'Chongqing', country: 'CN', area: 'Asia', at: [29.56, 106.57] },
+  { id: 'london', city: 'London', country: 'GB', area: 'Europe', at: [51.51, -0.12] },
+  { id: 'san-francisco', city: 'San Francisco', country: 'US', area: 'North America', at: [37.79, -122.42] },
+  { id: 'sao-paulo', city: 'São Paulo', country: 'BR', area: 'South America', at: [-23.55, -46.64] },
+  { id: 'berlin', city: 'Berlin', country: 'DE', area: 'Europe', at: [52.52, 13.4] },
+  { id: 'istanbul', city: 'Istanbul', country: 'TR', area: 'Europe', at: [41.01, 28.97] },
+  { id: 'toronto', city: 'Toronto', country: 'CA', area: 'North America', at: [43.65, -79.38] },
+  { id: 'moscow', city: 'Moscow', country: 'RU', area: 'Europe', at: [55.75, 37.62] },
+  { id: 'seattle', city: 'Seattle', country: 'US', area: 'North America', at: [47.61, -122.34] },
+  { id: 'buenos-aires', city: 'Buenos Aires', country: 'AR', area: 'South America', at: [-34.61, -58.38] },
+  { id: 'pune', city: 'Pune', country: 'IN', area: 'Asia', at: [18.52, 73.86] },
+  { id: 'madrid', city: 'Madrid', country: 'ES', area: 'Europe', at: [40.42, -3.7] },
+  { id: 'rio-de-janeiro', city: 'Rio de Janeiro', country: 'BR', area: 'South America', at: [-22.91, -43.17] },
 ];
 export const loadTheme = async (id) => (await import(`./${id}.js`)).default;
