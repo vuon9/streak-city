@@ -198,7 +198,7 @@ const BUILD = {
 
 // a theme may replace any model: models: { house(kit, x, y, z, W, h, i) {...} }
 function trees(scene, list, mat) {
-  const M = new THREE.Matrix4(), o = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 1), mat, list.length); list.forEach(([x, y, z, s], i) => { M.makeScale(s, s * 0.9, s).setPosition(x, y + 0.5 * s, z); o.setMatrixAt(i, M); box(x, y, z, 0.07, 0.35 * s, 0.07, '#6b4a3c'); }); o.castShadow = o.receiveShadow = true; scene.add(o);
+  const M = new THREE.Matrix4(), o = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 1), mat, list.length); o.userData.leaves = true; list.forEach(([x, y, z, s], i) => { M.makeScale(s, s * 0.9, s).setPosition(x, y + 0.5 * s, z); o.setMatrixAt(i, M); box(x, y, z, 0.07, 0.35 * s, 0.07, '#6b4a3c'); }); o.castShadow = o.receiveShadow = true; scene.add(o);
 }
 const kitBase = { THREE, lawn, pond, bench, flowers, pool: (...a) => pool.quad(...a), box, block, beam, rounded, mast, roof, canvas, rnd, pick, CELL, solid: (...a) => solid.quad(...a), glow: (...a) => glow.quad(...a), wall: (...a) => wall.quad(...a), beacon: (x, y, z) => beacons.push([x, y, z]), sign: (a, b, c, d, k, i) => sign.quad(a, b, c, d, '#fff', i, [k / 8, 0, (k + 1) / 8, 1]), quietTree: (x, y, z, size = 1) => blossom.push([x, y, z, size]), greenTree: (x, y, z, size = 1) => firs.push([x, y, z, size]) };
 const quiet = (x, y, z, i) => { const keep = park; park = new Buf(); build('tree', x, y, z, 1, 0, i); park = keep; };   // the city's own quiet day tree without its lawn
@@ -298,7 +298,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   }
   const afloat = [], foam = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, depthWrite: false });
   function sail(path, speed, draw, level = -1.2) {
-    const keep = [wall, solid, sign, glow], o = new THREE.Group();
+    const keep = [wall, solid, sign, glow], o = new THREE.Group(); o.userData.soft = true;
     [wall, solid, sign, glow] = [new Buf(), new Buf(), new Buf(), new Buf()]; parent = o; draw(); [[wall, mat.wall], [solid, mat.solid], [sign, mat.sign], [glow, mat.glow]].forEach(([b, m]) => { if (b.p.length) o.add(b.mesh(m)); }); [wall, solid, sign, glow] = keep; parent = scene; o.traverse((q) => { q.castShadow = false; });
     if (level === -1.2) { const b = new THREE.Box3().setFromObject(o), l = b.min.x, w = (b.max.z - b.min.z) * 0.5, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 1].flatMap((q) => [l + (b.max.x - l) * 0.7, -1.09, q * w * 0.7, l - 4, -1.09, q * (w + 1.1), l - 3, -1.09, q * (w + 0.45)]), 3)); g.setIndex([0, 1, 2, 3, 5, 4, 0, 2, 1, 3, 4, 5]); o.add(new THREE.Mesh(g, foam)); }   // the wake
     let way = path; if (typeof path !== 'function') {          // a boat turns back before the edge of the block, so it is never cut
@@ -345,7 +345,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   // cut everything at the four sides, then show the soil there
   const cuts = planes(edges), flat = scene.children.filter((o) => { if (!o.isMesh || o.isInstancedMesh || o.material.transparent) return false; const b = new THREE.Box3().setFromObject(o); return b.max.y < 0.35 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 20; });
   scene.updateMatrixWorld(true); scene.traverse((o) => { for (const m of [o.material ?? []].flat()) { m.clippingPlanes = cuts; m.clipShadows = true; } });
-  const earth = soil(edges, flat, rnd); scene.add(earth.group);
+  const earth = soil(edges, flat, rnd); earth.group.userData.soft = true; scene.add(earth.group);   // soft: walk.js looks past it
 
   // The far background and the sky are a scene of their own, drawn first. It is always seen from the one place it was painted for, so the mountains stay behind the city while the block turns. Low mist hides their feet: around the block there is only air.
   const sky = new THREE.Scene(), far = new THREE.Group(), eye = new THREE.PerspectiveCamera(), light = new THREE.DirectionalLight(), air = new THREE.HemisphereLight(); eye.position.set(10.9, 18.7, 53.8); light.position.set(38, 46, 34); sky.add(far, light, air); T.backdrop?.({ ...kit, far, scene: sky });
@@ -401,11 +401,16 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     reach = far; cam.position.copy(d).multiplyScalar(far * back).add(middle); ctl.target.copy(middle);
   }
   const from = (v) => new THREE.Vector3().setFromSphericalCoords(1, ...VIEWS[v]);
-  function setView(v) { view = v; pin = null; cur.mid = 0; place(from(v)); stay(); lift(); if (v === 'above') ctl.autoRotate = false; ask(); }
+  function setView(v) { if (foot) exit(); view = v; pin = null; cur.mid = 0; place(from(v)); stay(); lift(); if (v === 'above') ctl.autoRotate = false; ask(); }
 
   // Every control changes `want`, and each frame brings the camera a share of the way there. The share depends on the time that passed, so the city moves evenly however often the mouse reports.
   const SOFT = 60, want = { r: 1, up: 1, turn: 0, t: new THREE.Vector3(), mid: 0 }; let cur = { ...want }, moving = false, pin = null;   // SOFT: milliseconds; pin: the picked place, and up to which zoom it stays the centre; mid: 1 puts the target in the exact middle of the picture, 0 a little below it, so the sky shows
-  const zoom = () => cur.r / reach, near = () => host.parentElement.classList.toggle('near', zoom() < 0.6);   // the title makes way for the city
+  // foot: the person who walks, see walk.js. Until they leave, the camera belongs to them, and home keeps its place in the sky.
+  let foot = null; const home = new THREE.Vector3();
+  function enter(w) { if (!foot) home.copy(cam.position); foot = w; ctl.autoRotate = false; unmark(); renderer.domElement.style.touchAction = 'none'; near(); ask(); }
+  function exit() { foot = null; cam.fov = 40; cam.near = 1; cam.position.copy(home); cam.lookAt(ctl.target); renderer.domElement.style.touchAction = 'pan-y'; lift(); near(); ask(); }
+  function fromSky(fn) { if (!foot) return fn(); const w = foot; exit(); const out = fn(); enter(w); return out; }   // does something with the camera in the sky while a person walks
+  const zoom = () => cur.r / reach, near = () => host.parentElement.classList.toggle('near', !!foot || zoom() < 0.6);   // the title makes way for the city
   function stay() { const v = cam.position.clone().sub(ctl.target), r = v.length(); slid = false; cur = { r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z), mid: cur.mid }; Object.assign(want, cur, { mid: pin ? cur.mid : 0 }); want.t.copy(ctl.target); moving = want.mid !== cur.mid; cam.lookAt(ctl.target); near(); }   // the camera was put somewhere, so it stays there
   function move(dt) {
     if (ctl.autoRotate) want.turn = cur.turn += dt * 0.000026; else if (!moving) return;
@@ -424,7 +429,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     else if (at) want.t.sub(at).multiplyScalar(z / was).add(at);
     want.r = z * reach; moving = true;
   }
-  const zoomBy = (k, at) => zoomTo((want.r / reach) * k, at);
+  const zoomBy = (k, at) => foot ? foot.zoom(k) : zoomTo((want.r / reach) * k, at);
   const quiet = new AbortController(), listen = (el, on, fn, more) => el.addEventListener(on, fn, { signal: quiet.signal, ...more });
   // The mouse wheel and the trackpad zoom, a pinch too. data-wheel marks a larger area, so it also works over the text and buttons in it.
   listen(host.closest('[data-wheel]') ?? renderer.domElement, 'wheel', (e) => { e.preventDefault(); if (e.deltaY) zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.05 : 0.0015)), under(e)); }, { passive: false });
@@ -435,10 +440,11 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     p.x = Math.min(br, Math.max(bl, p.x)); p.z = Math.min(bf, Math.max(bb, p.z));                 // never past the edge of the block
     want.r = p.distanceTo(cam.position); want.mid = 1; want.t.copy(p); pin = { t: p, z: want.r / reach, mid: 1 }; moving = true;
   }
-  listen(renderer.domElement, 'pointerdown', (e) => { if (held || !e.isPrimary || e.button === 1) return; ctl.autoRotate = false; renderer.domElement.setPointerCapture(e.pointerId); held = { x: e.clientX, y: e.clientY, far: 0, slide: e.button === 2 || e.shiftKey }; if (held.slide) held.place = under(e) ?? ray.ray.intersectPlane(floor, new THREE.Vector3()); });
+  listen(renderer.domElement, 'pointerdown', (e) => { if (held || (!e.isPrimary && !foot) || e.button === 1) return; ctl.autoRotate = false; renderer.domElement.setPointerCapture(e.pointerId); held = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, slide: !foot && (e.button === 2 || e.shiftKey) }; if (held.slide) held.place = under(e) ?? ray.ray.intersectPlane(floor, new THREE.Vector3()); });
   listen(renderer.domElement, 'pointermove', (e) => {
-    if (!held) { if (!e.buttons) probe(e); return; } if (!e.isPrimary) return;
+    if (!held) { if (!e.buttons) probe(e); return; } if (e.pointerId !== held.id) return;
     const dx = e.clientX - held.x, dy = e.clientY - held.y, H = host.clientHeight; held.x = e.clientX; held.y = e.clientY; const was = held.far; held.far += Math.abs(dx) + Math.abs(dy); if (was <= 4 && held.far > 4) unmark();
+    if (foot) return foot.look(dx, dy, H);
     if (held.slide) {                                      // the place that was pressed follows the mouse over the ground
       const p = held.place, d = p && aimed(e); if (!p || d.y > -0.02) return;
       const at = new THREE.Vector3().setFromSphericalCoords(want.r, want.up, want.turn).add(want.t); at.addScaledVector(d, (p.y - at.y) / d.y);
@@ -446,12 +452,12 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     } else { want.turn -= (2 * Math.PI * dx) / H; want.up = Math.min(1.45, Math.max(0.15, want.up - (2 * Math.PI * dy) / H)); }
     moving = true;
   });
-  listen(renderer.domElement, 'pointerup', (e) => { if (!held || held.far <= 4) probe(e); });
+  listen(renderer.domElement, 'pointerup', (e) => { if (!held || held.far <= 4) probe(e, true); });
   listen(renderer.domElement, 'lostpointercapture', () => { held = null; if (slid) moving = true; });
   listen(renderer.domElement, 'pointerleave', unmark);
   listen(renderer.domElement, 'contextmenu', (e) => e.preventDefault());
   // A double-click makes that place the centre, and comes closer if the city is still far away.
-  listen(renderer.domElement, 'dblclick', (e) => { const p = under(e); if (!p) return; pin = { t: p, z: 0.7, mid: 1 }; unmark(); zoomTo(Math.min(want.r / reach, 0.45)); });
+  listen(renderer.domElement, 'dblclick', (e) => { const p = !foot && under(e); if (!p) return; pin = { t: p, z: 0.7, mid: 1 }; unmark(); zoomTo(Math.min(want.r / reach, 0.45)); });
 
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   function under(e) {                                      // the place in the city under the mouse: a tower, or the ground
@@ -470,16 +476,19 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     let site = null, near = Infinity; for (const [s, box3] of lots) if (ray.ray.intersectBox(box3, spot)) { const d = spot.distanceToSquared(cam.position); if (d < near) { near = d; site = s; } }
     return site;
   }
-  function probe(e) { const site = hit(e), b = renderer.domElement.getBoundingClientRect(); show(site); onPick(site, e.clientX - b.left, e.clientY - b.top); }
+  function probe(e, tap) { if (foot && tap && foot.tap(aimed(e))) return unmark(); const site = hit(e), b = renderer.domElement.getBoundingClientRect(); show(site); onPick(site, e.clientX - b.left, e.clientY - b.top); }
   function unmark() { show(null); onPick(null); }
 
   const flags = pins(host.parentElement, T, cam, eye, () => (ctl.autoRotate = false));   // the city stands still while a pin is pointed at, and after
   const L = track.getLength(), o3 = new THREE.Object3D();
-  function trains(t) { life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1, p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
+  let clock = 12; const along = (i, t) => (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1;   // clock: seconds, where everything that moves is now
+  const boats = afloat.filter((e) => e.way).map(({ o, level }) => { const high = new THREE.Box3().setFromObject(o).max.y - level; return { kind: 'boat', high, at: () => ({ x: o.position.x, y: o.position.y + level, z: o.position.z, a: o.rotation.y + Math.PI / 2 }) }; });
+  const rides = [...life.rides, ...boats, ...(T.line ? [0, 3, 6, 9, 10, 13, 16, 19].map((i) => ({ kind: 'train', at: (t) => { const p = track.getPointAt(along(i, t)), g = track.getTangentAt(along(i, t)); return { x: p.x, z: p.z, a: Math.atan2(g.x, g.z) }; } })) : [])];
+  function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
   const up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
   function draw() {
-    const az = Math.atan2(cam.position.x - ctl.target.x, cam.position.z - ctl.target.z), off = az - VIEWS.skyline[1];
-    eye.quaternion.copy(cam.quaternion).premultiply(spin.setFromAxisAngle(up, 0.2 - az + 0.35 * Math.sin(off))); eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrixInverse.copy(cam.projectionMatrixInverse);   // the background turns a little, as far things do
+    const p = foot ? home : cam.position, az = Math.atan2(p.x - ctl.target.x, p.z - ctl.target.z), off = az - VIEWS.skyline[1];
+    eye.quaternion.copy(cam.quaternion).premultiply(spin.setFromAxisAngle(up, (0.2 - az + 0.35 * Math.sin(off)) * (1 - (foot?.k ?? 0)))); const close = cam.near; cam.near = 1; cam.updateProjectionMatrix(); eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrixInverse.copy(cam.projectionMatrixInverse); cam.near = close; cam.updateProjectionMatrix();   // the background turns a little, as far things do; for a person on the street it turns fully
     renderer.render(sky, eye); renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = true; flags.move();
   }
   let on = false, raf = 0, ready = false, gone = false, once = 0, born = 99, last = 0, slow = 0;
@@ -488,20 +497,22 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     raf = requestAnimationFrame(tick); if (!ready) return; const dt = Math.min(ms - last, 100); last = ms;
     if (born < RISE + 0.1) { born += dt / 1000; grow.value = born; renderer.shadowMap.needsUpdate = true; }
     else if (renderer.getPixelRatio() > 1) { slow += (dt - slow) * 0.03; if (slow > 24) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); } }   // a slow computer gets fewer pixels, not fewer frames
-    if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; trains(ms / 1000); blink.material.opacity = born < RISE ? 0 : 0.35 + 0.65 * Math.pow(Math.sin(ms / 900), 2); } move(dt); draw();
+    if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; trains(ms / 1000); blink.material.opacity = born < RISE ? 0 : 0.35 + 0.65 * Math.pow(Math.sin(ms / 900), 2); } else if (foot?.riding) trains(clock + dt / 1000); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
   }
   function rise() { if (still) return; born = 0; grow.value = 0; blink.material.opacity = 0; }
   function run(v) { if (v === on) return; on = v; if (v) { last = performance.now(); slow = 0; raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); if (born < RISE) { born = grow.value = 99; renderer.shadowMap.needsUpdate = true; } } }
-    function lift() { const { w, h } = cam.userData; cam.setViewOffset(w, h, 0, (view === 'above' ? 12 : -AIR * h) * (1 - cur.mid), w, h); }
-  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || (cam.userData.w === w && cam.userData.h === h)) return; const first = !cam.userData.w; Object.assign(cam.userData, { w, h }); renderer.setSize(w, h); cam.aspect = w / h; lift(); if (first) setView(view); else { const z = zoom(), off = ctl.target.clone().sub(middle); place(cam.position.clone().sub(ctl.target).normalize(), z); cam.position.add(off); ctl.target.add(off); stay(); } if (ready) draw(); }   // the side it is seen from and its centre stay the same
+  function lift() { const { w, h } = cam.userData; cam.setViewOffset(w, h, 0, (view === 'above' ? 12 : -AIR * h) * (1 - cur.mid) * (1 - (foot?.k ?? 0)), w, h); }
+  const resize = () => { fromSky(fit); if (foot && ready) { foot.step(0); lift(); draw(); } };
+  function fit() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || (cam.userData.w === w && cam.userData.h === h)) return; const first = !cam.userData.w; Object.assign(cam.userData, { w, h }); renderer.setSize(w, h); cam.aspect = w / h; lift(); if (first) setView(view); else { const z = zoom(), off = ctl.target.clone().sub(middle); place(cam.position.clone().sub(ctl.target).normalize(), z); cam.position.add(off); ctl.target.add(off); stay(); } if (ready) draw(); }   // the side it is seen from and its centre stay the same
   resize(); const size = new ResizeObserver(resize); size.observe(host);
   const seenBy = new IntersectionObserver(([e]) => run(e.isIntersecting)); seenBy.observe(host);
   trains(12); grow.value = 99;
   // Shaders compile in the background; until then the last picture stays on the screen.
   setTimeout(() => Promise.all([renderer.compileAsync(sky, eye), renderer.compileAsync(scene, cam)]).then(() => { if (gone) return; ready = true; last = performance.now(); renderer.shadowMap.needsUpdate = true; onReady?.(); if (!on) draw(); }));
-  const pose = () => [cam.position.clone(), ctl.target.clone(), zoom(), ctl.autoRotate], setPose = ([p, t, , turning]) => { cam.position.copy(p); ctl.target.copy(t); ctl.autoRotate = turning; pin = null; stay(); ask(); };
+  const pose = () => [(foot ? home : cam.position).clone(), ctl.target.clone(), zoom(), ctl.autoRotate], setPose = ([p, t, , turning]) => { if (foot) exit(); cam.position.copy(p); ctl.target.copy(t); ctl.autoRotate = turning; pin = null; stay(); ask(); };
   // a still of the skyline view for the README, drawn with the same choices as the page
-  function capture(turn = 0, close = false, w = 1680, h = 720) {
+  const capture = (...how) => fromSky(() => still3D(...how));
+  function still3D(turn = 0, close = false, w = 1680, h = 720) {
     const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, was = view, look = ctl.target.clone(), keepFit = [middle.y, reach]; frame.visible = false; view = 'skyline'; const g = grow.value; grow.value = 99; renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); draw(); view = was;
     const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, 0, 0);
@@ -513,5 +524,5 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     gone = true; run(false); flags.remove(); cancelAnimationFrame(once); quiet.abort(); size.disconnect(); seenBy.disconnect(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run };
+  return { get ready() { return ready; }, edges, rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
 }

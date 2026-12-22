@@ -67,8 +67,10 @@ export function street(scene, theme, blocks, half, outer, loop) {  // blocks: ce
   body.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <color_vertex>', 'vColor = color; if (min(color.r, min(color.g, color.b)) > 0.99) vColor *= instanceColor;'); };
   const lamp = new THREE.MeshBasicMaterial({ vertexColors: true }), o = new THREE.Object3D(), p = {}, tint = new THREE.Color();
   const meshes = Object.entries(all).map(([kind, list]) => { const m = new THREE.InstancedMesh(shape(KINDS[kind]), [body, lamp], list.length); m.frustumCulled = false; m.receiveShadow = true; list.forEach((e, i) => m.setColorAt(i, tint.set(pick(paint[kind] ?? (WALKS.includes(kind) ? paint.person : paint.car))))); scene.add(m); return [kind, m, list]; });
+  const where = (e, t) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); return { x: e.cx + p.x, z: e.cz + p.z, a: p.a + (e.d < 0 ? Math.PI : 0) }; };   // a: the way it drives
+  const rides = meshes.filter(([kind]) => !WALKS.includes(kind)).flatMap(([kind, , list]) => list.map((e) => ({ kind, at: (t) => where(e, t) })));   // for walk.js: everything a person can get on
   function move(t) {
     for (const [kind, m, list] of meshes) { const walks = WALKS.includes(kind); list.forEach((e, i) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); o.position.set(e.cx + p.x, (e.y ?? 0.04) + (walks ? Math.abs(Math.sin(t * 5 + e.hop)) * 0.025 : 0), e.cz + p.z); o.rotation.y = p.a + (e.d < 0 ? Math.PI : 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; }
   }
-  return { move, night: (on) => { lamp.color.setScalar(on ? 1.5 : 0.75); body.emissive.set(on ? '#2a2430' : '#000'); }, count: () => meshes.map(([k, , l]) => [k, l.length]) };
+  return { move, rides, night: (on) => { lamp.color.setScalar(on ? 1.5 : 0.75); body.emissive.set(on ? '#2a2430' : '#000'); }, count: () => meshes.map(([k, , l]) => [k, l.length]) };
 }

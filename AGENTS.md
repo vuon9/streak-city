@@ -18,6 +18,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/life.js` | Lamps, street trees, the quay, light on the road at night, and birds |
 | `app/pins.js` | The small pins over the famous places, which open Google Maps |
 | `app/parts.js` | Building parts, trees and small things that every theme can use |
+| `app/walk.js` | The person you drag onto the city: walking, swimming, flying, riding vehicles, and what is solid |
 | `app/skyline.js` | The flat picture, as SVG |
 | `app/themes/*.js` | One city per file, listed in `app/themes/index.js` |
 | `app/globe.js`, `app/zones.js` | The globe to pick a city, and the first city for a visitor, from the time zone |

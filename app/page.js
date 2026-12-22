@@ -15,7 +15,7 @@ for (const [id, [, , v]] of Object.entries(SET)) S.now[id] = v;
 let hooks = {}, engine, wish, turn = 0;
 
 /* ---------- buttons ---------- */
-const ICON = { day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', check: '<path d="M5 13l4 4L19 7"/>', in: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M5 12h14"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>' };
+const ICON = { day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', check: '<path d="M5 13l4 4L19 7"/>', in: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M5 12h14"/>', down: '<path d="M12 4v15M6 13l6 6 6-6"/>', up: '<path d="M12 20V5M6 11l6-6 6 6"/>', person: '<circle cx="12" cy="4.800" r="2.600"/><path d="M8 21v-6.500L6.500 14v-2.500A2.500 2.500 0 0 1 9 9h6a2.500 2.500 0 0 1 2.500 2.500V14L16 14.500V21M12 15.500V21"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>' };
 export const icon = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const event = (id) => `city_${id.replaceAll('-', '_')}`;   // the name Google Analytics counts a picked city under
 export const choice = (id) => `<fieldset class="choice"><legend>${SET[id][0]}</legend><div>${Object.entries(SET[id][1]).map(([k, t]) => `<button type="button" data-set="${id}:${k}" aria-pressed="${S.now[id] === k}">${id === 'time' ? icon(k) : ''}${t}</button>`).join('')}</div></fieldset>`;
@@ -50,9 +50,9 @@ function build(grows) {
   const old = S.city, host = $('city'); old?.run(false); paint();
   if (!$('tip')) host.insertAdjacentHTML('afterend', '<div id="tip" hidden></div>'); const tip = $('tip'); tip.hidden = true;
   const pick = (s, x, y) => { tip.hidden = !s; hooks.over?.(s); if (!s) return; tip.textContent = told(s); const half = tip.offsetWidth / 2 + 8; tip.style.left = host.offsetLeft + Math.min(Math.max(x, half), host.clientWidth - half) + 'px'; tip.style.top = host.offsetTop + Math.max(y, 60) + 'px'; };
-  const pose = old?.pose(); S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { old?.dispose(); root.classList.add('live'); if (grows) S.city.rise(); hooks.ready?.(); });
+  const pose = old?.pose(), spot = old?.street.foot?.spot(); S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { old?.dispose(); root.classList.add('live'); if (grows) S.city.rise(); hooks.ready?.(); });
   S.city.setMode(S.now.time); S.city.setColors(S.now.colors); S.city.setNames(S.now.names); S.city.setView(S.now.view); if (pose) S.city.setPose(pose);
-  document.title = `${S.who ? `${S.who}'s ${S.yearNo}` : 'A year of commits'}, built in ${S.theme.city} | Streak City`; hooks.built?.();
+  document.title = `${S.who ? `${S.who}'s ${S.yearNo}` : 'A year of commits'}, built in ${S.theme.city} | Streak City`; hooks.built?.(spot);
 }
 export async function open(h) {
   hooks = h; const code = import('./city.js'), wanted = /^#[a-z-]+$/.test(location.hash) ? location.hash.slice(1) : localStorage.getItem('streak:city') ?? (await import('./zones.js')).cityNearby(CITIES) ?? 'tokyo';
