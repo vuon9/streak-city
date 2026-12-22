@@ -1,4 +1,4 @@
-// Public commits per day for one GitHub user, straight from GitHub's commit search. Needs no login or token.
+// Public commits per day and per project for one GitHub user, straight from GitHub's commit search. Needs no login or token.
 // Without a login GitHub allows 10 searches a minute and gives at most 1,000 commits per search, so a busy stretch is read in halves.
 import { today } from './data.js';
 const API = 'https://api.github.com/search/commits', DAY = 86400000;
@@ -7,7 +7,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Dat
 
 // tell({ read, total }) reports progress, tell({ wait }) the seconds until GitHub lets us go on. stop() returns true when nobody needs the answer any more.
 export async function commitsPerDay(login, year, tell = () => {}, stop = () => false) {
-  const counts = {}, seen = new Set(); let total = 0;
+  const counts = {}, seen = new Set(), repos = {}; let total = 0;
   const search = async (from, to, page) => {
     for (let tries = 0; ; tries++) {
       if (stop()) throw new Error('stopped');
@@ -23,17 +23,20 @@ export async function commitsPerDay(login, year, tell = () => {}, stop = () => f
     for (let page = 1; page <= 10; page++) {
       const d = await search(from, to, page); total ||= d.total_count;
       if (page === 1 && d.total_count > 1000) { if (from === to) { counts[iso(from)] = d.total_count; return; } const mid = from + Math.floor((to - from) / DAY / 2) * DAY; await read(from, mid); await read(mid + DAY, to); return; }
-      for (const c of d.items) if (!seen.has(c.sha)) { seen.add(c.sha); const day = c.commit.author.date.slice(0, 10); if (day.startsWith(year)) counts[day] = (counts[day] || 0) + 1; }
+      for (const c of d.items) if (!seen.has(c.sha)) { seen.add(c.sha); const day = c.commit.author.date.slice(0, 10); if (!day.startsWith(year)) continue; counts[day] = (counts[day] || 0) + 1; const r = c.repository; if (r && !r.private) ((repos[r.full_name] ??= { name: r.full_name, url: r.html_url, own: r.owner.login.toLowerCase() === login.toLowerCase(), days: {} }).days[day] ??= []).push(c.html_url); }
       tell({ read: seen.size, total }); if (d.items.length < 100) return;
     }
   };
-  await read(Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)); return counts;
+  await read(Date.UTC(year, 0, 1), Date.UTC(year, 11, 31));
+  // the biggest projects: how many commits, the day with most of them, and one commit of that day
+  const list = Object.values(repos).map(({ days, ...r }) => { const all = Object.entries(days).sort((a, b) => b[1].length - a[1].length); return { ...r, n: all.reduce((a, [, c]) => a + c.length, 0), day: all[0][0], commit: all[0][1][0] }; }).sort((a, b) => b.n - a.n);
+  return { counts, repos: [...list.filter((r) => r.own).slice(0, 12), ...list.filter((r) => !r.own).slice(0, 12)] };
 }
 
 // The same, but asks GitHub only once a day for each user and year. The answer stays in this browser.
 export async function cachedCommits(login, year, tell, stop) {
   const key = `streak:${login.toLowerCase()}:${year}`; let old = null; try { old = JSON.parse(localStorage.getItem(key)); } catch {}
-  if (old?.day === today()) return old;
-  const fresh = { day: today(), counts: await commitsPerDay(login, year, tell, stop) };
+  if (old?.day === today() && old.repos) return old;
+  const fresh = { day: today(), ...await commitsPerDay(login, year, tell, stop) };
   try { localStorage.setItem(key, JSON.stringify(fresh)); } catch {} return fresh;
 }

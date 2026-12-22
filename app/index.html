@@ -34,7 +34,7 @@ for (const f of ['page', 'vendor/three', 'city', 'street', 'data', 'github', 'sk
 <div role="tabpanel" id="p-guide" class="models" aria-labelledby="t-guide" hidden></div>
 <div role="tabpanel" id="p-share" aria-labelledby="t-share" hidden><h2>Give your profile a skyline</h2><div class="profile"></div><div class="setup"></div><button type="button" class="button" data-analytics-choice hidden>Cookies</button></div></div></div></main>
 <script type="module">
-import { $, S, open, facts, number, days, here, closeTo, siteOf, fly, still, choice, icon, readme, postcards, find, guideTo } from './page.js';
+import { $, S, open, facts, number, days, here, closeTo, siteOf, fly, still, choice, icon, readme, postcards, find, guideTo, secrets } from './page.js';
 for (const [k, b] of [['out', 0], ['in', 1]]) $('zoom').children[b].innerHTML = icon(k);
 $('time').innerHTML = choice('time'); $('view').innerHTML = choice('view'); $('p-look').innerHTML = ['height', 'windows', 'streaks', 'colors', 'names'].map(choice).join(''); $('earth-open').innerHTML = `${icon('globe')}Pick on the globe`; $('tell').innerHTML = `${icon('share')}Share the app`;
 const app = 'https://vuon9.github.io/streak-city/', text = 'See your year of GitHub commits as a famous city.', to = (site, query) => `${site}?${new URLSearchParams(query)}`;
@@ -59,6 +59,6 @@ drag.onpointerdown = (e) => { drag.setPointerCapture(e.pointerId); held(true); }
 drag.onkeydown = (e) => { const step = { ArrowLeft: 40, ArrowRight: -40 }[e.key]; if (step) widen(width() + step); };
 open({
   built(spot) { if (spot) walk.again(spot); away = null; $('spin').textContent = 'Fly to my best day'; const f = facts(); $('title').textContent = S.who ? `${S.who}'s ${S.yearNo} in ${S.theme.city}` : `A year of commits in ${S.theme.city}`; $('about').textContent = S.who ? `${number(f.total)} public ${f.total === 1 ? 'commit' : 'commits'} on ${days(f.active)}.` : 'A made-up year. Type your GitHub name to see yours.'; old = new Set(TABS); refresh(); },
-  changed(id) { if (id === 'view') return; old = new Set(TABS); refresh(); }, ready() { ready = true; refresh(); walk ??= import('./walk.js').then((m) => (walk = m.setUp({ button: $('walk'), host: $('city'), icon, city: () => S.city }))); },
+  changed(id) { if (id === 'view') return; old = new Set(TABS); refresh(); }, ready() { ready = true; refresh(); walk ??= import('./walk.js').then((m) => (walk = m.setUp({ button: $('walk'), host: $('city'), icon, city: () => S.city, secrets, siteOf, hunt: () => `streak:found:${S.who.toLowerCase()}:${S.yearNo}:${S.now.city}` }))); },
 });
 </script></body></html>

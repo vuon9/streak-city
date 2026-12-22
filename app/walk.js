@@ -1,6 +1,7 @@
 // A person who walks, swims and flies through the city, and gets on its vehicles. Drag the person button onto a place to start there; Escape or the same button goes back to the sky.
 import * as THREE from 'three';
-const EYES = 0.33, DIP = 0.24, TOP = 34, FLY = 3.2, SWIM = 0.8, STEP = 0.27, WIDE = 0.055, WALK = 1.1, RUN = 2.6, FLIGHT = 1.5;   // sizes in city units, where a tower plot is 1.2; STEP: the highest kerb a person climbs; FLIGHT: seconds between sky and street
+import { hide } from './secrets.js';
+const EYES = 0.33, DIP = 0.24, TOP = 34, FLY = 3.2, TAP = 0.3, SWIM = 0.8, STEP = 0.27, WIDE = 0.055, WALK = 1.1, NITRO = { street: 3, sky: 2.5, ride: 1.8 }, FLIGHT = 1.5;   // sizes in city units, where a tower plot is 1.2; STEP: the highest kerb a person climbs; FLIGHT: seconds between sky and street
 const WET = 1, LEAVES = 2, still = matchMedia('(prefers-reduced-motion: reduce)').matches, mix = (a, b, k) => a + (b - a) * k, smooth = (k) => k * k * (3 - 2 * k);
 
 /* ---------- what stands where: every face of the city, sorted into squares of 1 by 1, so a look around tests only the faces nearby ---------- */
@@ -52,21 +53,29 @@ function person(scene) {
   box(body, 0, 0.195, 0, 0.115, 0.12, 0.07, '#2f6bff'); box(body, 0, 0.2, -0.055, 0.085, 0.1, 0.045, '#5fd3e6'); box(body, 0, 0.3, 0, 0.078, 0.08, 0.078, '#e8b48e'); box(body, 0, 0.347, -0.004, 0.09, 0.026, 0.09, '#33262a'); box(body, 0, 0.32, -0.036, 0.088, 0.05, 0.022, '#33262a');
   const round = (r, colour, opacity) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false })); m.position.y = 0.015; all.add(m); return m; };
   round(0.1, '#0a1420', 0.38); const spot = round(0.55, '#6fd6ff', 0.55); spot.position.y = 0.02; scene.add(all);
-  const shadow = all.children[1];
-  return { all, body, spot, shade(y) { shadow.position.y = 0.015 - y; shadow.visible = y < 8; }, lie(k, wet) { body.rotation.order = 'YXZ'; body.rotation.x = k * 1.3; if (k > 0.01) { body.position.y += (wet ? 0.2 : 0.12) * k; limbs[2][0].rotation.x -= wet ? 1.4 * k : 0; limbs[3][0].rotation.x -= wet ? 1.4 * k : 0; } }, sit(k) { limbs.forEach(([g], i) => (g.rotation.x = (i < 2 ? -1.35 : -0.8) * k)); body.position.y = -0.1 * k; }, stride(s, k) { for (const [g, way] of limbs) g.rotation.x = Math.sin(s) * way * 0.75 * k; body.position.y = Math.abs(Math.cos(s)) * 0.012 * k; } };
+  const shadow = all.children[1], jets = [-0.025, 0.025].map((x) => { const j = new THREE.Group(); j.position.set(x, 0.15, -0.06); for (const [r, h, c] of [[0.03, 0.26, '#3fa9ff'], [0.016, 0.15, '#eafcff']]) { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8).rotateX(Math.PI).translate(0, -h / 2, 0), new THREE.MeshBasicMaterial({ color: c, transparent: c === '#3fa9ff', opacity: 0.8 })); j.add(m); } j.visible = false; body.add(j); return j; });
+  return { all, body, spot, burn(v, lying) { jets.forEach((j, k) => { j.visible = v > 0.05; j.rotation.x = 0.7 * (1 - lying); j.scale.set(1 + lying * 0.5, v * (1 + lying) * (0.75 + Math.random() * 0.5), 1 + lying * 0.5); }); }, shade(y) { shadow.position.y = 0.015 - y; shadow.visible = y < 8; }, lie(k, wet) { body.rotation.order = 'YXZ'; body.rotation.x = k * 1.3; if (k > 0.01) { body.position.y += (wet ? 0.2 : 0.12) * k; limbs[2][0].rotation.x -= wet ? 1.4 * k : 0; limbs[3][0].rotation.x -= wet ? 1.4 * k : 0; } }, sit(k) { limbs.forEach(([g], i) => (g.rotation.x = (i < 2 ? -1.35 : -0.8) * k)); body.position.y = -0.1 * k; }, stride(s, k) { for (const [g, way] of limbs) g.rotation.x = Math.sin(s) * way * 0.75 * k; body.position.y = Math.abs(Math.cos(s)) * 0.012 * k; } };
 }
 
-const made = new WeakMap(), of = (city) => { let m = made.get(city); if (!m) { city.scene.updateMatrixWorld(true); made.set(city, (m = { ...solidCity(city), figure: person(city.scene) })); m.figure.all.visible = false; } return m; };   // made on the first use in each city
+// little cubes that fly off and shrink: the nitro trail, the wind at high speed, and a surprise when something is found
+function sparks(scene) {
+  const N = 200, mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), N), all = Array.from({ length: N }, () => ({ left: 0 })), o = new THREE.Object3D(), c = new THREE.Color(); let next = 0; mesh.frustumCulled = false; mesh.userData.soft = true; for (let i = 0; i < N; i++) mesh.setColorAt(i, c); scene.add(mesh);
+  return {
+    put(x, y, z, v, size, life, colour, long = 1) { const i = next++ % N; all[i] = { p: [x, y, z], v, size, life, left: life, long, spin: Math.random() * 6 }; mesh.setColorAt(i, c.set(colour)); mesh.instanceColor.needsUpdate = true; },
+    step(dt) { all.forEach((e, i) => { e.left -= dt; if (e.left > 0) { const s = e.size * (e.left / e.life); e.p = e.p.map((q, k) => q + e.v[k] * dt); o.position.set(...e.p); if (e.long > 1) o.lookAt(o.position.x + e.v[0], o.position.y + e.v[1], o.position.z + e.v[2]); else o.rotation.set(e.spin, e.spin * 2, 0); o.scale.set(s, s, s * e.long); } else o.scale.setScalar(0); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }); mesh.instanceMatrix.needsUpdate = true; },
+  };
+}
+const made = new WeakMap(), of = (city) => { let m = made.get(city); if (!m) { city.scene.updateMatrixWorld(true); made.set(city, (m = { ...solidCity(city), figure: person(city.scene), dust: sparks(city.scene) })); m.figure.all.visible = false; } return m; };   // made on the first use in each city
 
 /* ---------- where a dropped person lands ---------- */
 function stand(city, x, z, y, reach = 2.4) {                 // the nearest open place around x, z, on ground no higher than y: with room to look around, or else any
-  return near(city, x, z, y, reach, 0.4) ?? near(city, x, z, y, reach);
+  return near(city, x, z, y, reach, 0.4, true) ?? near(city, x, z, y, reach, 0.4) ?? near(city, x, z, y, reach);
 }
-function near(city, x, z, y, reach, wide) {
+function near(city, x, z, y, reach, wide, open = false) {     // open: with a clear way to walk off, so not a closed courtyard
   const { cast, floor, free } = of(city);
   for (let q = 0; q <= reach; q += 0.08) for (let k = 0, n = q ? Math.ceil(q * 40) : 1; k < n; k++) {
     const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (6.28319 / n), X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (!city.street.inside(X, Z, 0.3)) continue;
-    const g = floor(X, Z, y); if (g && !(g.deep && wide > WIDE) && free(X, g.y, Z, wide) && !cast(X, g.y + 0.05, Z, 0, 1, 0, 60)) return { x: X, y: g.y - (g.deep ? DIP : 0), z: Z };
+    const g = floor(X, Z, y); if (g && !(g.deep && wide > WIDE) && free(X, g.y, Z, wide) && !cast(X, g.y + 0.05, Z, 0, 1, 0, 60) && (!open || [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => !cast(X, g.y + STEP + 0.02, Z, Math.sin(k * 0.785), 0, Math.cos(k * 0.785), 2)).length > 1)) return { x: X, y: g.y - (g.deep ? DIP : 0), z: Z };
   }
   return null;
 }
@@ -79,26 +88,30 @@ function landing(city, e) {                                  // the place under 
 /* ---------- walking ---------- */
 const BIG = { bus: 0.6, tallbus: 0.6, train: 1.2, boat: 2 };
 const RIDES = { car: ['car', 0.34], taxi: ['taxi', 0.36], bus: ['bus', 0.5], tallbus: ['double-decker bus', 0.76], van: ['van', 0.42], scooter: ['scooter', 0.4, 0.16], bicycle: ['bicycle', 0.4, 0.16], cyclo: ['cyclo', 0.5], rickshaw: ['rickshaw', 0.48], tuktuk: ['tuk-tuk', 0.46], jeepney: ['jeepney', 0.44], tricycle: ['tricycle', 0.46], train: ['train', 0.95], boat: ['boat', 1] };   // name, height, and the seat behind the rider where the person can be seen
-const keys = new Set(), stick = { x: 0, y: 0 }, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'rise', KeyC: 'sink' };
-function walker(city, spot, onMove, onHome, onRide, onFly) {
-  const { cast, floor, free, figure } = of(city), { cam, street } = city, P = { ...spot }, from = { p: cam.position.clone(), q: cam.quaternion.clone() }, eye = new THREE.Vector3(), look = new THREE.Vector3(), q = new THREE.Quaternion();
-  let yaw = spot.yaw ?? 0, tilt = spot.tilt ?? 0.26, back = spot.back ?? 1.15, room = back, face = yaw + Math.PI, fall = 0, stride = 0, pace = 0, busy = 0, away = false, k = 0, go = 0, ride = null, by = null, hop = 0, top = EYES, flying = !!spot.flying, climb = 0, prone = 0, lift = 0, wade = false, landing = false;   // prone: 0 upright, 1 lying on the air or the water; ride: the vehicle the person is on; by: one close enough to get on
+let nitro = false;                                           // switched on with the button; Shift does the same while it is held
+const keys = new Set(), stick = { x: 0, y: 0 }, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'rise', KeyC: 'sink', KeyF: 'sink' };
+function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
+  const { cast, floor, free, figure, dust } = of(city), { cam, street } = city, P = { ...spot }, from = { p: cam.position.clone(), q: cam.quaternion.clone() }, eye = new THREE.Vector3(), look = new THREE.Vector3(), q = new THREE.Quaternion();
+  let yaw = spot.yaw ?? 0, tilt = spot.tilt ?? 0.26, back = spot.back ?? 1.15, room = back, face = yaw + Math.PI, fall = 0, stride = 0, pace = 0, busy = 0, away = false, k = 0, go = 0, ride = null, by = null, hop = 0, top = EYES, flying = !!spot.flying, climb = 0, prone = 0, lift = 0, wade = false, burn = 0, puff = 0; const last = new THREE.Vector3();   // prone: 0 upright, 1 lying on the air or the water; ride: the vehicle the person is on; by: one close enough to get on
   if (spot.yaw === undefined) {                             // look along the street, as much as possible in the direction the city was seen from
     let best = -1; const was = Math.atan2(cam.position.x - city.pose()[1].x, cam.position.z - city.pose()[1].z);
     for (let n = 0; n < 16; n++) { const a = was + n * 0.3927, s = Math.sin(a), c = Math.cos(a), open = (d, far) => cast(P.x, P.y + EYES, P.z, d * s, 0, d * c, far, true)?.t ?? far, behind = cast(P.x, P.y + EYES, P.z, s * 0.96, 0.26, c * 0.96, 1.2, true)?.t ?? 1.2, score = open(-1, 10) + behind * 12 + Math.cos(a - was) * 2; if (score > best) { best = score; yaw = a; } }
     face = yaw + Math.PI;
   }
   figure.all.visible = true; figure.spot.visible = false; figure.all.scale.setScalar(1);
-  const fly = (on) => { if (on === flying) return; flying = on; landing = false; fall = climb = 0; onFly(on); };
+  const fly = (on) => { if (on === flying) return; flying = on; fall = climb = 0; onFly(on); };
   function walk(dt) {
     if (keys.has('rise') && !flying) fly(true);
-    let x = +keys.has('right') - +keys.has('left') + stick.x, y = +keys.has('up') - +keys.has('down') + stick.y; const n = Math.hypot(x, y), fast = keys.has('run') || Math.hypot(stick.x, stick.y) > 0.92;
-    pace += ((n > 0.12 ? Math.min(1, n) * (flying ? FLY * (1 + Math.min(1, Math.max(0, P.y) / 12)) : wade ? SWIM : WALK) * (fast ? RUN / WALK : 1) : 0) - pace) * Math.min(1, dt * (flying ? 5 : 12));   // faster high up, where everything is far away
+    let x = +keys.has('right') - +keys.has('left') + stick.x, y = +keys.has('up') - +keys.has('down') + stick.y; const n = Math.hypot(x, y), fast = nitro || keys.has('run');
+    pace += ((n > 0.12 ? Math.min(1, n) * (flying ? FLY * (1 + Math.min(1, Math.max(0, P.y) / 12)) : wade ? SWIM : WALK) * (fast ? (flying ? NITRO.sky : NITRO.street) : 1) : 0) - pace) * Math.min(1, dt * (flying ? 5 : 12));   // faster high up, where everything is far away
+    burn += ((fast && n > 0.12 && !wade ? 1 : 0) - burn) * Math.min(1, dt * 7);
     if (n > 0.12) {
       x /= n; y /= n; const way = Math.atan2(-Math.sin(yaw) * y + Math.cos(yaw) * x, -Math.cos(yaw) * y - Math.sin(yaw) * x), long = pace * dt, tight = !free(P.x, P.y, P.z); let moved = false;   // tight: already against something, so any step that does not cross a wall is fine
       for (const turn of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.45, -1.45]) {   // along the wall when the way is blocked
         const a = way + turn, s = Math.sin(a), c = Math.cos(a), d = long * Math.cos(turn), X = P.x + s * d, Z = P.z + c * d; if (!street.inside(X, Z, 0.25) || cast(P.x, P.y + STEP + 0.02, P.z, s, 0, c, d + (tight ? 0.01 : WIDE))) continue;
-        const g = floor(X, Z, P.y + STEP); if (!g || (!tight && !free(X, flying ? P.y : Math.max(g.y, P.y), Z))) continue; P.x = X; P.z = Z; moved = true; break;
+        const g = floor(X, Z, P.y + STEP); if (!g || (!tight && !free(X, flying ? P.y : Math.max(g.y, P.y), Z))) continue;
+        if (!flying && Math.abs(g.y - P.y) > 0.02 && cast(X, g.y + STEP + 0.02, Z, -s, 0, -c, d)) continue;   // up or down a step only where the way back is open too, or a wall over the step closes behind the person
+        P.x = X; P.z = Z; moved = true; break;
       }
       if (!moved && wade) { const X = P.x + Math.sin(way) * 0.3, Z = P.z + Math.cos(way) * 0.3, g = street.inside(X, Z, 0.25) && floor(X, Z, 0.5); if (g && !g.deep && free(X, g.y, Z)) { P.x = X; P.z = Z; P.y = g.y; moved = true; } }   // out of the water, up onto the quay
       face += Math.atan2(Math.sin(way - face), Math.cos(way - face)) * Math.min(1, dt * 14); if (!moved) pace *= 0.5; else onMove();
@@ -106,18 +119,28 @@ function walker(city, spot, onMove, onHome, onRide, onFly) {
     }
     busy -= dt; const under = floor(P.x, P.z, P.y + (wade ? DIP + 0.1 : STEP)) ?? { y: P.y }, g = under.y - (under.deep ? DIP : 0); wade = !!under.deep && !flying && P.y < g + 0.05;
     if (flying) {
-      lift -= dt; const up = +(keys.has('rise') || lift > 0) - +(keys.has('sink') || landing); climb += (up * (3 + Math.max(0, P.y) * 0.25) - climb) * Math.min(1, dt * 6); const to = Math.min(TOP, P.y + climb * dt);   // an awning or a bridge overhead does not stop the way up
-      if (to <= g) { P.y = Math.max(P.y, g); if (climb < 0 || landing) fly(false); else P.y = g; } else P.y = to;
+      lift = Math.sign(lift) * Math.max(0, Math.abs(lift) - dt); const up = +(keys.has('rise') || lift > 0) - +(keys.has('sink') || lift < 0); climb += (up * (3 + Math.max(0, P.y) * 0.25) - climb) * Math.min(1, dt * 6); const to = Math.min(TOP, P.y + climb * dt);   // an awning or a bridge overhead does not stop the way up
+      if (to <= g) { P.y = Math.max(P.y, g); if (climb < 0) fly(false); else P.y = g; } else P.y = to;
     } else if (g >= P.y - 0.01) { P.y += (g - P.y) * Math.min(1, dt * 18); fall = 0; } else { fall += 9 * dt; P.y = Math.max(g, P.y - fall * dt); }
     const lie = flying ? Math.min(1, pace / 3) * 0.85 : wade ? Math.min(1, pace * 2) : 0; prone += (lie - prone) * Math.min(1, dt * 6); stride += (flying ? 2 : wade ? 5 + pace * 3 : pace * 9) * dt;
-    figure.stride(stride, flying ? 0.15 : wade ? 0.8 : Math.min(1, pace)); figure.lie(prone, wade); figure.shade(flying ? P.y - g : wade ? 9 : 0); figure.all.position.set(P.x, P.y, P.z); figure.body.rotation.y = face;
+    figure.stride(stride, flying ? 0.15 : wade ? 0.8 : Math.min(1, pace)); figure.lie(prone, wade); figure.burn(burn, prone); figure.shade(flying ? P.y - g : wade ? 9 : 0); figure.all.position.set(P.x, P.y, P.z); figure.body.rotation.y = face;
   }
   function seek() {                                          // the nearest vehicle; the last one stays the choice until it is far away
     const t = street.clock, far = (r) => { const p = r.at(t); return Math.hypot(p.x - P.x, p.z - P.z); }; let least = 99; let next = null;
     if (!flying) for (const r of street.rides) { if (wade && r.kind !== 'boat') continue; const d = far(r) - (BIG[r.kind] ?? 0) - (r === by ? 0.7 : 0); if (d < 1.9 && d < least) { least = d; next = r; } }   // the bus, the train and the boat come first, and the last choice stays a little longer
     if (next !== by) { by = next; onRide(by ? RIDES[by.kind][0] : null, false); }
   }
+  function blaze(dt) {                                       // what nitro looks like: a trail behind, and wind that rushes past
+    puff += dt * 90 * burn; const all = puff, s = Math.sin(face), c = Math.cos(face), r = () => Math.random() - 0.5;
+    for (; puff > 1; puff--) {                               // spread over the way since the last frame, so the trail has no gaps
+      const back = puff / all, bx = P.x + (last.x - P.x) * back, bz = P.z + (last.z - P.z) * back, far = ride ? (RIDES[ride.kind][2] ? 0.2 : 0.42) : 0.1 + prone * 0.12, y = P.y + (ride ? 0.1 : 0.17 + prone * 0.03);
+      dust.put(bx - s * far + r() * 0.05, y + r() * 0.04, bz - c * far + r() * 0.05, [-s * 0.9 + r() * 0.5, r() * 0.4 + (flying ? 0 : 0.25), -c * 0.9 + r() * 0.5], 0.03 + Math.random() * 0.035, 0.45, ['#3fa9ff', '#6fd6ff', '#eafcff', '#8f7bff'][Math.floor(Math.random() * 4)]);
+      if (!still && puff < 2) { const a = Math.random() * 6.28, d = 0.7 + Math.random() * 1.1; dust.put(P.x + s * 2.5 + c * Math.cos(a) * d, Math.max(P.y + 0.1, P.y + 0.4 + Math.sin(a) * d), P.z + c * 2.5 - s * Math.cos(a) * d, [-s * 5, 0, -c * 5], 0.012, 0.5, '#a9dcff', 60); }
+    }
+    last.copy(P); dust.step(dt);
+  }
   function drive(dt) {
+    burn += ((nitro || keys.has('run') ? 1 : 0) - burn) * Math.min(1, dt * 5);
     const p = ride.at(street.clock), [, , seat] = RIDES[ride.kind], s = Math.sin(p.a), c = Math.cos(p.a); hop = Math.min(1, hop + dt / 0.45); const j = smooth(hop), back = seat ? 0.15 : 0, X = p.x - s * back, Z = p.z - c * back;
     if (hop < 1) { P.x = mix(P.x, X, j); P.z = mix(P.z, Z, j); P.y += ((p.y ?? 0.04) - P.y) * j; } else { P.x = X; P.z = Z; P.y = p.y ?? 0.04; }
     figure.all.position.set(P.x, P.y + (seat ?? 0) * j + Math.sin(j * Math.PI) * 0.3, P.z); figure.body.rotation.y = face = p.a; figure.sit(j); busy -= dt; if (busy <= 0) yaw += Math.atan2(Math.sin(p.a + Math.PI - yaw), Math.cos(p.a + Math.PI - yaw)) * Math.min(1, dt * 2.2);
@@ -127,50 +150,67 @@ function walker(city, spot, onMove, onHome, onRide, onFly) {
     room = to < room ? to : room + (to - room) * Math.min(1, dt * 5); eye.set(P.x + s * u * room, y + t * room, P.z + c * u * room); look.set(P.x - s * u, y - t, P.z - c * u); figure.all.visible = !ride || hop < 0.9 || !!RIDES[ride.kind][2]; figure.body.visible = room > 0.28 || k < 0.9;
   }
   const w = {
-    get k() { return k; }, get riding() { return !!ride; }, spot: () => ({ ...P, yaw, tilt, back, flying }),
-    fly() { if (away || ride) return; if (!flying) { fly(true); lift = 0.8; } else landing = !landing; },
+    get k() { return k; }, get riding() { return !!ride; }, get hurry() { return ride ? burn * NITRO.ride : 0; }, cheer(x, y, z) { for (let i = 0; i < 40; i++) { const a = i * 2.4, u = 0.5 + Math.random(); dust.put(x, y + 0.4, z, [Math.cos(a) * u, 0.6 + Math.random() * 1.2, Math.sin(a) * u], 0.03, 1, ['#6fd6ff', '#9a7fe0', '#eafcff', '#4fe0b8'][i % 4]); } }, spot: () => ({ ...P, yaw, tilt, back, flying }),
+    fly() { if (away || ride) return; if (!flying) { fly(true); lift = 0.8; } },
+    nudge(way) { if (flying && Math.sign(lift) !== way) lift = 0; if (flying) lift += way * TAP; },   // one press of Space or F: a step up, or the same step down
     tap(d) {                                                 // a click on a vehicle gets the person on it
       if (away || ride) return false; let least = 14, on = null; const o = cam.position;
       for (const r of street.rides) { const p = r.at(street.clock), high = (r.high ?? RIDES[r.kind][1]) / 2, x = p.x - o.x, y = (p.y ?? 0.04) + high - o.y, z = p.z - o.z, far = x * d.x + y * d.y + z * d.z; if (far > 0 && far < least && Math.hypot(x - d.x * far, y - d.y * far, z - d.z * far) < Math.max(0.3, high * 1.3) && !cast(o.x, o.y, o.z, d.x, d.y, d.z, far - 0.3)) { least = far; on = r; } }
       if (!on) return false; by = on; w.board(); return true;
     },
     board() {                                                // gets on the vehicle close by, or off again
-      if (away) return; if (!ride) { if (!by) return; ride = by; hop = 0; fly(false); wade = false; prone = 0; figure.lie(0); figure.shade(0); onRide(RIDES[ride.kind][0], true); return; }
+      if (away) return; if (!ride) { if (!by) return; ride = by; hop = 0; fly(false); wade = false; prone = 0; figure.lie(0); figure.shade(0); onRide(RIDES[ride.kind][0], true); figure.burn(0, 0); return; }
       const { a } = ride.at(street.clock), side = [1, -1].flatMap((q) => [0.8, 1.2, 1.6].map((d) => stand(city, P.x + Math.cos(a) * d * q, P.z - Math.sin(a) * d * q, 0.45, 0.3))), g = side.find((g) => g?.y > 0.1) ?? side.find((g) => g) ?? stand(city, P.x, P.z, 0.45, 4) ?? P;   // onto the pavement, if there is one beside the vehicle
       Object.assign(P, g); ride = by = null; pace = fall = 0; figure.sit(0); figure.all.visible = true; onRide(null, false);
     },
     step(ms) {
-      const dt = Math.min(0.05, ms / 1000); if (!away) { if (ride) drive(dt); else { walk(dt); seek(); } } follow(dt); go = still ? 1 : Math.min(1, go + dt / FLIGHT); k = away ? 1 - smooth(go) : smooth(go);
+      const dt = Math.min(0.05, ms / 1000); if (!away) { if (ride) drive(dt); else { walk(dt); seek(); } blaze(dt); onStep(P, yaw, dt); } follow(dt); go = still ? 1 : Math.min(1, go + dt / FLIGHT); k = away ? 1 - smooth(go) : smooth(go);
       const a = from.p, b = away ? street.home : eye, side = smooth(Math.min(1, go * 1.25)), down = smooth(go);
       const keep = cam.position.clone(); cam.position.copy(b); cam.lookAt(away ? city.pose()[1] : look); q.copy(cam.quaternion); cam.position.copy(keep);
-      cam.position.set(mix(a.x, b.x, side), mix(a.y, b.y, down), mix(a.z, b.z, side)); cam.quaternion.copy(from.q).slerp(q, down); cam.fov = mix(40, 60, k); cam.near = 0.03 ** k;
+      cam.position.set(mix(a.x, b.x, side), mix(a.y, b.y, down), mix(a.z, b.z, side)); cam.quaternion.copy(from.q).slerp(q, down); cam.fov = mix(40, still ? 60 : 60 + 14 * burn, k); cam.near = 0.03 ** k;
       if (away && go === 1) { figure.all.visible = false; street.exit(); onHome(); }
     },
     look(dx, dy, h) { yaw -= (2.6 * dx) / h; tilt = Math.min(1.2, Math.max(-0.75, tilt + (2.2 * dy) / h)); busy = 1.2; },
     zoom(by) { back = Math.min(3.5, Math.max(0, by > 1 && back < 0.3 ? 0.4 : back * by)); if (back < 0.3) back = 0; },
-    leave() { if (away) return; onRide(null, false); onFly(false); figure.sit(0); away = true; go = 0; from.p.copy(cam.position); from.q.copy(cam.quaternion); },
+    leave() { if (away) return; onRide(null, false); onFly(false); figure.sit(0); figure.burn(burn = 0, 0); dust.step(9); away = true; go = 0; from.p.copy(cam.position); from.q.copy(cam.quaternion); },
     land() { go = 1; },
   };
   return w;
 }
 
 /* ---------- the button, the keys and the pad ---------- */
-export function setUp({ button, host, icon, city }) {        // host: the box around the city; city(): the city on the screen
+export function setUp({ button, host, icon, city, secrets, siteOf, hunt }) {   // host: the box around the city; city(): the city on the screen; secrets(): what is hidden in it; hunt(): the name under which this browser remembers what was found
   const COARSE = matchMedia('(pointer: coarse)').matches, box = host.parentElement; let drag = null, dropped = false, told = false;
-  host.insertAdjacentHTML('afterend', `<p id="walk-tip" role="status" hidden></p><div id="pad" aria-hidden="true" hidden><i></i></div><button type="button" class="button main" id="hop" data-track="walk_ride" hidden></button><div id="wings" hidden><button type="button" class="button" data-key="rise" aria-label="Higher">${icon('up')}</button><button type="button" class="button" data-key="sink" aria-label="Lower">${icon('down')}</button><button type="button" class="button" id="fly" data-track="walk_fly"></button></div>`); const tip = box.querySelector('#walk-tip'), pad = box.querySelector('#pad'), knob = pad.firstChild, hop = box.querySelector('#hop'), wings = box.querySelector('#wings'), flyButton = box.querySelector('#fly');
-  const flown = (on) => { flyButton.textContent = (on ? 'Land' : 'Fly') + (COARSE ? '' : ' (F)'); wings.classList.toggle('up', on); };
+  host.insertAdjacentHTML('afterend', `<p id="walk-tip" role="status" hidden></p><div id="pad" aria-hidden="true" hidden><i></i></div><button type="button" class="button main" id="hop" data-track="walk_ride" hidden></button><div id="wings" hidden><button type="button" class="button" id="nitro" data-track="walk_nitro" aria-pressed="false">${icon('bolt')}Nitro${COARSE ? '' : ' (Shift)'}</button><button type="button" class="button" data-key="rise" aria-label="Higher">${icon('up')}${COARSE ? '' : 'Space'}</button><button type="button" class="button" data-key="sink" aria-label="Lower">${icon('down')}${COARSE ? '' : 'F'}</button><button type="button" class="button" id="fly" data-track="walk_fly">Fly${COARSE ? '' : ' (F)'}</button></div><p id="finds" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg><span></span></p><div id="found" role="status" hidden><b></b><p></p><a class="button main" target="_blank" rel="noopener" data-track="secret_open"></a></div>`); const tip = box.querySelector('#walk-tip'), pad = box.querySelector('#pad'), knob = pad.firstChild, hop = box.querySelector('#hop'), wings = box.querySelector('#wings'), flyButton = box.querySelector('#fly');
+  const flown = (on) => wings.classList.toggle('up', on), boost = box.querySelector('#nitro'), setNitro = (on) => { nitro = on; boost.setAttribute('aria-pressed', on); };
+  const finds = box.querySelector('#finds'), card = box.querySelector('#found'); let eggs = null, open = null, time = 0;
+  function conceal() {                                       // hides the secrets of the year in the city on the screen
+    const c = city(), m = of(c); let done = []; try { done = JSON.parse(localStorage.getItem(hunt())) ?? []; } catch {}
+    eggs = m.eggs ??= hide(c.scene, secrets(), new Set(done), (day, all) => { const s = siteOf({ iso: day }); for (const wide of [0.4, 0.17]) for (const x of [0, -1.2, 1.2, -2.4, 2.4]) { const p = near(c, s.x + x, s.z + 0.85, 0.45, 1.2, wide, true); if (p && all.every((e) => Math.hypot(e.x - p.x, e.z - p.z) > 1)) return p; } });
+    eggs.show(true); tally();
+  }
+  function tally() { const n = eggs.all.filter((e) => e.done).length; finds.lastChild.textContent = n === eggs.all.length ? `All ${n} secrets found` : `${n} of ${eggs.all.length} secrets found`; finds.hidden = !eggs.all.length; finds.classList.toggle('done', n === eggs.all.length); }
+  function search(P, yaw, dt) {                              // runs on every step of the person
+    time += dt; eggs.step(time, P, city().cam.position); const n = eggs.next(P.x, P.z);
+    if (n) { const x = n.s.x - P.x, z = n.s.z - P.z, r = x * Math.cos(yaw) - z * Math.sin(yaw), f = -x * Math.sin(yaw) - z * Math.cos(yaw); finds.firstChild.style.transform = `rotate(${Math.atan2(r, f)}rad)`; }
+    const far = (s) => Math.hypot(s.x - P.x, s.z - P.z), at = eggs.all.filter((s) => far(s) < 0.6 && Math.abs(P.y - s.y) < 0.9).sort((a, b) => far(a) - far(b))[0] ?? null; if (at === open || (!at && far(open) < 1.5)) return;
+    eggs.read(open = at); card.hidden = !at; if (!at) return; tip.hidden = true; const [title, text, link] = card.children; title.textContent = at.title; text.textContent = at.text; link.hidden = !at.link; if (at.link) { link.href = at.link; link.textContent = at.go; }
+    if (at.done) return; at.done = true; city().street.foot.cheer(at.x, at.y, at.z); try { localStorage.setItem(hunt(), JSON.stringify(eggs.all.filter((e) => e.done).map((e) => e.id))); } catch {} tally();
+  }
+  new ResizeObserver(([e]) => host.parentElement.style.setProperty('--row', `${e.target.offsetHeight}px`)).observe(host.parentElement.querySelector('.float'));   // the buttons of the walk stand over that row, also when it takes two lines
   const say = (t) => { tip.textContent = t; tip.hidden = !t; };
   const label = (on) => { button.innerHTML = on ? `${icon('up')}<span>Back to the sky</span>` : `${icon('person')}<span>Walk here</span>`; button.setAttribute('aria-label', on ? 'Back to the sky' : 'Walk in the city: drag this person onto a place, or press to start in the middle'); };
   const clear = () => { keys.clear(); stick.x = stick.y = 0; knob.style.transform = ''; };
-  function home() { clear(); told = false; box.classList.remove('afoot'); pad.hidden = hop.hidden = wings.hidden = true; say(''); label(false); }
+  function home() { clear(); told = false; box.classList.remove('afoot'); pad.hidden = hop.hidden = wings.hidden = finds.hidden = card.hidden = true; setNitro(false); eggs?.show(false); open = null; say(''); label(false); }
   function enter(spot, at = city()) {
-    clear(); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.hidden = on; }, flown); flown(!!spot.flying); wings.hidden = false;
+    clear(); open = null; card.hidden = true; conceal(); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
     at.street.enter(w); if (spot.yaw !== undefined) w.land();
-    box.classList.add('afoot'); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? 'Slide the round pad to walk or swim. Drag the picture to look around. Tap a vehicle to ride it.' : 'Arrow keys or W A S D to walk and swim, Shift to go faster, F to fly, Space for higher and C for lower. Drag to look around. Click a vehicle to ride it.'); document.activeElement?.blur();
+    box.classList.add('afoot'); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? 'Slide the round pad to walk or swim. Drag the picture to look around. Tap a vehicle to ride it. The arrow points to the next secret.' : 'Arrow keys or W A S D to walk and swim, Shift for nitro. F to fly, then Space for higher and F for lower. Drag to look around, click a vehicle to ride it. The arrow at the top points to the next secret.'); document.activeElement?.blur();
   }
   const leave = () => city().street.foot?.leave();
   flyButton.onclick = () => { city().street.foot?.fly(); flyButton.blur(); };
-  for (const b of wings.querySelectorAll('[data-key]')) { b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); keys.add(b.dataset.key); }; b.onlostpointercapture = () => keys.delete(b.dataset.key); b.oncontextmenu = (e) => e.preventDefault(); }
+  for (const b of wings.querySelectorAll('[data-key]')) { b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); city().street.foot?.nudge(b.dataset.key === 'rise' ? 1 : -1); keys.add(b.dataset.key); }; b.onlostpointercapture = () => keys.delete(b.dataset.key); b.oncontextmenu = (e) => e.preventDefault(); }
+  boost.onclick = () => { setNitro(!nitro); boost.blur(); };
   hop.onclick = () => { city().street.foot?.board(); hop.blur(); }; label(false); button.hidden = false;
   const mark = (e) => {                                     // shows the person where they would land
     const c = city(), { figure } = of(c), b = host.getBoundingClientRect(), over = document.elementFromPoint(e.clientX, e.clientY); drag.spot = e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom && !over?.closest('.float') ? landing(c, e) : null;
@@ -185,7 +225,7 @@ export function setUp({ button, host, icon, city }) {        // host: the box ar
   button.onlostpointercapture = () => { const d = drag; drag = null; if (!d?.ghost) return; dropped = true; d.ghost.remove(); say(''); const { figure } = of(city()); figure.all.visible = figure.spot.visible = false; city().street.ask(); if (d.spot) enter(d.spot); };
   button.onclick = () => { if (dropped) { dropped = false; return; } const c = city(); if (c.street.foot) return leave(); if (!c.ready) return; const b = host.getBoundingClientRect(), middle = landing(c, { clientX: b.left + b.width / 2, clientY: b.top + b.height * 0.55 }), spot = middle?.y > -0.6 ? middle : stand(c, 0, 13.9, 0.45); if (spot) enter(spot); };
   const typing = (e) => e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open],:popover-open') || e.target.closest?.('input,select,textarea,[role=tab],[role=separator]');
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag) { drag.spot = null; return; } if (!city()?.street.foot || typing(e)) return; if (e.key === 'Escape') return leave(); if (e.code === 'KeyE' && !e.repeat) return city().street.foot.board(); if (e.code === 'KeyF' && !e.repeat) return city().street.foot.fly(); const k = KEYS[e.code]; if (k) { keys.add(k); e.preventDefault(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag) { drag.spot = null; return; } if (!city()?.street.foot || typing(e)) return; if (e.key === 'Escape') return leave(); if (e.code === 'KeyE' && !e.repeat) return city().street.foot.board(); const foot = city().street.foot, up = foot.spot().flying; if (e.code === 'KeyF' && !up) return e.repeat ? undefined : foot.fly(); const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat && up && (k === 'rise' || k === 'sink')) foot.nudge(k === 'rise' ? 1 : -1); if (!e.repeat || keys.has(k)) keys.add(k); });
   addEventListener('keyup', (e) => keys.delete(KEYS[e.code])); addEventListener('blur', clear);
   let thumb = null; const push = (e) => { const b = pad.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left - r) / r, y = (e.clientY - b.top - r) / r, n = Math.max(1, Math.hypot(x, y)); stick.x = x / n; stick.y = -y / n; knob.style.transform = `translate(${stick.x * r * 0.6}px,${-stick.y * r * 0.6}px)`; };
   pad.onpointerdown = (e) => { thumb = e.pointerId; pad.setPointerCapture(thumb); push(e); }; pad.onpointermove = (e) => { if (e.pointerId === thumb) push(e); }; pad.onlostpointercapture = () => { thumb = null; clear(); };

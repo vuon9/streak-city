@@ -481,7 +481,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
 
   const flags = pins(host.parentElement, T, cam, eye, () => (ctl.autoRotate = false));   // the city stands still while a pin is pointed at, and after
   const L = track.getLength(), o3 = new THREE.Object3D();
-  let clock = 12; const along = (i, t) => (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1;   // clock: seconds, where everything that moves is now
+  let clock = 12, ahead = 0; const along = (i, t) => (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1;   // clock: seconds, where everything that moves is now; ahead: seconds won with nitro on a vehicle, so all the traffic goes faster and nobody crashes
   const boats = afloat.filter((e) => e.way).map(({ o, level }) => { const high = new THREE.Box3().setFromObject(o).max.y - level; return { kind: 'boat', high, at: () => ({ x: o.position.x, y: o.position.y + level, z: o.position.z, a: o.rotation.y + Math.PI / 2 }) }; });
   const rides = [...life.rides, ...boats, ...(T.line ? [0, 3, 6, 9, 10, 13, 16, 19].map((i) => ({ kind: 'train', at: (t) => { const p = track.getPointAt(along(i, t)), g = track.getTangentAt(along(i, t)); return { x: p.x, z: p.z, a: Math.atan2(g.x, g.z) }; } })) : [])];
   function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
@@ -494,10 +494,10 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   let on = false, raf = 0, ready = false, gone = false, once = 0, born = 99, last = 0, slow = 0;
   function ask() { if (!on && !once) once = requestAnimationFrame(() => { once = 0; if (ready) draw(); }); }   // several changes, one drawing
   function tick(ms) {
-    raf = requestAnimationFrame(tick); if (!ready) return; const dt = Math.min(ms - last, 100); last = ms;
+    raf = requestAnimationFrame(tick); if (!ready) return; const dt = Math.min(Math.max(ms - last, 0), 100); last = ms;
     if (born < RISE + 0.1) { born += dt / 1000; grow.value = born; renderer.shadowMap.needsUpdate = true; }
     else if (renderer.getPixelRatio() > 1) { slow += (dt - slow) * 0.03; if (slow > 24) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); } }   // a slow computer gets fewer pixels, not fewer frames
-    if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; trains(ms / 1000); blink.material.opacity = born < RISE ? 0 : 0.35 + 0.65 * Math.pow(Math.sin(ms / 900), 2); } else if (foot?.riding) trains(clock + dt / 1000); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
+    if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; ahead += (dt / 1000) * (foot?.hurry ?? 0); trains(ms / 1000 + ahead); blink.material.opacity = born < RISE ? 0 : 0.35 + 0.65 * Math.pow(Math.sin(ms / 900), 2); } else if (foot?.riding) trains(clock + (dt / 1000) * (1 + foot.hurry)); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
   }
   function rise() { if (still) return; born = 0; grow.value = 0; blink.material.opacity = 0; }
   function run(v) { if (v === on) return; on = v; if (v) { last = performance.now(); slow = 0; raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); if (born < RISE) { born = grow.value = 99; renderer.shadowMap.needsUpdate = true; } } }

@@ -1,6 +1,7 @@
 // The page: the chosen person, city and look, the 3D city, the facts of the year, the camera and the README setup.
 import { sampleYear, yearFrom, today, MONTHS, MODELS, modelFor } from './data.js';
 import { cachedCommits, isLogin } from './github.js';
+import { secretsOf } from './secrets.js';
 import { skylineSVG } from './skyline.js';
 import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
@@ -15,7 +16,7 @@ for (const [id, [, , v]] of Object.entries(SET)) S.now[id] = v;
 let hooks = {}, engine, wish, turn = 0;
 
 /* ---------- buttons ---------- */
-const ICON = { day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', check: '<path d="M5 13l4 4L19 7"/>', in: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M5 12h14"/>', down: '<path d="M12 4v15M6 13l6 6 6-6"/>', up: '<path d="M12 20V5M6 11l6-6 6 6"/>', person: '<circle cx="12" cy="4.800" r="2.600"/><path d="M8 21v-6.500L6.500 14v-2.500A2.500 2.500 0 0 1 9 9h6a2.500 2.500 0 0 1 2.500 2.500V14L16 14.500V21M12 15.500V21"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>' };
+const ICON = { day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', check: '<path d="M5 13l4 4L19 7"/>', in: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M5 12h14"/>', bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', down: '<path d="M12 4v15M6 13l6 6 6-6"/>', up: '<path d="M12 20V5M6 11l6-6 6 6"/>', person: '<circle cx="12" cy="4.800" r="2.600"/><path d="M8 21v-6.500L6.500 14v-2.500A2.500 2.500 0 0 1 9 9h6a2.500 2.500 0 0 1 2.500 2.500V14L16 14.500V21M12 15.500V21"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>' };
 export const icon = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const event = (id) => `city_${id.replaceAll('-', '_')}`;   // the name Google Analytics counts a picked city under
 export const choice = (id) => `<fieldset class="choice"><legend>${SET[id][0]}</legend><div>${Object.entries(SET[id][1]).map(([k, t]) => `<button type="button" data-set="${id}:${k}" aria-pressed="${S.now[id] === k}">${id === 'time' ? icon(k) : ''}${t}</button>`).join('')}</div></fieldset>`;
@@ -68,7 +69,7 @@ async function show(name, y) {
   const mine = ++turn, stop = () => mine !== turn, say = (t) => { if (!stop()) for (const el of document.querySelectorAll('#status,.said')) el.textContent = t; }; window.cityLoading = true; say(`Reading ${name}'s commits from GitHub...`);
   try {
     const got = await cachedCommits(name, y, (p) => say(p.wait ? `GitHub allows 10 searches a minute. Going on in ${p.wait} seconds.` : `Read ${number(p.read)} of ${number(p.total)} commits.`), stop); if (stop()) return;
-    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
+    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y), repos: got.repos }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
   } catch (e) { say(e.message); }
   if (!stop()) window.cityLoading = false;
 }
@@ -77,6 +78,7 @@ export function facts() {                                    // what the year lo
   for (const d of past) { run = d.n ? [...run, d] : []; if (run.length > long.length) long = run; }
   return { total: past.reduce((a, d) => a + d.n, 0), active: past.filter((d) => d.n).length, quiet: past.filter((d) => !d.n).length, best, long, months, top: months.indexOf(Math.max(...months)) };
 }
+export const secrets = () => secretsOf(S, facts());
 export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.to.iso >= d.iso);
 
 /* ---------- pictures ---------- */
