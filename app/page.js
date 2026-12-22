@@ -17,6 +17,7 @@ let hooks = {}, engine, wish, turn = 0;
 /* ---------- buttons ---------- */
 const ICON = { day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', check: '<path d="M5 13l4 4L19 7"/>', in: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M5 12h14"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>' };
 export const icon = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const event = (id) => `city_${id.replaceAll('-', '_')}`;   // the name Google Analytics counts a picked city under
 export const choice = (id) => `<fieldset class="choice"><legend>${SET[id][0]}</legend><div>${Object.entries(SET[id][1]).map(([k, t]) => `<button type="button" data-set="${id}:${k}" aria-pressed="${S.now[id] === k}">${id === 'time' ? icon(k) : ''}${t}</button>`).join('')}</div></fieldset>`;
 addEventListener('click', (e) => { const z = e.target.closest('[data-zoom]'); if (z) S.city.zoomBy(+z.dataset.zoom); const b = e.target.closest('[data-set]'); if (b) set(...b.dataset.set.split(':')); if (e.target.closest('[data-globe]')) openGlobe(); });
 const press = () => { for (const b of document.querySelectorAll('[data-set]')) { const [id, v] = b.dataset.set.split(':'); b.setAttribute('aria-pressed', S.now[id] === v); } };
@@ -32,7 +33,7 @@ function paint() { root.classList.toggle('night', S.now.time === 'night'); const
 let earth;
 async function openGlobe() {
   if (!$('earth')) {
-    document.body.insertAdjacentHTML('beforeend', `<dialog id="earth" aria-labelledby="earth-title"><header><h2 id="earth-title">Pick a city</h2><button id="earth-close">Close</button></header><canvas id="globe" aria-hidden="true"></canvas><div id="cities" role="group" aria-label="City">${CITIES.map((c) => `<button data-city="${c.id}" id="city-${c.id}">${c.city}</button>`).join('')}</div></dialog>`);
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="earth" aria-labelledby="earth-title"><header><h2 id="earth-title">Pick a city</h2><button id="earth-close">Close</button></header><canvas id="globe" aria-hidden="true"></canvas><div id="cities" role="group" aria-label="City">${CITIES.map((c) => `<button data-city="${c.id}" data-track="${event(c.id)}" id="city-${c.id}">${c.city}</button>`).join('')}</div></dialog>`);
     $('earth-close').onclick = () => $('earth').close(); $('earth').onclose = () => S.city.run(true);
     const go = async (id) => { (await earth).go(id); await set('city', id); setTimeout(() => $('earth').close(), 350); };
     $('cities').onclick = (e) => e.target.dataset.city && go(e.target.dataset.city); $('cities').onpointerover = async (e) => (await earth)?.point(e.target.dataset.city ?? '');
@@ -60,7 +61,7 @@ export async function open(h) {
 
 /* ---------- the person ---------- */
 function form() {
-  $('who').innerHTML = `<div><input id="login" name="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" required value="${login}"><select id="year" name="year" aria-label="Year">${Array.from({ length: thisYear - FIRST + 1 }, (_, i) => `<option>${thisYear - i}</option>`).join('')}</select><button id="go">Build</button></div><p id="status" role="status"></p>`;
+  $('who').innerHTML = `<div><input id="login" name="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" required value="${login}"><select id="year" name="year" aria-label="Year">${Array.from({ length: thisYear - FIRST + 1 }, (_, i) => `<option>${thisYear - i}</option>`).join('')}</select><button id="go" data-track="build_city">Build</button></div><p id="status" role="status"></p>`;
   $('year').value = S.yearNo; $('who').onsubmit = (e) => { e.preventDefault(); const name = $('login').value.trim().replace(/^@/, ''), y = +$('year').value; if (!isLogin(name)) { $('status').textContent = 'That is not a GitHub username.'; return; } history.replaceState(null, '', `?user=${name}&year=${y}#${S.now.city}`); show(name, y); };
 }
 async function show(name, y) {
@@ -95,7 +96,7 @@ export function postcards(el) {                              // the same year in
   seen?.disconnect(); seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
     seen.unobserve(target); const svg = skylineSVG(S.year, S.now.time, '', await loadTheme(target.dataset.set.slice(5)), S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, ''); target.firstChild.src = asImage(svg);
   }), { root: el.parentElement, rootMargin: '300px' });
-  el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="840" height="300"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
+  el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-track="${event(c.id)}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="840" height="300"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
   for (const c of el.querySelectorAll('.card')) seen.observe(c); find(el, $('find').value);
 }
 export function find(el, words) {                            // keeps the cards whose city, country or part of the world has the words
@@ -142,13 +143,13 @@ async function sway(slot) {                                  // the preview move
   const step = (now) => { const k = Math.floor(now / 120) % 80; g.drawImage(all[k > 40 ? 80 - k : k], 0, 0); if (c.isConnected && !still) requestAnimationFrame(step); }; step(0);
 }
 function setup(el, p, name) {
-  const repo = `https://github.com/${name}/${name}`, file = workflow(), link = `${repo}/new/${p.repo || 'main'}?${new URLSearchParams({ filename: '.github/workflows/streak-city.yml', value: file })}`, a = (href, t, c = '') => `<a class="button ${c}" href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
+  const repo = `https://github.com/${name}/${name}`, file = workflow(), link = `${repo}/new/${p.repo || 'main'}?${new URLSearchParams({ filename: '.github/workflows/streak-city.yml', value: file })}`, a = (href, t, c = '', track = '') => `<a class="button ${c}" data-track="${track}" href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
   const pictures = `<fieldset class="choice"><legend>Picture</legend><div>${[['skyline', '3D city'], ['flat', 'Flat skyline']].map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div></fieldset>${kind === 'flat' ? '' : choice('side') + choice('zoom') + choice('motion') + (S.now.motion === 'sway' ? '<p>On your profile the city turns slowly, a few degrees left and right. That picture is about 2 MB, so it loads slower than the still one.</p>' : '')}`;
-  const act = !p.name ? `<form class="mine"><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" pattern="@?[A-Za-z0-9][A-Za-z0-9\\-]*" title="Letters, numbers and hyphens" required><button class="button main">Show my city</button></form><p class="said" role="status"></p><p>Then it takes one click here and one on GitHub.</p>`
-    : p.repo === false ? `${a(`https://github.com/new?name=${name}&visibility=public`, `Create ${name}/${name} on GitHub`, 'main')}<p>GitHub shows the README of this repository on your profile, and you have no public one yet. Tick "Add a README" there and come back: this page notices.</p>`
+  const act = !p.name ? `<form class="mine"><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" pattern="@?[A-Za-z0-9][A-Za-z0-9\\-]*" title="Letters, numbers and hyphens" required><button class="button main" data-track="build_city">Show my city</button></form><p class="said" role="status"></p><p>Then it takes one click here and one on GitHub.</p>`
+    : p.repo === false ? `${a(`https://github.com/new?name=${name}&visibility=public`, `Create ${name}/${name} on GitHub`, 'main', 'create_profile_repo')}<p>GitHub shows the README of this repository on your profile, and you have no public one yet. Tick "Add a README" there and come back: this page notices.</p>`
     : sent === 'live' ? `<p class="done">${icon('check')}Your city is drawn. It is on your profile now.</p>${a(`https://github.com/${name}`, 'Open my profile', 'main')}`
     : sent ? `<p class="done"><span class="wait"></span>Waiting for the first picture. Press Commit changes on GitHub, then give it a few minutes.</p>${a(`${repo}/actions`, 'Watch it being drawn')}${a(link, 'Open the file again')}`
-    : `${a(link, 'Add it to my profile', 'main send')}<p>GitHub opens with one small file filled in. Press <b>Commit changes</b>, and that is all: GitHub puts the city at the top of your README and redraws it every day.</p>`;
+    : `${a(link, 'Add it to my profile', 'main send', 'add_to_readme')}<p>GitHub opens with one small file filled in. Press <b>Commit changes</b>, and that is all: GitHub puts the city at the top of your README and redraws it every day.</p>`;
   el.innerHTML = `${pictures}<div class="act">${act}</div><details><summary>What does the file do?</summary><p>It runs on GitHub's own computers, for free. It draws your city by day and by night, keeps the pictures in a branch called streak-city, and changes only its own part of README.md. Delete the file to stop it. GitHub may pause it after 60 days without other changes in the repository; you can turn it on again in the Actions tab.</p><pre>${esc(file)}</pre></details>`;
 }
 addEventListener('click', (e) => {
