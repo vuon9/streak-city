@@ -1,0 +1,207 @@
+// Singapore: Marina Bay Sands, Supertree Grove, Singapore Flyer, ArtScience Museum, Esplanade and Helix Bridge.
+const HDB = ['#e4572e', '#1f9e94', '#f2b134', '#3d7fc4', '#7cb342', '#d9577f'];
+const SHOPHOUSE = ['#f4c95d', '#7cc4b8', '#f0a39a', '#8fb8de', '#f6efe0', '#c7b2dc', '#a8cf8e', '#ee9b6a'], HOUSE_ROOFS = ['#c8603c', '#b5532f', '#a8482f'];
+const OFFICE = ['#a9cfd8', '#c8dde0', '#8fbccb', '#dfe9e6', '#9ec7c0'];
+const LEAF = ['#4d9a4b', '#5fae55', '#3f8a4a'];
+
+export default {
+  id: 'singapore', city: 'Singapore', country: 'Singapore',
+  signFont: '"Bungee","ZCOOL QingKe HuangYou",sans-serif', fontUrl: 'https://fonts.googleapis.com/css2?family=Bungee&family=ZCOOL+QingKe+HuangYou&display=swap', fontSample: 'JanKOPI咖啡鸡饭茶',
+  quiet: 'Rain tree', quietLine: 'Quiet days grow a rain tree.',
+  modelNames: { house: 'Shophouse', shop: 'Housing block', office: 'Glass tower', round: 'Garden tower', twin: 'Sky bridge flats', cocoon: 'Vine tower', sky: 'Sky garden tower' },
+  // monsoon rain, lunar new year red, trumpet tree, new leaves, yellow flame, orchid, sea, national day red, mooncake, lantern, deep monsoon, evergreen
+  monthColors: ['#5b9bd0', '#d8352f', '#f39cc0', '#7fbf4d', '#f6c431', '#9a55b8', '#17a6a1', '#e5484d', '#c08a4a', '#f28a30', '#3b62b5', '#23875a'], darkText: [2, 3, 4, 9],
+  look: {
+    day: { top: '#2f9be0', low: '#e3f6f3', water: '#35a7a5', land: '#c3c8b8', road: '#66757a', plot: '#cdd3d7', park: '#6fb35a', sun: '#fffaf0', sunI: 2.6, hemi: 1.55, win: 0, neon: 0.8, hemiSky: '#ffffff', hemiGround: '#bccbb0', glow: '#000000', quiet: '#d9438f', trees: '#3f8f4f', hill: '#7fb5a4', hull: '#a4574a', deck: '#5f8296', steel: '#000000', frond: '#000000' },
+    night: { top: '#0a1f4a', low: '#4aaab8', water: '#1f4a70', land: '#52688c', road: '#2c3a5c', plot: '#6c7ba0', park: '#2f7566', sun: '#a9bcff', sunI: 1.15, hemi: 1.3, win: 1.3, neon: 1.5, hemiSky: '#8fa9ea', hemiGround: '#494f65', glow: '#1e202a', quiet: '#d9559f', trees: '#3f8f6b', hill: '#585d72', hull: '#4d3a5c', deck: '#484e63', steel: '#3f6dff', frond: '#b32fe0' },
+  },
+  paint: SHOPHOUSE, roofs: HOUSE_ROOFS, offices: OFFICE,
+  signs: [['KOPI', '#8a3d1f', '#fff4d6'], ['鸡饭', '#fff4e0', '#d02a1e'], ['LAKSA', '#f28a1e', '#fff'], ['咖啡', '#176b5b', '#fff'], ['SATAY', '#d02a1e', '#ffe27a'], ['MERGE', '#1b6fd0', '#fff'], ['COMMIT', '#23875a', '#fff'], ['PUSH', '#ffd21f', '#8a1c1c']],
+  line: { body: '#f2f4f5', stripe: '#d42e2a' },
+  density: 11575,                                          // people per km2, sets how crowded the pavements are
+  street: { left: true, blocks: { car: 2, taxi: 1, tallbus: 0.7, bicycle: 0.5 }, ring: { car: 6, taxi: 3, tallbus: 4 }, people: { person: 14, parasol: 1 }, paint: { taxi: ['#2f66c8', '#f4c430', '#f4f4f0'], tallbus: ['#8fc43f', '#c8372d'], parasol: ['#f4f4f0', '#e85a8a', '#2fa7a0'] } },
+
+  block: { size: [-36, 55.5, -33, 34], land: ['left'] },
+  landmarks({ THREE, add, slab, std, box, block, beam, beacon, solid, wall, greenTree, scene, parkMat, landMat, waterMat, onMode }) {
+    // thin steel drawn as one instanced mesh, so it can glow at night
+    const struts = (list, mat, t) => {
+      const o = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, list.length), d = new THREE.Object3D();
+      list.forEach(([a, b], i) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); d.position.copy(A).lerp(B, 0.5); d.lookAt(B); d.scale.set(t, t, A.distanceTo(B) + t * 0.5); d.updateMatrix(); o.setMatrixAt(i, d.matrix); });
+      o.castShadow = true; o.frustumCulled = false; scene.add(o);
+    };
+    const chain = (n, at) => Array.from({ length: n }, (_, i) => [at(i / n), at((i + 1) / n)]);
+    const steel = std({ color: '#f1f4f6' }), frond = std({ color: '#b0608f' }), bark = std({ color: '#ffffff', vertexColors: true });
+    onMode((mode, c) => { steel.emissive.set(c.steel); steel.emissiveIntensity = 0.55; frond.emissive.set(c.frond); frond.emissiveIntensity = 0.75; bark.emissive.set(c.frond); bark.emissiveIntensity = 0.12; });
+
+    add(slab(30, 17, 5, 1.19), landMat, 32, -1.2, -23); add(slab(27, 13.5, 4, 0.05), parkMat, 32, 0, -23.5);
+    add(slab(8.4, 12.4, 3.6, 0.05), parkMat, -27.6, 0, 5); add(slab(8.4, 7.5, 3, 0.05), parkMat, -27.6, 0, -9); add(slab(8, 14, 3, 0.05), parkMat, 28, 0, 5.5);
+    add(slab(15, 11, 5, 1.1), parkMat, 47, -1.2, 27);
+
+    // Marina Bay Sands: three towers on splayed legs under one long roof garden, with the overhang on the left as seen from the bay
+    { const C = [30.2, -23], K = 0.82, U = [0.985 * K, -0.17 * K], P = (u, y, v) => [C[0] + u * U[0] - v * U[1], y, C[1] + u * U[1] + v * U[0]], H = 12.6, N = 10, glass = '#cfe1e6', conc = '#e9e6dc';
+      const front = (t) => 0.95 + 0.9 * Math.pow(1 - Math.min(1, t / 0.75), 2), back = (t) => -0.95 - 2.5 * Math.pow(1 - Math.min(1, t / 0.75), 1.8);
+      for (const c of [-6.5, 0, 6.5]) for (let j = 0; j < N; j++) {
+        const t0 = j / N, t1 = (j + 1) / N, y0 = 0.05 + t0 * H, y1 = 0.05 + t1 * H, a = c - 2.15, b = c + 2.15, uv = [0, (j * 6) / 16, 20 / 16, ((j + 1) * 6) / 16];
+        const legs = [[front(t0), Math.max(front(t0) - 0.95, 0), front(t1), Math.max(front(t1) - 0.95, 0)], [Math.min(back(t0) + 0.95, 0), back(t0), Math.min(back(t1) + 0.95, 0), back(t1)]];
+        for (const [f0, k0, f1, k1] of legs) {
+          wall(P(a, y0, f0), P(b, y0, f0), P(b, y1, f1), P(a, y1, f1), glass, -1, uv); wall(P(b, y0, k0), P(a, y0, k0), P(a, y1, k1), P(b, y1, k1), glass, -1, uv);
+          solid(P(a, y0, k0), P(a, y0, f0), P(a, y1, f1), P(a, y1, k1), conc); solid(P(b, y0, f0), P(b, y0, k0), P(b, y1, k1), P(b, y1, f1), conc);
+        }
+      }
+      // the roof garden: a long hull, pointed at both ends
+      const L0 = -13, L1 = 9.6, S = 26, half = (s) => 1.75 * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * s)), 0.55), bow = (s) => 0.9 * (4 * (s - 0.5) ** 2) - 0.3, st = (s, k, y) => P(L0 + (L1 - L0) * s, H + y, bow(s) + k * half(s));
+      for (let i = 0; i < S; i++) { const s = i / S, e = (i + 1) / S;
+        solid(st(s, 1, 0.75), st(e, 1, 0.75), st(e, 1, 1.15), st(s, 1, 1.15), '#f7f8f6'); solid(st(s, 0.55, 0.05), st(e, 0.55, 0.05), st(e, 1, 0.75), st(s, 1, 0.75), '#c9d3d6');
+        solid(st(e, -1, 0.75), st(s, -1, 0.75), st(s, -1, 1.15), st(e, -1, 1.15), '#f7f8f6'); solid(st(e, -0.55, 0.05), st(s, -0.55, 0.05), st(s, -1, 0.75), st(e, -1, 0.75), '#c9d3d6');
+        solid(st(s, -0.55, 0.05), st(e, -0.55, 0.05), st(e, 0.55, 0.05), st(s, 0.55, 0.05), '#aebbc0'); solid(st(s, 1, 1.1), st(e, 1, 1.1), st(e, -1, 1.1), st(s, -1, 1.1), '#d8cfb4');
+        if (i > 8 && i < 20) solid(st(s, -0.1, 1.16), st(e, -0.1, 1.16), st(e, -0.8, 1.16), st(s, -0.8, 1.16), '#33b6d8');
+        if (i > 3 && i < 24 && i % 2) greenTree(...st(s, 0.45, 1.1), 0.75); }
+      for (const s of [0.36, 0.62, 0.84]) { const p = st(s, 0, 1.1); block(p[0], p[1], p[2], 1.3, 0.55, 0.9, '#f1efe6', -1); }
+      beacon(...st(0.02, 0, 1.4)); beacon(...st(0.98, 0, 1.4));
+      // low curved roofs between the towers and the water
+      for (const [u, w, h] of [[-7, 5.6, 1.9], [0, 5.6, 2.3], [7, 5.6, 1.9]]) for (let k = 0; k < 8; k++) { const q = (n) => { const a = (n / 8) * Math.PI * 0.62; return [4.9 - 2.6 * (1 - Math.cos(a)) / 1.4, h * Math.sin(a)]; }, [v0, y0] = q(k), [v1, y1] = q(k + 1), a = u - w / 2, b = u + w / 2;
+        solid(P(a, y0, v0), P(b, y0, v0), P(b, y1, v1), P(a, y1, v1), k % 2 ? '#dfe6e6' : '#b8cbd0'); solid(P(a, y0, v0), P(a, y1, v1), P(a, 0, v1), P(a, 0, v0), conc); solid(P(b, y0, v0), P(b, 0, v0), P(b, 0, v1), P(b, y1, v1), conc); }
+    }
+
+    // ArtScience Museum: ten white fingers opening like a lotus over a round pond
+    { const X = 28.2, Z = -9.2; add(new THREE.CylinderGeometry(3.9, 3.9, 0.08, 40), waterMat, X, 0.05, Z);
+      box(X, 0, Z, 1.5, 0.7, 1.5, '#dfe3e2');
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283 + 0.2, big = 0.5 + 0.5 * Math.cos(a + 0.9), L = 2.1 + big * 1.3, h = 1.5 + big * 2.5, M = 7;
+        const at = (t, s, dip) => { const r = 0.3 + L * Math.pow(t, 0.75), w = (0.24 + 0.8 * Math.pow(Math.sin(Math.PI * (0.06 + 0.72 * t)), 0.9)) * s; return [X + Math.cos(a) * r - Math.sin(a) * w, 0.35 + h * Math.pow(t, 1.7) + (dip ? 0 : 0.35 + 0.25 * t), Z + Math.sin(a) * r + Math.cos(a) * w]; };
+        for (let j = 0; j < M; j++) { const t = j / M, e = (j + 1) / M; for (const s of [-1, 1]) solid(at(t, 0, 1), at(e, 0, 1), at(e, s, 0), at(t, s, 0), '#fbfaf5'); solid(at(t, -1, 0), at(e, -1, 0), at(e, 1, 0), at(t, 1, 0), '#e6e9e6'); }
+        solid(at(1, 0, 1), at(1, 1, 0), at(1, -1, 0), at(1, -1, 0), '#b4ccd4'); } }
+
+    // Esplanade: two spiky domes
+    for (const [X, Z, rx, rz, h] of [[28.2, 9.2, 3.1, 2.5, 2.5], [28, 3.4, 2.7, 2.3, 2.1]]) { const R = 7, K = 22, at = (k, j, o = 1) => { const a = (k / K) * 6.283, b = (j / R) * 1.571; return [X + Math.cos(a) * Math.cos(b) * rx * o, 0.35 + Math.sin(b) * h * o, Z + Math.sin(a) * Math.cos(b) * rz * o]; };
+      block(X, 0, Z, rx * 1.5, 0.5, rz * 1.5, '#efe8d8', -1);
+      for (let j = 0; j < R; j++) for (let k = 0; k < K; k++) { const a = at(k + 1, j), b = at(k, j), c = at(k, j + 1), d = at(k + 1, j + 1), tip = at(k + 0.5, j + 0.15, 1.13); solid(a, b, c, d, '#8f9a8a'); if (j < R - 1) { solid(c, d, tip, tip, '#d9c48f'); solid(b, c, tip, tip, '#bfa873'); solid(d, a, tip, tip, '#e6d5a6'); } } }
+
+    // Supertrees
+    { const wires = [], grove = [[-27.4, 5.2, 14, 2.9], [-29.7, 1.6, 10.6, 2.2], [-25.6, 9, 10.6, 2.2], [-29.9, 7.6, 8.2, 1.8], [-25.2, 1.2, 7.4, 1.7], [-28.8, 10.3, 6.2, 1.5]], tones = ['#4f8f4a', '#8d4a78', '#6aa556', '#b0587f', '#3f7f4c'].map((c) => new THREE.Color(c));
+      for (const [X, Z, H, R] of grove) { const w = 0.16 + R * 0.1, prof = Array.from({ length: 12 }, (_, i) => new THREE.Vector2(w * (1.35 - 0.6 * (i / 11)), (H * 0.8 * i) / 11)), g = new THREE.LatheGeometry(prof, 14).toNonIndexed(), n = g.attributes.position.count, col = new Float32Array(n * 3);
+        for (let f = 0; f < n; f += 6) for (let v = 0; v < 6; v++) tones[(((f / 6) % 14) * 3 + (((f / 6) / 14 | 0) * ((f / 6) % 3))) % 5].toArray(col, (f + v) * 3);
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(g, bark, X, 0.05, Z).castShadow = true;
+        const N = 20, at = (k, t) => { const a = (k / N) * 6.283, r = w * 0.85 + (R - w) * Math.pow(t, 2.1); return [X + Math.cos(a) * r, H * (0.5 + 0.5 * Math.pow(t, 0.72)), Z + Math.sin(a) * r]; };
+        for (let k = 0; k < N; k++) { wires.push(...chain(6, (t) => at(k, t))); for (const [t, e] of [[0.72, 0.88], [0.88, 1]]) { wires.push([at(k, t), at(k + 1, e)]); } for (const t of [0.72, 0.88, 1]) wires.push([at(k, t), at(k + 1, t)]); }
+        add(new THREE.CylinderGeometry(R * 0.42, w * 0.7, H * 0.1, 18), std({ color: '#e8e2d2' }), X, H * 0.85, Z); }
+      struts(wires, frond, 0.1);
+      // the walkway bends past the tallest tree
+      const walk = (t, o = 0) => { const a = [-29.7, 1.6], b = [-25.6, 9], c = [-23.6, 3.9], q = (i) => (1 - t) ** 2 * a[i] + 2 * t * (1 - t) * c[i] + t * t * b[i]; return [q(0) + o, 5.6, q(1)]; };
+      for (const [a, b] of chain(14, walk)) beam(a, b, 0.3, '#f2b134'); for (const o of [-0.2, 0.2]) for (const [a, b] of chain(14, (t) => { const p = walk(t, o); p[1] += 0.4; return p; })) beam(a, b, 0.06, '#f7e3a8'); }
+
+    // Singapore Flyer
+    { const C = new THREE.Vector3(-27.2, 8.1, -9.5), n = new THREE.Vector3(0.48, 0, 0.88), u = new THREE.Vector3(0.88, 0, -0.48), R = 6.5, K = 28, at = (k, r, s = 0) => { const a = (k / K) * 6.283; return C.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(n, s).add(new THREE.Vector3(0, Math.sin(a) * r, 0)).toArray(); };
+      const rim = [], spokes = []; for (let k = 0; k < K; k++) { for (const s of [-0.28, 0.28]) { rim.push([at(k, R, s), at(k + 1, R, s)]); spokes.push([at(k, 0.3, s * 2), at(k, R, s)]); } rim.push([at(k, R - 0.45), at(k + 1, R - 0.45)], [at(k, R, -0.28), at(k, R, 0.28)], [at(k, R, 0.28), at(k + 1, R - 0.45)]); }
+      struts(rim, steel, 0.12); struts(spokes, steel, 0.035);
+      const pod = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.2, 0.5, 4, 10), std({ color: '#cfe6ee', emissive: '#ffd9a0' }), K), d = new THREE.Object3D(); onMode((mode) => (pod.material.emissiveIntensity = mode === 'night' ? 0.8 : 0));
+      for (let k = 0; k < K; k++) { d.position.set(...at(k, R + 0.38)); d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); d.updateMatrix(); pod.setMatrixAt(k, d.matrix); } pod.frustumCulled = false; scene.add(pod);
+      const foot = (a, s) => C.clone().addScaledVector(u, a).addScaledVector(n, s).setY(0).toArray(), hub = (s) => C.clone().addScaledVector(n, s).toArray();
+      for (const s of [-1, 1]) for (const a of [-2.4, 2.4]) beam(foot(a, s * 1.7), hub(s * 0.9), 0.36, '#e6eaec'); beam(hub(-1.1), hub(1.1), 0.7, '#cfd6da');
+      block(C.x, 0, C.z, 4.6, 0.95, 3, '#dfe6e6', -1); box(C.x, 0.95, C.z, 4.8, 0.1, 3.2, '#5fae55'); }
+
+    // Helix Bridge, from the main island to the green islet
+    { const A = new THREE.Vector3(27, 1.1, 14.5), B = new THREE.Vector3(43, 1.1, 24.5), D = B.clone().sub(A).normalize(), S = new THREE.Vector3(-D.z, 0, D.x), at = (t, a, r) => A.clone().lerp(B, t).addScaledVector(S, Math.cos(a) * r).add(new THREE.Vector3(0, 0.5 + Math.sin(a) * r, 0)).toArray(), lines = [];
+      for (const p of [0, 3.1416]) { lines.push(...chain(110, (t) => at(t, t * 44 + p, 1.25)), ...chain(110, (t) => at(t, -t * 44 + p, 1.05))); } struts(lines, steel, 0.09);
+      beam(A.toArray(), B.toArray(), 0.5, '#8b959d'); beam([A.x, 0.9, A.z], [25.4, 0, 13.5], 0.5, '#8b959d'); beam([B.x, 0.9, B.z], [44.6, -0.1, 25.5], 0.5, '#8b959d');
+      for (const t of [0.2, 0.4, 0.6, 0.8]) { const p = A.clone().lerp(B, t); for (const s of [-0.5, 0.5]) beam([p.x + s, -1.2, p.z], [p.x, 0.9, p.z], 0.16, '#cfd6da'); } }
+  },
+
+  trees({ rnd, quietTree, greenTree }) {
+    const ring = (n, X, Z, rx, rz, q0, q1, share) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, q = q0 + rnd() * (q1 - q0); (rnd() < share ? quietTree : greenTree)(X + Math.cos(a) * rx * q, 0.05, Z + Math.sin(a) * rz * q, 0.7 + rnd() * 0.6); } };
+    ring(34, -27.6, 5, 3.9, 5.8, 0.75, 0.98, 0.35); ring(20, -27.6, -9, 3.9, 3.4, 0.75, 0.98, 0.3); ring(24, 28, 6, 3.8, 6.6, 0.9, 1, 0.35); ring(40, 32, -23, 12.8, 6, 0.82, 0.98, 0.25);
+    for (let i = 0; i < 26; i++) { const a = rnd() * 6.283, q = 0.35 + rnd() * 0.5; greenTree(47 + Math.cos(a) * 5.6 * q, -0.1, 27 + Math.sin(a) * 4 * q, 1 + rnd()); }
+  },
+
+  backdrop({ THREE, far, bob, onMode }) {                        // ships at anchor in the strait and low green islands
+    const M = () => new THREE.MeshBasicMaterial({ fog: false }), hill = M(), hull = M(), deck = M(), put = (g, m, x, y, z, to = far) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); to.add(o); };
+    for (const [x, w, h] of [[-190, 80, 9], [-95, 60, 6], [40, 75, 8], [135, 60, 12], [230, 90, 8]]) { const g = new THREE.SphereGeometry(1, 28, 10, 0, 6.283, 0, 1.571); g.scale(w, h, 12); put(g, hill, x, -3, -520); }
+    for (const [x, z, s] of [[-105, -300, 1], [-40, -340, 0.9], [22, -290, 1.1], [75, -330, 1], [130, -280, 1]]) {
+      const ship = new THREE.Group(); ship.position.set(x, 0, z); far.add(ship); bob(ship, 14); const b = new THREE.Shape(); b.moveTo(-13 * s, 0); b.lineTo(12 * s, 0); b.lineTo(15 * s, 3 * s); b.lineTo(-14 * s, 3 * s); put(new THREE.ShapeGeometry(b), hull, 0, -1.2, 0, ship);
+      put(new THREE.PlaneGeometry(3.4 * s, 5 * s), deck, -10 * s, -1.2 + 5.4 * s, 0, ship); for (let k = 0; k < 5; k++) put(new THREE.PlaneGeometry(3 * s, (1.4 + ((k * 7) % 3) * 0.8) * s), k % 2 ? hull : deck, -5.500 * s + k * 3.300 * s, -1.2 + (3.7 + ((k * 7) % 3) * 0.4) * s, 0, ship); }
+    onMode((mode, c, low) => { hill.color.set(c.hill).lerp(low, 0.35); hull.color.set(c.hull).lerp(low, 0.25); deck.color.set(c.deck).lerp(low, 0.25); });
+  },
+
+  models: {
+    tree({ lawn, box, solid, rnd, pick }, x, y, z, W, h, i) {    // rain tree: a wide, flat umbrella
+      lawn(x, y, z, 1.02, 1.02, i); box(x, y, z, 0.1, 0.5, 0.1, '#6b4a3c', i);
+      const N = 9, r = 0.44 + rnd() * 0.1, b = y + 0.42 + rnd() * 0.12, c = pick(LEAF), turn = rnd() * 6, at = (k, q, t) => { const a = (k / N) * 6.283 + turn; return [x + Math.cos(a) * r * q, b + t, z + Math.sin(a) * r * q]; };
+      for (let k = 0; k < N; k++) { solid(at(k + 1, 0.3, -0.06), at(k, 0.3, -0.06), at(k, 1, 0.08), at(k + 1, 1, 0.08), '#2f6b3c', i); solid(at(k + 1, 1, 0.08), at(k, 1, 0.08), at(k, 0.86, 0.24), at(k + 1, 0.86, 0.24), c, i); solid(at(k + 1, 0.86, 0.24), at(k, 0.86, 0.24), [x, b + 0.36, z], [x, b + 0.36, z], k % 3 ? c : '#86c464', i); }
+    },
+    house({ block, box, solid, rnd, pick }, x, y, z, W, h, i) {   // two shophouses side by side, with a shaded walkway in front
+      const w = 0.49, d = 0.9, e = h * 0.7, g = Math.min(0.26, e * 0.36), c = pick(HOUSE_ROOFS);
+      for (const s of [-1, 1]) { const X = x + s * w / 2, col = pick(SHOPHOUSE);
+        box(X, y, z - 0.06, w, g, d - 0.12, '#5a4438', i); for (const q of [-1, 1]) box(X + q * (w / 2 - 0.03), y, z + d / 2 - 0.05, 0.06, g, 0.08, '#fffaf0', i);
+        block(X, y + g, z, w - 0.01, e - g, d, col, i); box(X, y + g - 0.02, z + d / 2 + 0.01, w, 0.05, 0.05, '#fffaf0', i); box(X, y + e - 0.03, z, w, 0.05, d + 0.04, '#fffaf0', i); }
+      const a = w + 0.01, m = y + e + 0.02, r = y + h - 0.02, f = d / 2 + 0.05;
+      solid([x - a, m, z + f], [x + a, m, z + f], [x + a, r, z], [x - a, r, z], c, i); solid([x + a, m, z - f], [x - a, m, z - f], [x - a, r, z], [x + a, r, z], c, i);
+      solid([x + a, m, z + f], [x + a, m, z - f], [x + a, r, z], [x + a, r, z], '#f6efe0', i); solid([x - a, m, z - f], [x - a, m, z + f], [x - a, r, z], [x - a, r, z], '#f6efe0', i);
+      for (const s of [-1, 0, 1]) { const X = x + s * w; for (const q of [-1, 1]) solid([X - 0.025, m, z + q * f], [X + 0.025, m, z + q * f], [X + 0.025, r + 0.05, z], [X - 0.025, r + 0.05, z], '#fffaf0', i); }
+    },
+    shop({ block, box, sign, rnd, pick }, x, y, z, W, h, i) {     // public housing block: open ground floor, long corridors, a bold colour
+      const w = 0.98, d = 0.66 + rnd() * 0.14, g = 0.26, c = pick(HDB), col = pick(['#f6f3ea', '#efe9dc', '#e6ecec']), top = h - 0.14, F = z + d / 2;
+      box(x, y, z, w - 0.2, g, d - 0.3, '#7f8a8c', i); for (const q of [-1, -0.33, 0.33, 1]) for (const s of [-1, 1]) box(x + q * (w / 2 - 0.04), y, z + s * (d / 2 - 0.04), 0.07, g, 0.07, '#fffaf0', i);
+      block(x, y + g, z, w, top - g, d, col, i); box(x - w / 2 + 0.11, y + g, z, 0.23, top - g + 0.1, d + 0.06, c, i);
+      for (let k = 0; y + g + k * 0.42 < y + top - 0.1; k++) box(x + 0.11, y + g + k * 0.42, F + 0.02, w - 0.24, 0.09, 0.07, k % 3 === 2 ? c : '#fffdf6', i);
+      box(x, y + top, z, w + 0.04, 0.06, d + 0.06, '#d8d4c8', i); box(x + 0.2, y + top + 0.06, z, 0.34, 0.08, 0.34, c, i);
+      if (rnd() < 0.6) { const k = Math.floor(rnd() * 8), sh = Math.min(1.4, (top - g) * 0.8), q = sh / 4, X = x + w / 2 - 0.05, b = y + top - sh - 0.08; sign([X - q, b, F + 0.07], [X, b, F + 0.07], [X, b + sh, F + 0.07], [X - q, b + sh, F + 0.07], k, i); const R = x + w / 2 + 0.03; sign([R, b, F - 0.1], [R, b, F - 0.1 - q], [R, b + sh, F - 0.1 - q], [R, b + sh, F - 0.1], k, i); }
+    },
+    office({ block, box, mast, rnd, pick }, x, y, z, W, h, i) {   // glass tower with planted gaps
+      const c = pick(OFFICE), w = 0.8 + rnd() * 0.14, n = h > 8 ? 3 : 2, p = 0.5, step = (h - p) / n, s = rnd() < 0.5 ? 1 : -1;
+      block(x, y, z, 1.02, p, 1.0, '#e6e1d2', i);
+      for (let k = 0; k < n; k++) { const b = y + p + k * step, q = 0.3, ww = w * (1 - k * 0.09), X = x + s * (w - ww) / 2; box(X, b, z, ww * 0.72, q, ww * 0.72, '#6d7f86', i); box(X, b, z, ww, 0.12, ww, pick(LEAF), i); block(X, b + q, z, ww, step - q, ww, c, i); box(X + s * ww * 0.36, b + q, z + ww / 2, ww * 0.12, step - q, 0.05, '#ffffff', i); }
+      if (h > 9) mast(x, y + h, z, 0.7, i);
+    },
+    round({ block, box, rounded, pick }, x, y, z, W, h, i) {      // 25+: curved garden terraces; a streak makes a terraced slab
+      const N = Math.max(5, Math.round(h / 1.7)), rx = W * 0.47, step = (h - 0.5) / N; block(x, y, z, W, 0.5, 1.04, '#e6e1d2', i);
+      for (let k = 0; k < N; k++) { const q = 1 - 0.05 * (k % 2), b = y + 0.5 + k * step, X = x + (W > 1.5 ? (k % 2 ? 0.1 : -0.1) : 0); rounded(X, b, z, step - 0.2, rx * 0.93 * q, 0.44, () => 1, k % 2 ? '#dfe9e6' : '#a9d2d6', i); rounded(X, b + step - 0.2, z, 0.2, rx * q + 0.03, 0.52, () => 1, '#57a653', i); }
+    },
+    twin({ block, box, mast, pick }, x, y, z, W, h, i) {          // 50+: tall flats joined by two garden bridges
+      const n = W > 3 ? 4 : W > 1.5 ? 3 : 2, w = Math.min((W / n) * 0.74, 1.05), c = pick(HDB), at = (k) => x - W / 2 + w / 2 + (k * (W - w)) / (n - 1), d = W > 1.5 ? 0.9 : 0.76, top = h * 0.97;
+      box(x, y, z, W, 0.3, 1.04, '#d9d2c2', i); box(x, y + 0.3, z, W, 0.06, 1.04, '#5fae55', i);
+      for (let k = 0; k < n; k++) { const X = at(k); block(X, y + 0.36, z, w, top - 0.36, d, k % 2 ? '#e6ecec' : '#f8f4e8', i); box(X - w * 0.36, y + 0.36, z, w * 0.2, top - 0.36, d + 0.06, c, i); box(X, y + top, z, w * 0.6, h * 0.03, d * 0.6, '#8b95a0', i); mast(X, y + h, z, 0.6, i); }
+      for (const t of [0.5, 0.93]) { box(x, y + h * t, z, W, 0.26, d + 0.12, '#fffdf6', i); box(x, y + h * t + 0.26, z, W - 0.05, 0.14, d + 0.02, '#4fa04c', i); }
+    },
+    cocoon({ block, box, rounded, solid, beacon }, x, y, z, W, h, i) {   // 100+: a red mesh tower with climbing plants and three open sky gardens
+      const rx = Math.min(W * 0.5, 1.9), rz = 0.54, N = 4, step = (h - 0.7) / N, K = 18; block(x, y, z, W, 0.7, 1.04, '#e6e1d2', i);
+      for (let k = 0; k < N; k++) { const b = y + 0.7 + k * step, H = step - 0.55, last = k === N - 1, at = rounded(x, b, z, last ? step - 0.25 : H, rx, rz, () => 1, k % 2 ? '#cf7a62' : '#bd614b', i);
+        for (let v = 0; v < K; v++) { const t = 0.2 + 0.75 * Math.abs(Math.sin(v * 2.4 + k * 1.7)), g = (q, s) => { const p = at(v + q, s); return [x + (p[0] - x) * 1.04, p[1], z + (p[2] - z) * 1.04]; }; if (v % 3) solid(g(0.9, 0), g(0.1, 0), g(0.3, t), g(0.7, t), v % 2 ? '#4fa04c' : '#6dbb58', i); }
+        if (!last) { rounded(x, b + H, z, 0.12, rx * 1.06, rz * 1.04, () => 1, '#57a653', i); box(x, b + H + 0.12, z, rx * 1.1, 0.43, rz * 1.1, '#7a4238', i); } }
+      rounded(x, y + h - 0.25, z, 0.25, rx * 1.05, rz * 1.04, () => 1, '#fff3e0', i); beacon(x, y + h + 0.1, z);
+    },
+    sky({ block, box, solid, beacon, rnd, pick }, x, y, z, W, h, i) {   // 200+: a pinstriped high-rise whose fins part to show a hanging garden
+      const D = 1.0, w = W - 0.08, g0 = 0.33, g1 = 0.45, base = Math.min(0.7, h * 0.07), top = h * 0.95, fin = '#f7f6f0', glass = '#86aebb';
+      box(x, y, z, w * 0.6, base, D * 0.6, '#6d7f86', i); block(x, y + base, z, w - 0.08, h * g0 - base, D - 0.08, glass, i);
+      box(x, y + h * g0, z, w - 0.04, 0.1, D - 0.04, '#5fae55', i); box(x, y + h * g0, z, w * 0.82, h * (g1 - g0), D * 0.8, '#3f7a48', i); box(x, y + h * 0.39, z, w - 0.2, 0.08, D - 0.2, '#6dbb58', i);
+      block(x, y + h * g1, z, w - 0.08, top - h * g1, D - 0.08, glass, i); box(x, y + top, z, w - 0.1, 0.12, D - 0.1, '#5fae55', i);
+      const bush = (X, b, Z) => box(X, b, Z, 0.16 + rnd() * 0.1, 0.16 + rnd() * 0.16, 0.16 + rnd() * 0.08, pick(LEAF), i);
+      for (const f of [g0, 0.39, 0.955]) for (let X = -w / 2 + 0.16; X < w / 2 - 0.1; X += 0.2) for (const s of [-1, 1]) bush(x + X, y + h * f + 0.08, z + s * (D / 2 - 0.12));
+      // each fin runs the full height and bends aside around the garden and the entrance
+      const T = [0, 0.05, 0.1, 0.28, 0.32, 0.36, 0.42, 0.46, 0.5, 1], face = (len, put) => { const n = Math.max(5, Math.round(len / 0.2)), eyes = Math.max(1, Math.round(len / 2.4)), cell = len / eyes;
+        for (let k = 0; k <= n; k++) { const u = (k / n - 0.5) * len, e = Math.min(eyes - 1, Math.floor((k / n) * eyes)), c = (e + 0.5) * cell - len / 2, q = (u - c) / (cell / 2), at = (t) => { const o = t < 0.1 ? 1 - t / 0.1 : t > 0.28 && t < 0.5 ? Math.sin((Math.PI * (t - 0.28)) / 0.22) : 0; return u + Math.sign(q || 1) * (1 - Math.abs(q)) * o * cell * 0.36; };
+          for (let j = 0; j < T.length - 1; j++) put(at(T[j]), y + T[j] * h, at(T[j + 1]), y + T[j + 1] * h); } }, r = 0.028;
+      for (const s of [-1, 1]) {
+        face(w, (a, b, c, d) => solid([x + a - r, b, z + s * D / 2], [x + a + r, b, z + s * D / 2], [x + c + r, d, z + s * D / 2], [x + c - r, d, z + s * D / 2], fin, i));
+        face(D, (a, b, c, d) => solid([x + s * w / 2, b, z + a - r], [x + s * w / 2, b, z + a + r], [x + s * w / 2, d, z + c + r], [x + s * w / 2, d, z + c - r], fin, i));
+      }
+      beacon(x, y + h + 0.1, z);
+    },
+  },
+
+  flat: {
+    look: {
+      day: { sky: ['#5fb9ea', '#e3f6f3'], orb: '#fff4c2', far: '#b5dcd6', ink: '#0f3550', walls: ['#fbf6ea', '#f7d9a0', '#bfe0d8', '#f4c4b8', '#cfdff0'], win: '#2a7f8c', dim: '#00000012', ground: '#4f6b6d', label: '#ffffff', plot: '#4f9a4b', wheel: '#ffffff', trunk: '#5f9450', frond: '#b04d8c', mbs: '#f7fafa', mbs2: '#8fb4c0', leaf: '#3f8f4f' },
+      night: { sky: ['#0a1f4a', '#4aaab8'], orb: '#e4edff', far: '#52507c', ink: '#eef4ff', walls: ['#1b2b52', '#23345f', '#1a3a55', '#2c2c5a', '#162647'], win: '#cfe6ff', dim: '#ffffff10', ground: '#0c1733', label: '#eef4ff', plot: '#3c8a68', wheel: '#7fb4ff', trunk: '#6b4aa0', frond: '#ff6fd0', mbs: '#b9c8ec', mbs2: '#5a6fa8', leaf: '#4fae86' },
+    },
+    back: (c, mode, G) => {                                 // sun or moon, and the Flyer
+      const X = 128, Y = 168, R = 74, P = (k, r) => `${(X + Math.cos(k / 28 * 6.2832) * r).toFixed(1)} ${(Y + Math.sin(k / 28 * 6.2832) * r).toFixed(1)}`; let s = '', d = ''; for (let k = 0; k < 28; k++) { s += `M${X} ${Y}L${P(k, R)}`; d += `M${P(k, R + 4)}h.01`; }
+      return `<circle cx="${mode === 'day' ? 770 : 780}" cy="${mode === 'day' ? 62 : 52}" r="${mode === 'day' ? 26 : 18}" fill="${c.orb}"/><g fill="none" stroke="${c.wheel}" stroke-linecap="round"><path stroke-width=".6" opacity=".8" d="${s}"/><circle cx="${X}" cy="${Y}" r="${R}" stroke-width="2.6"/><circle cx="${X}" cy="${Y}" r="${R - 6}" stroke-width="1"/><path stroke-width="5.5" d="${d}"/><path stroke-width="4" d="M${X - 26} ${G}L${X} ${Y}L${X + 26} ${G}"/></g>`;
+    },
+    landmarks: (c, mode, G) => {
+      const tree = (x, h, r) => { let s = ''; const n = 7; for (let k = 0; k <= n; k++) { const q = (k / n) * 2 - 1; s += `M${x + q * 3} ${G - h * 0.55}Q${(x + q * 4).toFixed(1)} ${(G - h * 0.88).toFixed(1)} ${(x + q * r).toFixed(1)} ${G - h}`; } return `<path fill="${c.trunk}" d="M${x - 6} ${G}L${x - 3} ${G - h * 0.9}h6L${x + 6} ${G}z"/><path fill="none" stroke="${c.frond}" stroke-width="1.8" d="${s}M${x - r} ${G - h}H${x + r}M${(x - r * 0.62).toFixed(1)} ${G - h + 5}H${(x + r * 0.62).toFixed(1)}"/>`; };
+      let m = ''; for (const x of [548, 604, 660]) { m += `<path fill="${c.mbs}" d="M${x - 18} ${G}V112h36V${G}z"/><path stroke="${c.mbs2}" stroke-width="1.6" d="M${x - 11} 116V${G}M${x - 4} 116V${G}M${x + 4} 116V${G}M${x + 11} 116V${G}"/>`; }
+      let t = ''; for (let k = 0; k < 13; k++) t += `<circle cx="${520 + k * 13}" cy="${95 - (k % 3)}" r="4" fill="${c.leaf}"/>`;
+      return `${tree(268, 124, 30)}${tree(312, 158, 36)}${tree(356, 118, 28)}<path fill="none" stroke="#f2b134" stroke-width="2.6" d="M268 ${G - 72}Q312 ${G - 64} 356 ${G - 72}"/>${m}${t}<path fill="${c.mbs}" d="M484 97Q590 104 690 97L680 110Q590 117 512 111z"/><path fill="${c.mbs2}" d="M512 111Q590 117 680 110l-3 3Q590 120 524 114z"/>`;
+    },
+    line: { body: '#f2f4f5', stripe: '#d42e2a', glass: '#26333f' },
+  },
+};

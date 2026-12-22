@@ -1,0 +1,92 @@
+---
+name: new-city
+description: Builds a new city for Streak City as one theme file, with its landmarks, local buildings, land, far background and flat picture. Use when someone asks to add, redraw or fix a city.
+---
+# Build a new city
+
+A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nang.js`), plus one line in `app/themes/index.js`. The goal: someone from that place recognises it from the picture without reading the title, and feels proud of it.
+
+## Steps
+
+1. **Learn the place.** Look up real photos and facts before drawing: its 4 to 7 most loved landmarks with their true shapes and proportions, what its ordinary houses, shops and high-rises look like, its river, coast or hills, its trees, its public transport, how crowded it is (people per km2), and what stands on its horizon.
+2. **Sort what you found.** Famous places are `landmarks`. Ordinary buildings are the commit towers (`models`). The mountain or skyline far away is the `backdrop`.
+3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field.
+4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
+5. **Run `npm install`, then `npm run fonts`** if the city uses a new font or new characters.
+6. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture.
+
+## Rules that make it good
+
+- **Landmarks are whole.** Nothing iconic may be sliced by the edge of the block. If a bridge or palace is too big, draw it smaller, turn it or move it (`resize`), or make the block larger. Only ground, water and roads may run off the edge. `npm run cut -- <id>` must list nothing else.
+- **Landmarks are seen.** The usual view comes from the front right, a little above. A low landmark behind the towers is hidden: put it at the right or in front, and tall ones at the back.
+- **Towers are buildings the city really has**, clearly different from the landmarks. Never turn a symbol, a food, an animal or a landmark into a tower.
+- **Its own small buildings.** `house` and `shop` fill most of the picture. A city that only swaps landmarks looks like Tokyo in another colour. Give it its own `round`, `twin`, `cocoon` and `sky` too.
+- **Cool colours.** Skies, streets, water, windows at night and ordinary towers are blue, teal, white or grey. Orange, red, gold and brown only where the real city has them: a landmark, brick, red earth, sand, a real taxi.
+- **A far background, always.** A mountain, hills or a hazy skyline that belongs to the place.
+- **Water moves, boats sail, people walk.** Many parks and trees.
+- **No real logos or brand names**, and no copied artwork or text. Shop signs use invented or everyday words.
+- **The same on every load.** Use `rnd()`, never `Math.random`.
+- **Keep it light.** Most shapes should come from `box`, `block`, `beam`, `solid` and `rounded`, which are merged into a few meshes. Repeated things outside the city are one `InstancedMesh`.
+
+## The map
+
+`x` goes right, `z` comes toward the viewer, `y` is up. The months cover x -20 to 20 and z -13 to 13. The train loop runs at x = ±22.7 and z = ±15.7. The city's own ground is 65 by 36 with its top at y = 0. Water and the land around it are at y = -1.2.
+
+- Left landmarks: around x = -27.6. Right landmarks: around x = 27.6. Each side has about 8 by 28 of free ground.
+- Front right, x 40 to 55 and z 21 to 33: a good place for a small island with a bridge.
+- Behind the city, z -18 and further back: a river with a big bridge, or hills.
+- Keep landmarks under about 26 high, and the ground in front of the months low, or it hides the street names.
+
+`block: { size: [left, right, back, front], land: ['left', 'back'] }` says where the block is cut out of the earth, and on which sides the land goes on to the edge. On the other sides there is a coast. The soil on the four sides follows the ground by itself. Without `block` it is `[-36, 55.5, -21, 34]` with land on the left and at the back. `sea: false` is for a city on land, `beach: true` adds a sand slope into the sea.
+
+## The theme file
+
+| Field | What it is |
+| --- | --- |
+| `id`, `city`, `country` | `id` equals the file name |
+| `signFont`, `fontUrl`, `fontSample` | A Google Font for street names and signs that covers the city's script. `fontSample` holds every character the signs use |
+| `streetName(name, m)` | The text painted on the street, `m` is 0 to 11. The short English month and at most about 4 more characters. Leave it out for English only |
+| `quiet`, `quietLine` | What grows on a day with no commits |
+| `modelNames` | Local names for the towers, such as `{ house: 'Tube house' }` |
+| `monthColors`, `darkText` | 12 colours after the city's seasons. Neighbours in the 4 by 3 grid must differ. `darkText` lists the months too light for white text |
+| `look.day`, `look.night` | Sky (`top`, `low`), `water`, `land`, `road`, `plot`, `park`, light (`sun`, `sunI`, `hemi`, `hemiSky`, `hemiGround`, `glow`), windows `win`, signs `neon`, leaves `quiet` and `trees`. Your own keys reach `onMode` |
+| `paint`, `roofs`, `offices` | Wall and roof colours |
+| `signs` | Exactly 8 shop signs, `[word, background, ink]`, written top to bottom |
+| `line` | Colours of the loop train, tram or metro |
+| `density` | People per km2. It decides how many people walk |
+| `street` | `{ left, blocks, ring, people, paint }`. `left: true` drives on the left. `blocks` and `ring`: vehicles for each month and on the outer road, from car, taxi, bus, tallbus, van, scooter, bicycle, cyclo, rickshaw. `people`: person, cone (leaf hat), parasol. Never draw still cars or people |
+| `landmarks(kit)`, `trees(kit)` | Landmarks and ground; trees in the parks |
+| `backdrop({ THREE, far, onMode, rnd })` | The far background. Add it to `far`, around z = -520, with its feet near y = -4 and its top 40 to 70 high, mostly right of the middle. Use `MeshBasicMaterial` and fade its feet into `low`, the colour of the horizon that `onMode` passes. It is drawn behind everything and never cut |
+| `models` | Your own towers and parks: `house` (1 commit), `garden` (2), `shop` (3 to 5), `pond` (6 to 8), `office` (9), `round` (25), `twin` (50), `cocoon` (100), `sky` (200), `tree` (0) and `meadow` (quiet days in a row) |
+| `flat` | The flat picture as SVG: colours in `flat.look`, plus `back` and `landmarks`, which return SVG text. 840 wide, the ground line is `y = G`. Keep the top left (0 to 440 by 0 to 65) free for the title |
+
+A model is `(kit, x, y, z, W, h, i)`: the centre, the ground, the width, the height, and `i`, which every shape must pass on so that pointing at the day works. `W` is about 1.06 for one day and wider for a streak. The depth stays under 1.1, and the model must reach height `h`, which can be as low as 0.6 for `house`, 2.3 for `office`, 3.4 for `round`, 4.2 for `twin`, 5.1 for `cocoon` and 6 for `sky`.
+
+## The drawing kit
+
+In models and landmarks:
+
+- `box(x, y, z, w, h, d, colour, i)`: `y` is the bottom. `block(...)`: the same with windows that light up at night.
+- `beam([x, y, z], [x, y, z], thickness, colour, i)`: a strut between two points.
+- `rounded(x, y, z, h, rx, rz, shape, colour, i, rows, sides)`: a round body with windows, `shape(t)` is the radius from bottom (0) to top (1).
+- `solid(a, b, c, d, colour, i)`, `wall(...)`: one face with four corners, counter-clockwise from outside. Repeat a corner for a triangle.
+- `glow(...)`: like `solid`, lit in its own colour at night. `sign(a, b, c, d, k, i)`: shop sign number `k` (0 to 7), from the bottom left corner.
+- `mast(x, y, z, length, i)`, `beacon(x, y, z)`: an antenna with a red light, or only the light.
+- `lawn(x, y, z, w, d, i)`, `quietTree(x, y, z, size)`, `greenTree(...)`, `rnd()`, `pick(list)`.
+
+Only in `landmarks` and `trees`:
+
+- `add(geometry, material, x, y, z)`, `slab(w, d, corner, h)`, `std({ color })`, `parkMat`, `waterMat`, `landMat`, `scene`, `THREE`.
+- `onMode((mode, colours, low, top) => ...)`: runs on every change between day and night.
+- `resize(size, [x, z], [X, Z], () => { ... })`: draws what is inside at another size, with the point `[x, z]` moved to `[X, Z]`.
+- `inside(x, z, margin)`: true when a point is on the block. Use it for scattered houses, so none is cut.
+- `water(material, { flow: [x, z], scale, fall })`: makes any material move like water. `fall: 1` is a waterfall.
+- `sail([[x, z], [x, z]], speed, () => { ... })`: a boat, drawn at 0,0 with its bow towards +x and the water at y = -1.2. It turns back before the edge by itself. `bob(mesh)` rocks something that stays.
+
+## Done means
+
+- `npm run check -- <id>` says "No problems" and you looked at all 12 pictures, day and night, skyline and above, at each height.
+- `npm run cut -- <id>` lists nothing but ground, water or roads.
+- You turned the city all the way around: every landmark stands on the ground, none floats, none is hidden from everywhere.
+- The flat picture shows the same landmarks and its title is readable.
+- The city differs from every other city at first glance.

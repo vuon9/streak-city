@@ -1,0 +1,67 @@
+name: Streak City
+description: Draws your year of public commits as a 3D city and keeps the pictures in the streak-city branch of your repository.
+inputs:
+  city:
+    description: The city, written as in the address of the page, such as tokyo or da-nang.
+    default: tokyo
+  user:
+    description: The GitHub username. The owner of the repository when left out.
+    default: ${{ github.repository_owner }}
+  year:
+    description: The year. The current year when left out.
+    default: ''
+  picture:
+    description: skyline (3D) or flat. Shows that picture at the top of README.md. Leave it out to keep README.md as it is.
+    default: ''
+  choices:
+    description: Other choices, written like the buttons under Customise, such as colors-month names-off height-low
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Draw the city
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        STREAK_USER: ${{ inputs.user }}
+        CITY: ${{ inputs.city }}
+        YEAR: ${{ inputs.year }}
+        CHOICES: ${{ inputs.choices }}
+      run: |
+        npm install --omit=dev --no-audit --no-fund
+        node tools/picture.cjs "$STREAK_USER" "$CITY" "${YEAR:-$(date +%Y)}" $CHOICES
+    # The branch holds only today's pictures. Each run replaces the one before, so the repository does not grow.
+    - name: Save the pictures
+      shell: bash
+      working-directory: ${{ github.action_path }}/pictures
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        REPO: ${{ github.server_url }}/${{ github.repository }}
+      run: |
+        git init -q -b streak-city
+        git add .
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Draw today's city"
+        git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push -q -f "$REPO" streak-city
+    # Only the part between the two streak-city comments in README.md is ever changed. Move the comments to move the picture.
+    - name: Show the city in the README
+      if: inputs.picture != ''
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        REPO: ${{ github.server_url }}/${{ github.repository }}
+        RAW: https://raw.githubusercontent.com/${{ github.repository }}/streak-city
+        TOOL: ${{ github.action_path }}/tools/readme.cjs
+        STREAK_USER: ${{ inputs.user }}
+        CITY: ${{ inputs.city }}
+        YEAR: ${{ inputs.year }}
+        PICTURE: ${{ inputs.picture }}
+      run: |
+        auth="http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+        cd "$(mktemp -d)"
+        git -c "$auth" clone -q --depth 1 "$REPO" .
+        node "$TOOL"
+        git add -A
+        git diff --cached --quiet && exit 0
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Show my city in the README"
+        git -c "$auth" push -q

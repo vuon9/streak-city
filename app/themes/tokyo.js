@@ -1,0 +1,107 @@
+// Tokyo: Tokyo Tower, Skytree, Rainbow Bridge and Mount Fuji.
+const PAINT = ['#e9eef1', '#d8dde0', '#a9bccb', '#b7c6cf', '#cfe0e4', '#a9b4bd', '#94a9c4', '#f4f7f8'];
+const INK = '#23262b';
+export default {
+  id: 'tokyo', city: 'Tokyo', country: 'Japan',
+  signFont: '"Dela Gothic One",sans-serif', fontUrl: 'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap', fontSample: 'Jan月コミットラーメンマージカラオケプッシュ居酒屋寿司薬局',
+  streetName: (name, m) => `${name} ${m + 1}月`,
+  quiet: 'Cherry tree', quietLine: 'Quiet days grow a cherry tree.',
+  modelNames: { shop: 'Sign building', office: 'Capsule tower', round: 'Ginza showroom', twin: 'Twin city hall', sky: 'Hills tower' },
+  // ice, plum, cherry, new leaves, wisteria, hydrangea, sea, sunflower, pampas grass, persimmon, maple, pine
+  monthColors: ['#6fb1e8', '#b8437f', '#f59ebd', '#8ac24a', '#8a66cc', '#3a74c9', '#1fb3ad', '#f7c22b', '#c99a5b', '#f07f2e', '#cf3527', '#2b8a58'], darkText: [2, 3, 7],
+  look: {
+    day: { top: '#4fa9d8', low: '#e2eefa', water: '#4d9cb8', land: '#b9bfba', road: '#6f7a82', plot: '#caced1', park: '#7fb069', sun: '#fffaf0', sunI: 2.6, hemi: 1.5, win: 0, neon: 0.75, fuji: '#7d9dc6', snow: '#ffffff', hemiSky: '#ffffff', hemiGround: '#adb8bf', glow: '#000000', quiet: '#f8bccd', trees: '#4f8a5b' },
+    night: { top: '#141a48', low: '#7b8fe6', water: '#3a4261', land: '#6a7291', road: '#3d3a68', plot: '#7b82a1', park: '#3f6d62', sun: '#a9bcff', sunI: 1.3, hemi: 1.35, win: 1.25, neon: 1.5, fuji: '#485279', snow: '#bcc2d9', hemiSky: '#a3afe0', hemiGround: '#444b69', glow: '#1f2437', quiet: '#e58fb4', trees: '#4f8a5b' },
+  },
+  paint: PAINT, roofs: ['#4b5f78', '#7a4a42', '#3f5a56'],
+  offices: ['#b7c6cf', '#d8dde0', '#a9b4bd', '#e6edf1', '#9fb6c6'],
+  // eight shop signs: word, background, ink
+  signs: [['コミット', '#e6332a', '#fff'], ['ラーメン', '#ffd21f', '#c4161c'], ['マージ', '#0b8f6a', '#fff'], ['カラオケ', '#e0408f', '#fff'], ['プッシュ', '#1b6fd0', '#fff'], ['居酒屋', '#fff4e0', '#c4161c'], ['寿司', '#1c2f6b', '#fff'], ['薬局', '#19a35b', '#fff']],
+  line: { body: '#eef1f3', stripe: '#86c61f' },           // Yamanote line
+  density: 15700,                                          // people per km2, sets how crowded the pavements are
+  street: { left: true, blocks: { car: 2, taxi: 1.2, van: 0.4, bus: 0.3, bicycle: 1 }, ring: { car: 7, taxi: 3, bus: 3 }, people: { person: 16 }, paint: { taxi: ['#1f2a44', '#f4c430', '#2f7d4f'], bus: ['#8fc7a5', '#f2f2ee'] } },
+  models: {
+  shop(k, x, y, z, W, h, i) {                              // a thin building where every floor hangs out its own sign
+    const w = 0.84, d = 0.8, col = k.pick(PAINT), n = Math.max(1, Math.floor(h / 1.15)), s = h / n, X = x + w / 2, Z = z + d / 2;
+    k.box(x, y, z, w, h, d, col, i);
+    for (let f = 0.42; f < h - 0.1; f += 0.42) { k.box(x - 0.12, y + f - 0.2, Z, w * 0.56, 0.2, 0.02, '#5f7888', i); k.box(X, y + f - 0.2, z - 0.05, 0.02, 0.2, d * 0.6, '#5f7888', i); }
+    for (let f = 0; f < n; f++) { const e = Math.floor(k.rnd() * 8), H = s * 0.86, q = Math.min(0.26, H * 0.25), b = y + f * s + s * 0.07; k.sign([X - q - 0.02, b, Z + 0.03], [X - 0.02, b, Z + 0.03], [X - 0.02, b + H, Z + 0.03], [X - q - 0.02, b + H, Z + 0.03], e, i); k.sign([X + 0.03, b, Z - 0.04], [X + 0.03, b, Z - 0.04 - q], [X + 0.03, b + H, Z - 0.04 - q], [X + 0.03, b + H, Z - 0.04], e, i); }
+    k.box(x - 0.18, y + h, z - 0.15, 0.3, 0.16, 0.3, '#8f9aa3', i);
+  },
+  office(k, x, y, z, W, h, i) {                            // stacked capsules, one round window each, after the Nakagin tower
+    const s = 0.46, rows = Math.max(3, Math.round(h / s)), H = h / rows, ring = (px, py, pz, r, side, col) => { const c = side ? [px, py, pz] : [px, py, pz], P = (a) => side ? [px, py + Math.sin(a) * r, pz - Math.cos(a) * r] : [px + Math.cos(a) * r, py + Math.sin(a) * r, pz]; for (let a = 0; a < 10; a++) k.solid(P((a / 10) * 6.28319), P(((a + 1) / 10) * 6.28319), c, c, col, i); };
+    k.box(x, y, z, 0.5, h + 0.35, 0.5, '#8b8f92', i);
+    for (let f = 0; f < rows; f++) for (const a of [-1, 1]) for (const b of [-1, 1]) { if (f === rows - 1 && k.rnd() < 0.45) continue; const o = 0.24 + k.rnd() * 0.07, cx = x + a * o, cz = z + b * o, Y = y + f * H, c = k.pick(['#e9e6dd', '#dedbd0', '#f1efe8']); k.box(cx, Y + 0.02, cz, 0.45, H - 0.04, 0.45, c, i);
+      if (b > 0) { ring(cx, Y + H / 2, cz + 0.23, 0.145, 0, '#b9b5a8'); ring(cx, Y + H / 2, cz + 0.234, 0.115, 0, k.rnd() < 0.3 ? '#f7c66a' : '#3d5666'); } if (a > 0) { ring(cx + 0.23, Y + H / 2, cz, 0.145, 1, '#b9b5a8'); ring(cx + 0.234, Y + H / 2, cz, 0.115, 1, '#3d5666'); } }
+  },
+  round(k, x, y, z, W, h, i) {                             // 25+: a round glass showroom with white floors and a sign drum on the roof, after San-ai in Ginza
+    const c = Math.max(1, Math.round(W / 1.2)), w = W / c;
+    for (let q = 0; q < c; q++) {
+      const X = x - W / 2 + w * (q + 0.5), H = h * (1 - 0.15 * Math.abs(q - (c >> 1))), b = H * 0.8, n = Math.max(3, Math.round(b / 0.42)), f = b / n;
+      k.box(X - 0.1, y, z - 0.36, 0.5, H * 0.86, 0.34, '#e8e6e0', i);
+      k.rounded(X, y, z, b, 0.45, 0.45, () => 1, '#8fbccf', i);
+      for (let j = 0; j <= n; j++) k.rounded(X, y + j * f - (j ? 0.05 : 0), z, 0.1, 0.5, 0.5, () => 1, '#f6f5f0', i);
+      k.rounded(X, y + b + 0.05, z, H * 0.05, 0.2, 0.2, () => 1, '#8f9aa3', i);
+      const at = (a, Y) => [X + Math.cos(a) * 0.44, Y, z + Math.sin(a) * 0.44], y0 = y + b + H * 0.05, y1 = y + H * 0.97;
+      for (let a = 0; a < 18; a++) k.glow(at(((a + 1) / 18) * 6.28319, y0), at((a / 18) * 6.28319, y0), at((a / 18) * 6.28319, y1), at(((a + 1) / 18) * 6.28319, y1), '#e5533d', i);
+      k.rounded(X, y1, z, H * 0.03, 0.46, 0.46, () => 1, '#f6f5f0', i);
+    }
+  },
+  twin(k, x, y, z, W, h, i) {                              // 50+: the metropolitan government building, granite with dark window strips
+    const w = Math.min(0.46 * W, 1.15), o = W / 2 - w / 2, d = 0.86, S = '#d9d3c6', G = '#5d6d79', slab = (X, Y, ww, H, dd) => { k.box(X, Y, z, ww, H, dd, S, i); const n = Math.max(2, Math.round(ww / 0.22)); for (let q = 0; q < n; q++) { const u = X - ww / 2 + (ww / n) * (q + 0.5); k.box(u, Y + 0.12, z, (ww / n) * 0.45, H - 0.24, dd + 0.03, G, i); } for (const q of [-0.25, 0.25]) k.box(X, Y + 0.12, z + q * dd, ww + 0.03, H - 0.24, dd * 0.2, G, i); };
+    slab(x, y, W, h * 0.5, d + 0.12);
+    for (const q of [-1, 1]) { slab(x + q * o, y + h * 0.5, w * 0.94, h * 0.3, d); slab(x + q * o, y + h * 0.8, w * 0.62, h * 0.14, d * 0.66); k.box(x + q * o, y + h * 0.94, z, w * 0.3, h * 0.03, d * 0.3, G, i); k.mast(x + q * o, y + h * 0.97, z, h * 0.06 + 0.3, i); }
+  },
+  sky(k, x, y, z, W, h, i) {                               // 200+: soft-cornered glass that swells a little and closes in four petals, after the Mori JP Tower
+    const N = 28, R = 16, rx = W / 2 - 0.02, rz = 0.55, shape = (t) => t < 0.35 ? 0.92 + 0.08 * Math.sin((t / 0.35) * 1.5708) : 1 - 0.42 * Math.pow((t - 0.35) / 0.65, 2.4);
+    const round = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.5), at = (a, t, q = 1) => { const r = (a / N) * 6.28319 + 0.1122; return [x + round(Math.cos(r)) * rx * shape(t) * q, y + 0.7 + (h - 0.7) * t, z + round(Math.sin(r)) * rz * shape(t) * q]; };
+    k.block(x, y, z, W, 0.7, 1.1, '#e2dccf', i); k.box(x, y + 0.7, z, W, 0.08, 1.1, '#5fae6b', i);
+    const top = 0.9, u = Math.floor(k.rnd() * 4) * 4, v = Math.max(4, Math.round((h * top) / R / 0.21 / 4) * 4);
+    for (let j = 0; j < R; j++) for (let a = 0; a < N; a++) { const t = (j / R) * top, e = ((j + 1) / R) * top; k.wall(at(a + 1, t), at(a, t), at(a, e), at(a + 1, e), '#9cc3d8', i, [(u + a) / 16, (j * v) / 16, (u + a + 1) / 16, ((j + 1) * v) / 16]); }
+    k.rounded(x, y + 0.7 + (h - 0.7) * top - 0.05, z, 0.05, rx * shape(top) * 0.98, rz * shape(top) * 0.98, () => 1, '#7f97a6', i);
+    for (let a = 0; a < N; a++) { const m = Math.abs((a + 0.5) % 7 - 3.5) / 3.5, e = top + 0.1 * (1 - m * m); k.solid(at(a + 1, top), at(a, top), at(a, e), at(a + 1, e), '#d7e8f0', i); k.solid(at(a, top, 0.96), at(a + 1, top, 0.96), at(a + 1, e, 0.96), at(a, e, 0.96), '#b4cddb', i); }
+    for (const a of [0, 7, 14, 21]) for (let j = 0; j < R; j++) k.beam(at(a, (j / R) * top, 1.01), at(a, ((j + 1) / R) * top, 1.01), 0.07, '#f3f7f9', i);
+    k.beacon(x, y + h + 0.1, z);
+  },
+  },
+  landmarks({ THREE, add, slab, std, box, block, beam, beacon, parkMat, onMode }) {
+    add(slab(15, 11, 5, 1.1), parkMat, 47, -1.2, 27); add(slab(8.4, 12, 3.6, 0.05), parkMat, -27.6, 0, 5); add(slab(8.4, 11, 3.6, 0.05), parkMat, 27.6, 0, -8);
+    // Tokyo Tower
+    { const O = '#f0512a', Wt = '#fbf7f0', X = -27.6, Z = 5, r = (y) => 2.7 * Math.pow(1 - y / 15.5, 2.3) + 0.16, N = 11;
+      for (let i = 0; i < N; i++) { const y0 = (i / N) * 11.6, y1 = ((i + 1) / N) * 11.6, a = r(y0), b = r(y1), c = i % 4 === 3 ? Wt : O, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        q.forEach(([sx, sz], k) => { const [tx, tz] = q[(k + 1) % 4], P = (s, t, rr, y) => [X + s * rr, y + 0.05, Z + t * rr]; beam(P(sx, sz, a, y0), P(sx, sz, b, y1), 0.24, c); beam(P(sx, sz, b, y1), P(tx, tz, b, y1), 0.12, c); if (i) { beam(P(sx, sz, a, y0), P(tx, tz, b, y1), 0.08, c); beam(P(tx, tz, a, y0), P(sx, sz, b, y1), 0.08, c); } }); }
+      block(X, 5.1, Z, 2.3, 0.8, 2.3, Wt, -1); block(X, 9.4, Z, 0.95, 0.5, 0.95, Wt, -1); box(X, 11.6, Z, 0.22, 1.2, 0.22, Wt); box(X, 12.8, Z, 0.13, 1.7, 0.13, O); beacon(X, 14.6, Z); block(X, 0.05, Z, 2.4, 0.8, 2.4, '#e4cfa4', -1); }
+    // Skytree
+    const ghost = std({ color: '#dfe8f2', emissive: '#7f6bff' }); onMode((mode) => (ghost.emissiveIntensity = mode === 'night' ? 0.55 : 0));
+    { const X = 27.6, Z = -8, cyl = (a, b, h, y, s = 20) => { const o = add(new THREE.CylinderGeometry(a, b, h, s), ghost, X, y + h / 2, Z); o.castShadow = true; };
+      cyl(0.55, 0.8, 15.2, 0); for (let k = 0; k < 12; k++) { const p = (t, y, R) => [X + Math.cos(t) * R, y, Z + Math.sin(t) * R], t = (k / 12) * Math.PI * 2; for (let j = 0; j < 7; j++) { const R0 = 1.75 - j * 0.135, R1 = R0 - 0.135; beam(p(t + j * 0.26, j * 2.15, R0), p(t + (j + 1) * 0.26, (j + 1) * 2.15, R1), 0.09, '#eef3f8'); beam(p(t - j * 0.26, j * 2.15, R0), p(t - (j + 1) * 0.26, (j + 1) * 2.15, R1), 0.09, '#eef3f8'); } }
+      cyl(1.75, 1.0, 1.2, 14.6, 28); cyl(1.45, 1.75, 0.35, 15.8, 28); cyl(0.45, 0.6, 3.2, 16); cyl(1.05, 0.65, 0.9, 18.6, 28); cyl(0.2, 0.26, 3.4, 19.5); cyl(0.07, 0.1, 2.6, 22.9); beacon(X, 25.6, Z); }
+    // Rainbow Bridge, from the main island to the green islet
+    { const A = new THREE.Vector3(27, 0, 14.5), B = new THREE.Vector3(43, 0, 24.5), at = (t, y, s = 0) => { const p = A.clone().lerp(B, t), n = new THREE.Vector3(-(B.z - A.z), 0, B.x - A.x).normalize(); return [p.x + n.x * s, y, p.z + n.z * s]; }, C = '#f3f5f7', cab = (t) => { const T = [0.24, 0.76]; if (t < T[0]) return 1.6 + 4.2 * Math.pow(t / T[0], 1.5); if (t > T[1]) return 1.6 + 4.2 * Math.pow((1 - t) / (1 - T[1]), 1.5); return 1.9 + 3.9 * Math.pow((t - 0.5) / 0.26, 2); };
+      for (const s of [-0.7, 0.7]) { for (const t of [0.24, 0.76]) beam(at(t, -1.2, s), at(t, 5.9, s), 0.36, C); for (let i = 0; i < 26; i++) { const t = i / 26, u = (i + 1) / 26; beam(at(t, cab(t), s), at(u, cab(u), s), 0.11, C); beam(at(t, 1.3, s), at(t, cab(t), s), 0.045, C); } }
+      for (const t of [0.24, 0.76]) for (const y of [3.4, 5.6]) beam(at(t, y, -0.7), at(t, y, 0.7), 0.26, C);
+      beam(at(0, 1.05, -0.45), at(1, 1.05, -0.45), 0.3, '#c9d0d6'); beam(at(0, 1.05, 0.45), at(1, 1.05, 0.45), 0.3, '#c9d0d6'); beam(at(0, 1.05), at(1, 1.05), 0.3, '#8b959d');
+      for (const [t, e] of [[0, -0.16], [1, 1.12]]) beam(at(t, 1.05), at(e, 0), 0.5, '#8b959d'); }
+  },
+  trees({ rnd, quietTree, greenTree }) {
+    for (let i = 0; i < 70; i++) { const s = i % 2 ? [-27.6, 5, 3.9, 5.6] : [27.6, -8, 3.9, 5], a = rnd() * 6.283, q = 0.62 + rnd() * 0.33; (rnd() < 0.55 ? quietTree : greenTree)(s[0] + Math.cos(a) * s[2] * q, 0.05, s[1] + Math.sin(a) * s[3] * q, 0.9 + rnd() * 0.7); }
+    for (let i = 0; i < 26; i++) { const a = rnd() * 6.283, q = 0.35 + rnd() * 0.5; greenTree(47 + Math.cos(a) * 5.6 * q, -0.1, 27 + Math.sin(a) * 4 * q, 1 + rnd()); }
+  },
+  backdrop({ THREE, far, onMode }) {                        // Mount Fuji
+    const prof = [[92, 0], [66, 7], [46, 17], [30, 29], [19, 40], [11, 49], [8, 51], [0, 49.5]].map((p) => new THREE.Vector2(...p));
+    const fg = new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(60), 72), fuji = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); fuji.position.set(10, -4, -520); fuji.scale.setScalar(1.35); far.add(fuji); fg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(fg.attributes.position.count * 3), 3));
+    onMode((mode, c, low) => { const C = (h) => new THREE.Color(h);
+        const fc = fg.attributes.color, fp = fg.attributes.position, f = C(c.fuji), s = C(c.snow); for (let i = 0; i < fc.count; i++) { const y = fp.getY(i), a = Math.atan2(fp.getX(i), fp.getZ(i)), edge = 34 + Math.sin(a * 9) * 3 + Math.sin(a * 23) * 2; const k = y > edge ? s : f.clone().lerp(low, Math.pow(1 - y / 52, 1.6)); fc.setXYZ(i, k.r, k.g, k.b); } fc.needsUpdate = true;
+    });
+  },
+  // the flat README picture, 840 wide, ground line at y = G
+  flat: {
+    look: {
+    day: { sky: ['#8fd0e6', '#e2eefa'], orb: '#fff4c2', fuji: '#7f9fc4', snow: '#ffffff', far: '#b9cfdc', ink: '#17324a', walls: ['#e8eef2', '#d9dfe4', '#bfd3e2', '#c4d3dc', '#b8d3e6'], win: '#2f7fa6', dim: '#00000012', ground: '#5d6b78', label: '#ffffff', tower: '#e8532b', tree: '#5d7f9c', plot: '#7fae6a' },
+    night: { sky: ['#141a48', '#7b8fe6'], orb: '#e4edff', fuji: '#40496c', snow: '#b7bdd4', far: '#4f5777', ink: '#eef4ff', walls: ['#2a2a4c', '#33305a', '#243352', '#32374c', '#1f2b46'], win: '#cfe6ff', dim: '#ffffff10', ground: '#15142c', label: '#eef4ff', tower: '#ff7a3d', tree: '#acb7e3', plot: '#3c6a5a' },
+  },
+    back: (c, mode, G) => `${mode === 'day' ? `<circle cx="452" cy="92" r="40" fill="${c.orb}"/>` : `<circle cx="520" cy="58" r="20" fill="${c.orb}"/>`}<path fill="${c.fuji}" d="M250 ${G}Q400 200 432 118q20-7 40 0Q504 200 654 ${G}z"/><path fill="${c.snow}" d="M432 118q20-7 40 0 9 24 21 43l-13-8-9 14-12-15-11 15-9-13-20 10q8-20 13-46z"/>`,
+    landmarks: (c, mode, G) => `<g transform="translate(262 ${G})" fill="none" stroke="${c.tower}" stroke-width="2.4"><path d="M-25 0Q-7-52-3-142M25 0Q7-52 3-142M-17-24H17M-11-48H11M-7-76H7M-20-12 11-48M20-12-11-48M-11-48 5-92M11-48-5-92"/><path stroke="#fff" d="M-3-142V-158M3-142V-158"/><path d="M0-158V-182"/><path fill="${c.snow}" stroke="none" d="M-13-62h26v7h-26zM-6-124h12v6h-12z"/></g>` + `<g transform="translate(640 ${G})" fill="${c.tree}"><path d="M-12 0-5-150H5L12 0zM-10-150h20l-3 11h-14zM-3-150v-32h6v32zM-7-182H7l-2 8H-5zM-1.300-182V-232h2.600V-182z"/><path stroke="${c.snow}" stroke-width=".8" opacity=".6" fill="none" d="M-10-24 8-60M10-24-8-60M-8-60 6-100M8-60-6-100M-6-100 5-138M6-100-5-138"/></g>`,
+    line: { body: '#e8ecef', stripe: '#7bb928', glass: '#26333f' },
+  },
+};

@@ -1,0 +1,44 @@
+// The flat README picture: one tower per week, one lit window per commit.
+import { MONTHS } from './data.js';
+const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+export function skylineSVG(days, mode, who, theme, colors = 'original', names = 'street') {
+  const YEAR = days[0].iso.slice(0, 4), T = theme.flat, c = T.look[mode], MONTH_COLORS = theme.monthColors, W = 840, H = 300, G = 258, r = (v) => +v.toFixed(1);
+  const weeks = [];
+  for (const d of days) {
+    if (!weeks.length || d.wd === 0) weeks.push({ n: 0, m: d.m, built: false });
+    const w = weeks[weeks.length - 1];
+    if (d.n !== null) { w.n += d.n; w.built = true; }
+  }
+  const wall = (m, i) => colors === 'original' ? c.walls[(i * 7) % 5] : mix(MONTH_COLORS[m], mode === 'day' ? '#ffffff' : '#1d1838', mode === 'day' ? 0.25 : 0.42);
+  const total = weeks.reduce((a, w) => a + w.n, 0), max = Math.max(...weeks.map((w) => w.n));
+  const exact = max <= 60, tall = (n) => (exact || n <= 45 ? n : Math.round(45 + 14 * Math.log2(n / 45)));   // very busy years: big weeks grow slowly and get a special top
+  const rh = Math.min(9, 118 / Math.ceil(tall(max) / 3)), step = (W - 40) / weeks.length, tw = step - 2.4, cw = tw / 3;
+  let lit = '', dim = '', walls = '', extra = '', labels = '', seen = -1;
+  weeks.forEach((w, i) => {
+    const x = 20 + i * step, wins = tall(w.n), rows = Math.ceil(wins / 3);
+    if (w.m !== seen) { labels += names === 'signs' ? `<rect x="${r(x)}" y="273" width="34" height="18" rx="5" fill="${colors === 'month' ? MONTH_COLORS[w.m] : '#fffaf0'}"/><text x="${r(x + 17)}" y="286" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${colors === 'month' && !theme.darkText.includes(w.m) ? '#fff' : '#10283c'}">${MONTHS[w.m]}</text>` : names === 'off' ? '' : `<text x="${r(x)}" y="287" style="font-size:13px"${names === 'faded' ? ' opacity=".5"' : ''}>${MONTHS[w.m]}</text>`; seen = w.m; }
+    if (!wins) { extra += `<circle cx="${r(x + tw / 2)}" cy="${G - 4}" r="4" fill="${c.plot}"/>`; return; }
+    const h = rows * rh + 5, y = G - h;
+    walls += `<path fill="${wall(w.m, i)}" d="M${r(x)} ${G}V${r(y)}h${r(tw)}V${G}z"/>`;
+    extra += `<path fill="#000" opacity=".1" d="M${r(x + tw * 0.72)} ${G}V${r(y)}h${r(tw * 0.28)}V${G}z"/>`;
+    if (w.n >= 200) extra += `<path fill="#5fb0e8" d="M${r(x + 1)} ${r(y)}h${r(tw - 2)}v-3h-2v-4h-${r(tw / 2 - 3)}v-16h-2v16h-${r(tw / 2 - 3)}v4h-2z"/><circle class="b" cx="${r(x + tw / 2)}" cy="${r(y - 24)}" r="1.5" fill="#ff4a3d"/>`;          // sky city spire
+    else if (w.n >= 100) extra += `<path fill="${wall(w.m, i)}" d="M${r(x)} ${r(y + 0.3)}q0-13 ${r(tw / 2)}-16q${r(tw / 2)} 3 ${r(tw / 2)} 16z"/><path fill="none" stroke="#fff" stroke-width="1" d="M${r(x + 1)} ${r(y)}l${r(tw - 4)}-11M${r(x + tw - 1)} ${r(y)}l-${r(tw - 4)}-11"/>`;          // cocoon dome
+    else if (w.n >= 50) extra += `<path fill="${wall(w.m, i)}" d="M${r(x)} ${r(y + 0.3)}v-9h${r(tw * 0.36)}v9zM${r(x + tw * 0.64)} ${r(y + 0.3)}v-9h${r(tw * 0.36)}v9z"/><path stroke="#5fb0e8" stroke-width="2" d="M${r(x + tw * 0.3)} ${r(y - 4)}h${r(tw * 0.4)}"/>`;          // twin tops
+    else if (w.n > max * 0.8) extra += `<path stroke="${c.ink}" stroke-width="1" d="M${r(x + tw / 2)} ${r(y)}v-9"/><circle class="b" cx="${r(x + tw / 2)}" cy="${r(y - 9)}" r="1.5" fill="#ff4a3d"/>`;
+    else if (i % 3 === 0) extra += `<path fill="${wall(w.m, i + 1)}" d="M${r(x + 2)} ${r(y - 3)}h5v3h-5z"/>`;
+    for (let k = 0; k < rows * 3; k++) {
+      const p = `M${r(x + (k % 3) * cw + cw * 0.2)} ${r(G - 5 - Math.floor(k / 3) * rh)}h${r(cw * 0.62)}v-${r(rh * 0.6)}h-${r(cw * 0.62)}z`;
+      if (k < wins) lit += p; else dim += p;
+    }
+  });
+  let far = `M0 ${G}`; for (let i = 0; i < 30; i++) far += `V${G - 24 - ((i * 37) % 11) * 4}h28`; far += `V${G}z`;
+  let car = ''; for (let i = 0; i < 5; i++) car += `<path fill="${T.line.body}" d="M${i * 25} 0h24v9h-24z"/><path fill="${T.line.stripe}" d="M${i * 25} 6h24v2h-24z"/><path fill="${T.line.glass}" d="M${i * 25 + 3} 2h18v2.600h-18z"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${total} commits in ${YEAR} drawn as a ${theme.city} skyline, one tower per week">
+<style>text{font:600 11px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:${c.label}}.t{animation:t 16s linear infinite}.b{animation:b 2.4s ease-in-out infinite}@keyframes t{from{transform:translate(-140px,261px)}to{transform:translate(${W + 20}px,261px)}}@keyframes b{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.t,.b{animation:none}.t{transform:translate(300px,261px)}}</style>
+<defs><linearGradient id="s-${mode}" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset=".9" stop-color="${c.sky[1]}"/></linearGradient><clipPath id="c-${mode}"><rect width="${W}" height="${H}" rx="12"/></clipPath></defs>
+<g clip-path="url(#c-${mode})"><path fill="url(#s-${mode})" d="M0 0h${W}v${H}H0z"/>${T.back(c, mode, G)}
+<path fill="${c.far}" d="${far}"/>
+${T.landmarks(c, mode, G)}${walls}<path fill="${c.dim}" d="${dim}"/><path fill="${colors === 'month' && mode === 'day' ? '#20384f' : c.win}" d="${lit}"/>${extra}
+<path fill="${c.ground}" d="M0 ${G}h${W}v${H - G}H0z"/><g class="t">${car}</g>${labels}
+<text x="22" y="38" style="font-size:22px;font-weight:700;fill:${c.ink}">${total.toLocaleString('en-US')} commits in ${YEAR}</text><text x="22" y="57" style="font-size:12px;font-weight:500;fill:${c.ink}">${who}. One tower per week${exact ? `, one ${mode === 'day' ? '' : 'lit '}window per commit` : ', special tops from 50 commits'}.</text></g></svg>`;
+}

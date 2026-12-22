@@ -1,0 +1,141 @@
+// The page: the chosen person, city and look, the 3D city, the facts of the year, the camera and the README setup.
+import { sampleYear, yearFrom, today, MONTHS, MODELS, modelFor } from './data.js';
+import { cachedCommits, isLogin } from './github.js';
+import { skylineSVG } from './skyline.js';
+import { CITIES, loadTheme } from './themes/index.js';
+export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
+const root = document.documentElement, ask = new URLSearchParams(location.search), thisYear = +today().slice(0, 4), FIRST = 2008;   // GitHub opened in 2008
+export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const login = isLogin(ask.get('user') ?? '') ? ask.get('user') : '';
+// The address keeps the choice: ?user=vuon9&year=2026#hanoi
+export const S = { who: '', yearNo: Math.min(thisYear, Math.max(FIRST, +ask.get('year') || thisYear)), year: sampleYear(thisYear - 1), theme: null, city: null, now: {} };
+const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, 'night'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'] };
+for (const [id, [, , v]] of Object.entries(SET)) S.now[id] = v;
+let hooks = {}, engine, wish, turn = 0;
+
+/* ---------- buttons ---------- */
+const ICON = { day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', night: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>', globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>', check: '<path d="M5 13l4 4L19 7"/>', in: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M5 12h14"/>' };
+export const icon = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+export const choice = (id) => `<fieldset class="choice"><legend>${SET[id][0]}</legend><div>${Object.entries(SET[id][1]).map(([k, t]) => `<button type="button" data-set="${id}:${k}" aria-pressed="${S.now[id] === k}">${id === 'time' ? icon(k) : ''}${t}</button>`).join('')}</div></fieldset>`;
+addEventListener('click', (e) => { const z = e.target.closest('[data-zoom]'); if (z) S.city.zoomBy(+z.dataset.zoom); const b = e.target.closest('[data-set]'); if (b) set(...b.dataset.set.split(':')); if (e.target.closest('[data-globe]')) openGlobe(); });
+const press = () => { for (const b of document.querySelectorAll('[data-set]')) { const [id, v] = b.dataset.set.split(':'); b.setAttribute('aria-pressed', S.now[id] === v); } };
+export async function set(id, v) {
+  if (id === 'city') { wish = v; await useCity(v); if (wish !== v) return; localStorage.setItem('streak:city', v); history.replaceState(null, '', location.search + '#' + v); }
+  S.now[id] = v; press(); paint();
+  if (['streaks', 'city', 'height', 'windows'].includes(id)) build(id === 'city'); else S.city[{ time: 'setMode', view: 'setView', colors: 'setColors', names: 'setNames' }[id]](v);
+  hooks.changed?.(id);
+}
+function paint() { root.classList.toggle('night', S.now.time === 'night'); const c = S.theme.look[S.now.time]; for (const [k, v] of [['--sky', 'top'], ['--haze', 'low'], ['--ground', 'water']]) root.style.setProperty(k, c[v]); }
+
+/* ---------- the globe ---------- */
+let earth;
+async function openGlobe() {
+  if (!$('earth')) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="earth" aria-labelledby="earth-title"><header><h2 id="earth-title">Pick a city</h2><button id="earth-close">Close</button></header><canvas id="globe" aria-hidden="true"></canvas><div id="cities" role="group" aria-label="City">${CITIES.map((c) => `<button data-city="${c.id}" id="city-${c.id}">${c.city}</button>`).join('')}</div></dialog>`);
+    $('earth-close').onclick = () => $('earth').close(); $('earth').onclose = () => S.city.run(true);
+    const go = async (id) => { (await earth).go(id); await set('city', id); setTimeout(() => $('earth').close(), 350); };
+    $('cities').onclick = (e) => e.target.dataset.city && go(e.target.dataset.city); $('cities').onpointerover = async (e) => (await earth)?.point(e.target.dataset.city ?? '');
+    $('earth').showModal(); earth = import('./globe.js').then((m) => m.globe($('globe'), CITIES, go));
+  } else $('earth').showModal();
+  for (const b of $('cities').children) b.setAttribute('aria-pressed', b.dataset.city === S.now.city);
+  const e = await earth; e.size(); e.go(S.now.city, true); S.city.run(false);
+}
+
+/* ---------- the city ---------- */
+async function useCity(id) { S.theme = await loadTheme(id); S.now.city = id; try { await Promise.race([document.fonts.load(`60px ${S.theme.signFont}`, S.theme.fontSample), new Promise((r) => setTimeout(r, 3000))]); } catch {} }
+export const told = (s) => (s.n === null ? `${date(s.from)}: not built yet` : s.len > 1 ? `${date(s.from)} to ${s.to.d}: ${s.n ? `${s.len}-day streak, ${commits(s.n)}` : `${s.len} days without commits, one park`}` : `${date(s.from)}: ${commits(s.n)}`);
+function build(grows) {
+  const old = S.city, host = $('city'); old?.run(false); paint();
+  if (!$('tip')) host.insertAdjacentHTML('afterend', '<div id="tip" hidden></div>'); const tip = $('tip'); tip.hidden = true;
+  const pick = (s, x, y) => { tip.hidden = !s; hooks.over?.(s); if (!s) return; tip.textContent = told(s); const half = tip.offsetWidth / 2 + 8; tip.style.left = host.offsetLeft + Math.min(Math.max(x, half), host.clientWidth - half) + 'px'; tip.style.top = host.offsetTop + Math.max(y, 60) + 'px'; };
+  const pose = old?.pose(); S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { old?.dispose(); root.classList.add('live'); if (grows) S.city.rise(); hooks.ready?.(); });
+  S.city.setMode(S.now.time); S.city.setColors(S.now.colors); S.city.setNames(S.now.names); S.city.setView(S.now.view); if (pose) S.city.setPose(pose);
+  document.title = `${S.who ? `${S.who}'s ${S.yearNo}` : 'A year of commits'}, built in ${S.theme.city} | Streak City`; hooks.built?.();
+}
+export async function open(h) {
+  hooks = h; const code = import('./city.js'), wanted = /^#[a-z-]+$/.test(location.hash) ? location.hash.slice(1) : localStorage.getItem('streak:city') ?? (await import('./zones.js')).cityNearby(CITIES) ?? 'tokyo';
+  await useCity(wanted).catch(() => useCity('tokyo')); engine = await code; form(); build(true); if (login) show(login, S.yearNo);
+}
+
+/* ---------- the person ---------- */
+function form() {
+  $('who').innerHTML = `<div><input id="login" name="user" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" required value="${login}"><select id="year" name="year" aria-label="Year">${Array.from({ length: thisYear - FIRST + 1 }, (_, i) => `<option>${thisYear - i}</option>`).join('')}</select><button id="go">Build</button></div><p id="status" role="status"></p>`;
+  $('year').value = S.yearNo; $('who').onsubmit = (e) => { e.preventDefault(); const name = $('login').value.trim().replace(/^@/, ''), y = +$('year').value; if (!isLogin(name)) { $('status').textContent = 'That is not a GitHub username.'; return; } history.replaceState(null, '', `?user=${name}&year=${y}#${S.now.city}`); show(name, y); };
+}
+async function show(name, y) {
+  const mine = ++turn, stop = () => mine !== turn, say = (t) => { if (!stop()) for (const el of document.querySelectorAll('#status,.said')) el.textContent = t; }; window.cityLoading = true; say(`Reading ${name}'s commits from GitHub...`);
+  try {
+    const got = await cachedCommits(name, y, (p) => say(p.wait ? `GitHub allows 10 searches a minute. Going on in ${p.wait} seconds.` : `Read ${number(p.read)} of ${number(p.total)} commits.`), stop); if (stop()) return;
+    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
+  } catch (e) { say(e.message); }
+  if (!stop()) window.cityLoading = false;
+}
+export function facts() {                                    // what the year looked like
+  const past = S.year.filter((d) => d.n !== null), best = past.reduce((a, d) => (d.n > a.n ? d : a)), months = MONTHS.map((_, m) => past.filter((d) => d.m === m).reduce((a, d) => a + d.n, 0)); let run = [], long = [];
+  for (const d of past) { run = d.n ? [...run, d] : []; if (run.length > long.length) long = run; }
+  return { total: past.reduce((a, d) => a + d.n, 0), active: past.filter((d) => d.n).length, quiet: past.filter((d) => !d.n).length, best, long, months, top: months.indexOf(Math.max(...months)) };
+}
+export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.to.iso >= d.iso);
+
+/* ---------- pictures ---------- */
+export function picture() {                                  // the 3D picture for the README
+  const c = S.city.capture(), g = c.getContext('2d'); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(`${number(facts().total)} commits in ${S.year[0].iso.slice(0, 4)}`, 48, 82); g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`One tower per day. ${S.who || 'A made-up year'}.`, 48, 124); return c.toDataURL('image/webp', 0.9);
+}
+window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who, S.theme, S.now.colors, S.now.names) });   // for tools/picture.cjs
+const asImage = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
+export const flat = (theme = S.theme) => asImage(skylineSVG(S.year, S.now.time, S.who || 'A made-up year', theme, S.now.colors, S.now.names));
+export async function postcards(el) {                        // the same year in every city; click one to move there
+  const c = await Promise.all(CITIES.map(async (c) => { const svg = skylineSVG(S.year, S.now.time, '', await loadTheme(c.id), S.now.colors, 'off').replace(/<text x="22".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, ''); return `<button class="card" data-set="city:${c.id}" aria-pressed="${S.now.city === c.id}"><img src="${asImage(svg)}" alt="" width="840" height="300"><span>${c.city}</span></button>`; })); el.innerHTML = c.join('');
+}
+export const guideTo = (park) => `<div class="scroll"><div><img src="${engine.lineup(document.createElement('canvas'), S.now.time, S.now.colors, S.theme, S.now, park)}" alt="The ${park ? 'park' : 'tower'} models side by side"><ul class="names${park ? ' four' : ''}">${legend(park)}</ul></div></div>`;
+const legend = (park) => MODELS.filter((m) => !m.park === !park).map((m) => { const next = MODELS.slice(MODELS.indexOf(m) + 1).find((q) => q.min); return `<li><b>${m.id === 'tree' ? S.theme.quiet : S.theme.modelNames[m.id] ?? m.name}</b>${m.min === undefined ? '2+ quiet days' : m.min === 0 ? 'No commits' : !next ? `${m.min} or more` : next.min - 1 === m.min ? commits(m.min) : `${m.min} to ${next.min - 1}`}</li>`; }).join('') + (park ? '' : '<li><b>Streak</b>3+ busy days</li>');
+
+/* ---------- the camera: a shot is where it looks (t), how far away (r), how steep (up) and from which side (turn) ---------- */
+export const closeTo = (s) => ({ t: [s.x, Math.max(0.6, s.h * 0.55), s.z], r: Math.max(9, s.h * 2.3 + s.w) * Math.max(1, 1.1 / S.city.cam.aspect), up: 1.08, turn: s.x > 0 ? -0.45 : 0.45 });
+export function here() { const [p, t] = S.city.pose(), v = p.sub(t), r = v.length(); return { t: t.toArray(), r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z) }; }
+function aim({ t, r, up, turn }) { const [, , zoom] = S.city.pose(), v = S.city.cam.position.clone().setFromSphericalCoords(r, up, turn), g = v.clone().set(...t); S.city.setPose([v.add(g), g, zoom, false]); }
+let flight = 0;
+export function fly(to, ms) {
+  cancelAnimationFrame(flight); const from = here(), t0 = performance.now(), m = (x, y, k) => x + (y - x) * k; if (still) return aim(to);
+  const step = (now) => { const q = Math.min(1, Math.max(0, (now - t0) / ms)), k = q * q * (3 - 2 * q); aim({ t: from.t.map((x, i) => m(x, to.t[i], k)), r: Math.exp(m(Math.log(from.r), Math.log(to.r), k)), up: m(from.up, to.up, k), turn: m(from.turn, to.turn, k) }); if (q < 1) flight = requestAnimationFrame(step); }; flight = requestAnimationFrame(step);
+}
+
+/* ---------- the README ---------- */
+const HOME = 'https://vuon9.github.io/streak-city', REPO = 'vuon9/streak-city'; let profile = null, kind = 'skyline', sent = false, timer = 0;
+const get = (path) => fetch(`https://api.github.com/${path}`).then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(r.status)));
+async function person() {                                    // the public profile and whether its README repository exists; asked once per name
+  if (profile?.name === S.who) return profile; const name = S.who; if (!name) return { name };
+  const [user, repo] = await Promise.allSettled([get(`users/${name}`), get(`repos/${name}/${name}`)]); const p = { name, user: user.value, repo: repo.status === 'fulfilled' ? (repo.value ? repo.value.default_branch : false) : undefined }; if (name === S.who) profile = p; return p;
+}
+const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`);
+function workflow() {
+  const name = S.who || 'your-username', own = S.yearNo !== thisYear, choices = Object.keys(SET).filter((id) => !['time', 'view'].includes(id) && S.now[id] !== SET[id][2]).map((id) => `${id}-${S.now[id]}`).join(' '), minute = 5 + [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 50;   // not at the full hour, when GitHub is busy
+  return `name: Streak City\non:\n  schedule:\n    - cron: '${minute} 0 * * *'\n  workflow_dispatch:\n  push:\n    paths: [.github/workflows/streak-city.yml]\npermissions:\n  contents: write\njobs:\n  draw:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${REPO}@main\n        with:\n          city: ${S.now.city}\n          picture: ${kind}${own ? `\n          year: ${S.yearNo}` : ''}${choices ? `\n          choices: ${choices}` : ''}\n`;
+}
+// Fills every .profile (how the GitHub profile will look) and .setup (how to get there) on the page.
+export async function readme() {
+  const p = await person(), name = p.name || 'your-username'; if (p.name !== S.who) return;
+  for (const el of document.querySelectorAll('.setup')) setup(el, p, name);
+  for (const el of document.querySelectorAll('.profile')) {
+    if (!el.firstChild) el.innerHTML = '<aside><span class="face"></span><b></b><i></i><p></p></aside><div class="paper"><small></small><div class="slot"></div><div class="lines"><s></s><s></s><s></s></div></div>';
+    const q = (s) => el.querySelector(s); q('.face').innerHTML = p.user?.avatar_url ? `<img src="${esc(p.user.avatar_url)}" alt="" width="260" height="260">` : ''; q('aside b').textContent = p.user?.name || name; q('aside i').textContent = name; q('aside p').textContent = p.user?.bio ?? ''; q('small').textContent = `${name} / README.md`;
+    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README">`;
+  }
+}
+function setup(el, p, name) {
+  const repo = `https://github.com/${name}/${name}`, file = workflow(), link = `${repo}/new/${p.repo || 'main'}?${new URLSearchParams({ filename: '.github/workflows/streak-city.yml', value: file })}`, a = (href, t, c = '') => `<a class="button ${c}" href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
+  const pictures = `<fieldset class="choice"><legend>Picture</legend><div>${[['skyline', '3D city'], ['flat', 'Flat skyline']].map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div></fieldset>`;
+  const act = !p.name ? `<form class="mine"><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" pattern="@?[A-Za-z0-9][A-Za-z0-9\\-]*" title="Letters, numbers and hyphens" required><button class="button main">Show my city</button></form><p class="said" role="status"></p><p>Then it takes one click here and one on GitHub.</p>`
+    : p.repo === false ? `${a(`https://github.com/new?name=${name}&visibility=public`, `Create ${name}/${name} on GitHub`, 'main')}<p>GitHub shows the README of this repository on your profile, and you have no public one yet. Tick "Add a README" there and come back: this page notices.</p>`
+    : sent === 'live' ? `<p class="done">${icon('check')}Your city is drawn. It is on your profile now.</p>${a(`https://github.com/${name}`, 'Open my profile', 'main')}`
+    : sent ? `<p class="done"><span class="wait"></span>Waiting for the first picture. Press Commit changes on GitHub, then give it a few minutes.</p>${a(`${repo}/actions`, 'Watch it being drawn')}${a(link, 'Open the file again')}`
+    : `${a(link, 'Add it to my profile', 'main send')}<p>GitHub opens with one small file filled in. Press <b>Commit changes</b>, and that is all: GitHub puts the city at the top of your README and redraws it every day.</p>`;
+  el.innerHTML = `${pictures}<div class="act">${act}</div><details><summary>What does the file do?</summary><p>It runs on GitHub's own computers, for free. It draws your city by day and by night, keeps the pictures in a branch called streak-city, and changes only its own part of README.md. Delete the file to stop it. GitHub may pause it after 60 days without other changes in the repository; you can turn it on again in the Actions tab.</p><pre>${esc(file)}</pre></details>${location.href.startsWith(HOME) ? '' : `<p class="soon">This works once ${REPO} is public on GitHub.</p>`}`;
+}
+addEventListener('click', (e) => {
+  const k = e.target.closest('[data-kind]'); if (k) { kind = k.dataset.kind; readme(); }
+  if (e.target.closest('.send')) { sent = true; clearInterval(timer); let tries = 0; timer = setInterval(() => { if (++tries > 40) clearInterval(timer); arrived(); }, 15000); setTimeout(readme, 400); }
+});
+addEventListener('submit', (e) => { if (e.target.matches('.mine')) { e.preventDefault(); $('login').value = e.target.querySelector('input').value.trim(); $('who').requestSubmit(); } });
+async function arrived() { const r = await fetch(`https://raw.githubusercontent.com/${S.who}/${S.who}/streak-city/${kind}-day.${kind === 'flat' ? 'svg' : 'webp'}`, { method: 'HEAD' }).catch(() => ({})); if (r.ok) { sent = 'live'; clearInterval(timer); readme(); } }
+addEventListener('focus', () => { if (profile?.repo === false) { profile = null; readme(); } if (sent === true) arrived(); });

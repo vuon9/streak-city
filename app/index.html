@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streak City</title>
+<meta name="description" content="Your year of GitHub commits, built as a famous city in 3D.">
+<link rel="stylesheet" href="./fonts/fonts.css"><link rel="stylesheet" href="./page.css"><link rel="preload" href="./fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="./fonts/zen-kaku-gothic-new-wght-500.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./logo-small.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./phone-icon-180.png">
+<style>
+body{height:100svh;overflow:hidden;display:grid}
+main{display:grid;grid-template-columns:minmax(0,1fr) auto clamp(340px,var(--side,480px),70vw);min-height:0;background:var(--low)}
+#drag{width:12px;cursor:col-resize;touch-action:none;display:grid;place-items:center;background:var(--low);z-index:2}#drag::before{content:"";width:4px;height:56px;border-radius:2px;background:color-mix(in srgb,var(--ink) 35%,transparent);transition:background-color .2s,height .2s}#drag:is(:hover,:focus-visible,.on)::before{background:var(--accent);height:96px}#drag:focus-visible{outline-offset:-3px}.dragging{cursor:col-resize;user-select:none}.dragging .view{pointer-events:none}
+.view{position:relative;min-height:0;overflow:hidden}#city{position:absolute;inset:0}
+.say{position:absolute;inset:clamp(16px,2.6vw,36px) clamp(16px,2.6vw,36px) auto;pointer-events:none}.say p{margin-top:8px;max-width:48ch}.say h1{font-size:clamp(28px,3.6vw,52px)}
+.view .float{position:absolute;inset:auto clamp(12px,2.6vw,36px) 20px;pointer-events:none}.view .float>*{pointer-events:auto}#zoom{margin-left:auto;display:flex;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--lift)}
+.side{background:var(--low);display:grid;grid-template-rows:auto auto auto minmax(0,1fr);min-height:0;container-type:inline-size}
+.brand{display:flex;align-items:center;gap:9px;padding:14px 16px 0;font:17px/1 "Dela Gothic One",sans-serif}
+.side #who{width:auto;padding:12px 16px 10px}.side #who>div{box-shadow:none}.side #status{box-shadow:none}
+[role=tablist]{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 16px 10px}[role=tab][aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+[role=tabpanel]{overflow:auto;padding:6px 16px 24px;display:grid;gap:18px;align-content:start;grid-auto-rows:max-content}[role=tabpanel] h2{font-size:24px}
+#p-city .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#p-city .card{box-shadow:none}#p-city .card span{padding:9px 10px}#p-city .card[aria-pressed=true]{background:var(--accent)}
+.models .scroll>div{min-width:0}.models .names,.models .names.four{grid-template-columns:repeat(3,1fr);gap:10px 0}.side .profile{grid-template-columns:minmax(0,1fr);padding:14px}.side .profile aside{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px}.side .face{grid-row:1/3}.side .profile aside b{margin:0;font-size:16px}.side .profile aside p{display:none}
+@container(min-width:640px){.models .names{grid-template-columns:repeat(8,1fr)}.models .names.four{grid-template-columns:repeat(4,1fr)}.side .profile{grid-template-columns:minmax(0,1fr) minmax(0,4fr)}.side .profile aside{display:block}.side .profile aside b{margin-top:10px}.side .profile aside p{display:block}}
+@media(max-width:860px){#drag{display:none}main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}.say p,.view [data-extra]{display:none}.say h1{font-size:24px}.brand{padding-top:10px;font-size:15px}.brand img{width:24px;height:24px}.view .float{bottom:10px}#zoom{margin-left:0}.view .float{gap:6px}.view .float button{padding:0 9px;min-width:40px}#time button{font-size:0;gap:0}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
+<script>for (const f of ['page', 'vendor/three', 'city', 'street', 'data', 'github', 'skyline', 'themes/index']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `./${f}.js` }));</script>
+</head><body>
+<main><div class="view" data-wheel><div id="city" role="img" aria-label="A 3D city with one tower for each day of the year"></div><div class="say"><h1 id="title"></h1><p id="about"></p></div><div class="float"><span id="time"></span><span id="view"></span><button type="button" id="spin" data-extra>Fly to my best day</button><div id="zoom"><button type="button" data-zoom="1.25" aria-label="Zoom out"></button><button type="button" data-zoom="0.8" aria-label="Zoom in"></button></div></div></div>
+<div id="drag" role="separator" aria-orientation="vertical" aria-label="Width of the sidebar" tabindex="0"></div>
+<div class="side"><div class="brand"><img src="./logo-small.svg" alt="" width="28" height="28">Streak City</div><form id="who"></form><div role="tablist" aria-label="Tools"><button type="button" role="tab" id="t-city" aria-controls="p-city" aria-selected="true">City</button><button type="button" role="tab" id="t-look" aria-controls="p-look" aria-selected="false" tabindex="-1">Look</button><button type="button" role="tab" id="t-guide" aria-controls="p-guide" aria-selected="false" tabindex="-1">Guide</button><button type="button" role="tab" id="t-share" aria-controls="p-share" aria-selected="false" tabindex="-1">Share</button></div>
+<div id="panels" style="display:contents"><div role="tabpanel" id="p-city" aria-labelledby="t-city"><button type="button" class="button" data-globe id="earth-open"></button><div class="cards" id="cards"></div></div>
+<div role="tabpanel" id="p-look" aria-labelledby="t-look" hidden></div>
+<div role="tabpanel" id="p-guide" class="models" aria-labelledby="t-guide" hidden></div>
+<div role="tabpanel" id="p-share" aria-labelledby="t-share" hidden><h2>Give your profile a skyline</h2><div class="profile"></div><div class="setup"></div></div></div></div></main>
+<script type="module">
+import { $, S, open, facts, number, days, here, closeTo, siteOf, fly, still, choice, icon, readme, postcards, guideTo } from './page.js';
+for (const [k, b] of [['out', 0], ['in', 1]]) $('zoom').children[b].innerHTML = icon(k);
+$('time').innerHTML = choice('time'); $('view').innerHTML = choice('view'); $('p-look').innerHTML = ['height', 'windows', 'streaks', 'colors', 'names'].map(choice).join(''); $('earth-open').innerHTML = `${icon('globe')}Pick on the globe`;
+const TABS = ['city', 'look', 'guide', 'share'], draw = { city: () => postcards($('cards')), look() {}, guide() { $('p-guide').innerHTML = guideTo(false) + guideTo(true); }, share: readme };
+let tab = 'city', old = new Set(TABS), ready = false;
+const refresh = () => { if (ready && old.delete(tab)) draw[tab](); };
+function go(id, focus) { tab = id; for (const t of TABS) { $(`p-${t}`).hidden = t !== id; $(`t-${t}`).setAttribute('aria-selected', t === id); $(`t-${t}`).tabIndex = t === id ? 0 : -1; } if (focus) $(`t-${id}`).focus(); refresh(); }
+document.querySelector('[role=tablist]').onclick = (e) => e.target.id && go(e.target.id.slice(2));
+document.querySelector('[role=tablist]').onkeydown = (e) => { const step = { ArrowRight: 1, ArrowLeft: 3 }[e.key]; if (step) go(TABS[(TABS.indexOf(tab) + step) % 4], true); };
+let away; $('spin').onclick = () => { if (away) { fly(away, 1600); away = null; } else { away = here(); fly(closeTo(siteOf(facts().best)), 1800); } $('spin').textContent = away ? 'Back to the whole city' : 'Fly to my best day'; };
+// The line between the city and the sidebar: drag it, use the arrow keys, or double-click it for the usual width. The browser remembers it.
+const drag = $('drag'), widen = (w) => { const v = w && Math.round(Math.min(innerWidth * 0.7, Math.max(340, w))); document.documentElement.style.setProperty('--side', v ? `${v}px` : null); if (v) localStorage.setItem('streak:side', v); else { document.documentElement.style.removeProperty('--side'); localStorage.removeItem('streak:side'); } }, width = () => document.querySelector('.side').offsetWidth;
+if (localStorage.getItem('streak:side')) widen(+localStorage.getItem('streak:side'));
+const held = (on) => { drag.classList.toggle('on', on); document.body.classList.toggle('dragging', on); };
+drag.onpointerdown = (e) => { drag.setPointerCapture(e.pointerId); held(true); }; drag.onpointermove = (e) => { if (drag.hasPointerCapture(e.pointerId)) widen(innerWidth - e.clientX - 6); }; drag.onlostpointercapture = () => held(false); drag.ondblclick = () => widen(0);
+drag.onkeydown = (e) => { const step = { ArrowLeft: 40, ArrowRight: -40 }[e.key]; if (step) widen(width() + step); };
+open({
+  built() { away = null; $('spin').textContent = 'Fly to my best day'; const f = facts(); $('title').textContent = S.who ? `${S.who}'s ${S.yearNo} in ${S.theme.city}` : `A year of commits in ${S.theme.city}`; $('about').textContent = S.who ? `${number(f.total)} public ${f.total === 1 ? 'commit' : 'commits'} on ${days(f.active)}.` : 'A made-up year. Type your GitHub name to see yours.'; old = new Set(TABS); refresh(); },
+  changed(id) { if (id === 'view') return; old = new Set(TABS); refresh(); }, ready() { ready = true; refresh(); },
+});
+</script></body></html>

@@ -1,0 +1,9 @@
+// Serves app/ on this computer: npm start. With --phone, also to other devices on the same Wi-Fi.
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), zlib = require('zlib');
+const root = path.join(__dirname, '..', 'app'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const serve = (port, host) => new Promise((done, fail) => {
+  const s = http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(q.url.split(/[?#]/)[0])).replace(/\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('Not found'); } const tag = `"${fs.statSync(f).mtimeMs}"`, zip = /\.(html|js|css)$/.test(f) && /gzip/.test(q.headers['accept-encoding'] ?? ''); if (q.headers['if-none-match'] === tag) { r.writeHead(304); return r.end(); } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: tag, Vary: 'Accept-Encoding', ...(zip && { 'Content-Encoding': 'gzip' }) }); const file = fs.createReadStream(f); (zip ? file.pipe(zlib.createGzip()) : file).pipe(r); });
+  s.once('error', fail); s.listen(port, host, () => done(s));
+});
+module.exports = { serve };
+if (require.main === module) { const phone = process.argv.includes('--phone'), port = +process.env.PORT || 4321; serve(port, phone ? '0.0.0.0' : '127.0.0.1').then(() => { console.log(`Streak City: http://localhost:${port}`); if (phone) for (const a of Object.values(os.networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`On your phone: http://${a.address}:${port}`); }, (e) => { console.log(e.code === 'EADDRINUSE' ? `Port ${port} is in use. Try: PORT=${port + 1} npm start` : e.message); process.exit(1); }); }
