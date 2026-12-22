@@ -28,7 +28,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(./paytone-one.woff2) format('woff2');
-  unicode-range: U+20-7e, U+c0-c3, U+c8-ca, U+cc-ce, U+d1-d5, U+d9-db, U+dd, U+e0-e3, U+e8-ea, U+ec-ee, U+f1-f5, U+f9-fb, U+fd, U+102-103, U+106-109, U+110-111, U+114-115, U+11c-11f, U+124-125, U+128-129, U+12c-12d, U+134-135, U+139-13a, U+143-144, U+14e-14f, U+154-155, U+15a-15d, U+168-169, U+16c-16d, U+174-177, U+179-17a, U+1a0-1a1, U+1af-1b0, U+1f4-1f5, U+1f8-1f9, U+300-303, U+306, U+309, U+31b, U+323, U+1e04-1e05, U+1e0c-1e0d, U+1e24-1e25, U+1e30-1e33, U+1e36-1e37, U+1e3e-1e3f, U+1e42-1e43, U+1e46-1e47, U+1e4c-1e4d, U+1e54-1e55, U+1e5a-1e5b, U+1e62-1e63, U+1e6c-1e6d, U+1e78-1e79, U+1e7c-1e83, U+1e88-1e89, U+1e90-1e93, U+1ea0-1ef9;
+  unicode-range: U+20-7e, U+c0-c3, U+c8-ca, U+cc-ce, U+d1-d5, U+d9-db, U+dd, U+e0-e3, U+e8-ea, U+ec-ee, U+f1-f5, U+f9-fb, U+fd, U+102-103, U+106-109, U+110-111, U+114-115, U+11c-11f, U+124-125, U+128-129, U+12c-12d, U+134-135, U+139-13a, U+143-144, U+14e-14f, U+154-155, U+15a-15d, U+168-169, U+16c-16d, U+174-177, U+179-17a, U+1a0-1a1, U+1af-1b0, U+1f4-1f5, U+1f8-1f9, U+300-303, U+306, U+309, U+31b, U+323, U+623-624, U+626-628, U+62a, U+62c, U+62f, U+631, U+633-634, U+644-646, U+648, U+64a, U+654, U+679, U+67e, U+686, U+688, U+6a9, U+6af, U+6be, U+6c1-6c2, U+6cc, U+6d2-6d3, U+6f0-6f9, U+1e04-1e05, U+1e0c-1e0d, U+1e24-1e25, U+1e30-1e33, U+1e36-1e37, U+1e3e-1e3f, U+1e42-1e43, U+1e46-1e47, U+1e4c-1e4d, U+1e54-1e55, U+1e5a-1e5b, U+1e62-1e63, U+1e6c-1e6d, U+1e78-1e79, U+1e7c-1e83, U+1e88-1e89, U+1e90-1e93, U+1ea0-1ef9;
 }
 @font-face {
   font-family: 'Mitr';
@@ -44,7 +44,23 @@
   font-weight: 400;
   font-display: swap;
   src: url(./zcool-qingke-huangyou.woff2) format('woff2');
-  unicode-range: U+20-7e, U+4e00, U+4e03, U+4e09, U+4e5d, U+4e66, U+4e8c, U+4e91, U+4e94, U+4ea4, U+516b, U+516d, U+51c9, U+5305, U+5341, U+5408, U+541e, U+5496, U+5561, U+56db, U+5b50, U+5e02, U+5e76, U+5e97, U+63a8, U+63d0, U+65e9, U+6708, U+70e4, U+7c89, U+80a0, U+82b1, U+8336, U+9001, U+996d, U+997a, U+9986, U+9e21, U+9e2d;
+  unicode-range: U+20-7e, U+4e00, U+4e03, U+4e09, U+4e2d, U+4e5d, U+4e66, U+4e8c, U+4e91, U+4e94, U+4ea4, U+4eba, U+4f53, U+516b, U+516d, U+51c9, U+5305, U+5341, U+5343, U+534e, U+53a6, U+53ae, U+5408, U+541e, U+5496, U+5561, U+56db, U+56fd, U+5733, U+575d, U+57ce, U+5802, U+5927, U+5976, U+5b50, U+5c0f, U+5c71, U+5d16, U+5e02, U+5e76, U+5e86, U+5e97, U+5fc3, U+6240, U+63a8, U+63d0, U+653e, U+6570, U+65e9, U+6708, U+674e, U+679d, U+6865, U+6930, U+6c11, U+6c5f, U+6d1e, U+6d2a, U+6da6, U+6df1, U+6e7e, U+706b, U+70e4, U+7801, U+7891, U+793c, U+7ad9, U+7c89, U+7d22, U+80a0, U+80b2, U+82b1, U+8336, U+8354, U+89e3, U+9001, U+9053, U+91cd, U+9505, U+957f, U+95e8, U+9762, U+996d, U+997a, U+9986, U+9e21, U+9e2d, U+9e4f;
+}
+@font-face {
+  font-family: 'Baloo Tamma 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./baloo-tamma-2-wght-800.woff2) format('woff2');
+  unicode-range: U+20-7e, U+c82, U+c85-c87, U+c8f, U+c94-c95, U+c97, U+c9a, U+c9c, U+c9f, U+ca1, U+ca4, U+ca7-ca8, U+caa-cac, U+cae, U+cb0, U+cb2, U+cb5-cb8, U+cbe-cc2, U+cc6-cc8, U+cca-ccb, U+ccd, U+cd5-cd6;
+}
+@font-face {
+  font-family: 'Baloo Thambi 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./baloo-thambi-2-wght-800.woff2) format('woff2');
+  unicode-range: U+20-7e, U+b85-b87, U+b8f, U+b95, U+b9a, U+b9c, U+b9f, U+ba8-baa, U+bae, U+bb0, U+bb2, U+bb5, U+bb7, U+bbe-bbf, U+bc1-bc2, U+bc6-bc8, U+bca-bcb, U+bcd;
 }
 @font-face {
   font-family: 'Bungee';
@@ -60,7 +76,7 @@
   font-weight: 800;
   font-display: swap;
   src: url(./baloo-2-wght-800.woff2) format('woff2');
-  unicode-range: U+20-7e, U+905, U+908, U+915, U+917, U+91a, U+91c, U+91f-921, U+924, U+926, U+928-92c, U+92e-932, U+935-936, U+938, U+93c, U+93e-942, U+948, U+94d;
+  unicode-range: U+20-7e, U+902, U+905, U+908, U+90f, U+911, U+915, U+917, U+91a, U+91c, U+91f-921, U+924, U+926, U+928-92c, U+92e-932, U+935-936, U+938-939, U+93c, U+93e-942, U+947-948, U+94b, U+94d;
 }
 @font-face {
   font-family: 'Baloo Da 2';
@@ -68,7 +84,23 @@
   font-weight: 700;
   font-display: swap;
   src: url(./baloo-da-2-wght-700.woff2) format('woff2');
-  unicode-range: U+20-7e, U+985-987, U+98f, U+995, U+997-998, U+99a, U+99c, U+99f, U+9a1, U+9a6, U+9a8, U+9aa-9ae, U+9b0, U+9b2, U+9b8, U+9be-9bf, U+9c1, U+9c7, U+9cb, U+9cd, U+2022;
+  unicode-range: U+20-7e, U+985-987, U+98f, U+995, U+997-998, U+99a, U+99c, U+99f, U+9a1, U+9a6, U+9a8, U+9aa-9ae, U+9b0, U+9b2, U+9b7-9b8, U+9bc, U+9be-9bf, U+9c1, U+9c7, U+9cb, U+9cd, U+2022;
+}
+@font-face {
+  font-family: 'Chiron GoRound TC';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(./chiron-goround-tc-wght-900.woff2) format('woff2');
+  unicode-range: U+20-7e, U+4ea4, U+4f75, U+5305, U+5408, U+541e, U+5473, U+591c, U+5976, U+5c0f, U+5e02, U+5ef3, U+5fc3, U+63a8, U+63d0, U+6708, U+6dbc, U+6ef7, U+725b, U+73cd, U+73e0, U+7c60, U+8089, U+82b1, U+8336, U+8c46, U+9001, U+96f2, U+9910, U+9eb5, U+9ede;
+}
+@font-face {
+  font-family: 'Baloo Tammudu 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./baloo-tammudu-2-wght-800.woff2) format('woff2');
+  unicode-range: U+20-7e, U+c02, U+c05-c06, U+c0f, U+c15, U+c17, U+c1a, U+c1c, U+c1f, U+c21, U+c24, U+c26, U+c28, U+c2a-c2c, U+c2e-c30, U+c32, U+c35, U+c37-c38, U+c3e-c42, U+c46-c48, U+c4b, U+c4d, U+c56;
 }
 @font-face {
   font-family: 'Righteous';
@@ -79,12 +111,28 @@
   unicode-range: U+20-7e, U+c1, U+c9, U+cd, U+d3, U+da, U+dd, U+e1, U+e9, U+ed, U+f3, U+fa, U+fd, U+106-107, U+139-13a, U+143-144, U+153-155, U+15a-15b, U+179-17a, U+1f4-1f5, U+301, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e82-1e83;
 }
 @font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./baloo-bhaijaan-2-wght-800.woff2) format('woff2');
+  unicode-range: U+20-7e, U+622-624, U+626-628, U+62a, U+62c, U+62e-62f, U+631-634, U+63a, U+641, U+644-648, U+64a, U+653-654, U+67e, U+686, U+698, U+6a9, U+6af, U+6be, U+6c1-6c2, U+6cc, U+6d2-6d3, U+2022;
+}
+@font-face {
   font-family: 'Potta One';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url(./potta-one.woff2) format('woff2');
   unicode-range: U+20-7e, U+3044, U+304a, U+304d-304e, U+3053-3054, U+305f-3060, U+3066-306b, U+306d, U+307e-307f, U+3084, U+3093, U+3099, U+30ab-30ac, U+30b3-30b4, U+30c3-30c5, U+30c8-30c9, U+30df, U+4e32, U+4eac, U+5546, U+56e3, U+5927, U+597d, U+5b50, U+5e97, U+6247, U+62b9, U+65c5, U+6708, U+6e6f, U+6f2c, U+713c, U+7269, U+7740, U+8150, U+8336, U+83d3, U+8449, U+8857, U+8c46, U+962a, U+9928;
+}
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./noto-nastaliq-urdu-wght-700.woff2) format('woff2');
+  unicode-range: U+20-7e, U+623-624, U+626-628, U+62a, U+62c, U+62f, U+631, U+633-634, U+644-646, U+648, U+64a, U+654, U+679, U+67e, U+686, U+688, U+6a9, U+6af, U+6be, U+6c1-6c2, U+6cc, U+6d2-6d3, U+6f0-6f9;
 }
 @font-face {
   font-family: 'Fugaz One';
@@ -117,12 +165,4 @@
   font-display: swap;
   src: url(./zcool-xiaowei.woff2) format('woff2');
   unicode-range: U+20-7e, U+4ea4, U+5408, U+5496, U+5561, U+5c0f, U+5e76, U+63a8, U+63d0, U+65d7, U+6708, U+714e, U+751f, U+7b3c, U+888d, U+9001, U+9968, U+9984;
-}
-@font-face {
-  font-family: 'Chiron GoRound TC';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url(./chiron-goround-tc-wght-900.woff2) format('woff2');
-  unicode-range: U+20-7e, U+4f75, U+5305, U+5408, U+5473, U+591c, U+5976, U+5c0f, U+5e02, U+63a8, U+6708, U+6ef7, U+725b, U+73cd, U+73e0, U+7c60, U+8089, U+82b1, U+8336, U+8c46, U+9001, U+9eb5;
 }

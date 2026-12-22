@@ -10,7 +10,7 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 
 1. **Learn the place.** Look up real photos and facts before drawing: its 4 to 7 most loved landmarks with their true shapes and proportions, what its ordinary houses, shops and high-rises look like, its river, coast or hills, its trees, its public transport, how crowded it is (people per km2), and what stands on its horizon.
 2. **Sort what you found.** Famous places are `landmarks`. Ordinary buildings are the commit towers (`models`). The mountain or skyline far away is the `backdrop`.
-3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field.
+3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field. For the variety of `more` and `kerb`, read the city nearest in kind: `bangkok.js` and `singapore.js` for the tropics, `kyoto.js` for old wooden streets, `new-york.js` for brick and glass, `los-angeles.js` and `miami.js` for palms and a beach.
 4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters), `area` (one of `AREAS`) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
 5. **Run `npm install`, then `npm run fonts`** if the city uses a new font or new characters.
 6. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture.
@@ -20,6 +20,8 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 - **Landmarks are whole.** Nothing iconic may be sliced by the edge of the block. If a bridge or palace is too big, draw it smaller, turn it or move it (`resize`), or make the block larger. Only ground, water and roads may run off the edge. `npm run cut -- <id>` must list nothing else.
 - **Landmarks are seen.** The usual view comes from the front right, a little above. A low landmark behind the towers is hidden: put it at the right or in front, and tall ones at the back.
 - **Towers are buildings the city really has**, clearly different from the landmarks. Never turn a symbol, a food, an animal or a landmark into a tower.
+- **A pin on every famous place.** `places` lists the landmarks people can visit, 3 to 7 for a city. Each gets a small pin that shows its name and opens it on Google Maps. A theme never holds a link or a key: the page builds the address from the name.
+- **No two blocks alike.** Research the ordinary streets as carefully as the landmarks: which decades the houses, shops and flats come from, what parks people use, which trees line the streets, what stands at a corner. Those become `more` and `kerb`.
 - **Its own small buildings.** `house` and `shop` fill most of the picture. A city that only swaps landmarks looks like Tokyo in another colour. Give it its own `round`, `twin`, `cocoon` and `sky` too.
 - **Cool colours.** Skies, streets, water, windows at night and ordinary towers are blue, teal, white or grey. Orange, red, gold and brown only where the real city has them: a landmark, brick, red earth, sand, a real taxi.
 - **A far background, always.** A mountain, hills or a hazy skyline that belongs to the place.
@@ -56,8 +58,11 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 | `density` | People per km2. It decides how many people walk |
 | `street` | `{ left, blocks, ring, people, paint }`. `left: true` drives on the left. `blocks` and `ring`: vehicles for each month and on the outer road, from car, taxi, bus, tallbus, van, scooter, bicycle, cyclo, rickshaw. `people`: person, cone (leaf hat), parasol. Never draw still cars or people |
 | `landmarks(kit)`, `trees(kit)` | Landmarks and ground; trees in the parks |
+| `places` | The famous places that get a pin: `[{ name: 'Tokyo Tower', at: [-27.6, 14.8, 5] }]`. `at` is just above the top of the landmark, in the coordinates of `landmarks`. `far: true` is for a place drawn in `backdrop`: put `at` on its body, low enough to stay clear of the title. `find` is what Google Maps looks for; without it that is the name and the city. Use it when the name alone is not clear, with the local spelling if that is what people search for: `find: 'Chùa Sắc tứ Khải Đoan, Buôn Ma Thuột'` |
 | `backdrop({ THREE, far, onMode, rnd })` | The far background. Add it to `far`, around z = -520, with its feet near y = -4 and its top 40 to 70 high, mostly right of the middle. Use `MeshBasicMaterial` and fade its feet into `low`, the colour of the horizon that `onMode` passes. It is drawn behind everything and never cut |
 | `models` | Your own towers and parks: `house` (1 commit), `garden` (2), `shop` (3 to 5), `pond` (6 to 8), `office` (9), `round` (25), `twin` (50), `cocoon` (100), `sky` (200), `tree` (0) and `meadow` (quiet days in a row) |
+| `more` | Other versions of the same models: `more: { house: [fn, fn], shop: [...], garden: [...] }`. They take turns with `models` from day to day, `null` is the first version again, and the guide shows the first. Two or three versions of `house`, `shop` and `office`, a second `round`, `twin` and `cocoon`, and the city's own `garden`, `pond`, `tree` and `meadow` keep a block from repeating itself. `corner` draws a place that belongs to no day, such as a kiosk or a food cart, and gets no `i` |
+| `kerb` | Life along the pavements and the quay: `light` (colour of the lamp light on the road), `lamp(kit, x, y, z)`, `tree(kit, x, y, z, size = 1)`, and if the city has them `quay` (a list of small things for the pavement at the water: benches, parasols, book stalls; leave it out for a beach or a city on land), `side(kit, x, y, z0, z1)` (poles and wires), `skip` (x of bridges at the quay), `birds` (colour). Keep it thin: the pavement is 0.2 wide |
 | `flat` | The flat picture as SVG: colours in `flat.look`, plus `back` and `landmarks`, which return SVG text. 840 wide, the ground line is `y = G`. Keep the top left (0 to 440 by 0 to 65) free for the title, and the top right (from 635, down to 45) for the city name |
 
 A model is `(kit, x, y, z, W, h, i)`: the centre, the ground, the width, the height, and `i`, which every shape must pass on so that pointing at the day works. `W` is about 1.06 for one day and wider for a streak. The depth stays under 1.1, and the model must reach height `h`, which can be as low as 0.6 for `house`, 2.3 for `office`, 3.4 for `round`, 4.2 for `twin`, 5.1 for `cocoon` and 6 for `sky`.
@@ -74,6 +79,15 @@ In models and landmarks:
 - `mast(x, y, z, length, i)`, `beacon(x, y, z)`: an antenna with a red light, or only the light.
 - `lawn(x, y, z, w, d, i)`, `quietTree(x, y, z, size)`, `greenTree(...)`, `rnd()`, `pick(list)`.
 
+- `pond(x, y, z, rx, rz, i)`, `bench(x, y, z, i)`, `flowers(x, y, z, w, d, i)`, `pool(a, b, c, d, colour, i)`: parts of a park. `pool` is one face of water.
+- From `app/parts.js`, with the kit as first argument: `tree` (round, cone, tall, flat, box), `palm`, `pine`, `gable`, `hip`, `balconies`, `strips` (bands of glass with some rooms lit at night), `tank`, `lit` (a box that shines at night), `lathe`, `parasol`, `hedge`, `path`, `basin`, `willow`, `banyan`, `bamboo`, `row` (repeats a drawing over the width of a streak), `piers` (upright ribs), `slabs` (floor edges), `flats` (a block of flats with balconies), `podium` (a lit ground floor), `sash` (rows of framed windows), `pavilion`, `rock`, `water`, `court`, `stall`, `stools`. Look there before drawing your own.
+
+Three mistakes that are easy to make:
+
+- A triangle drawn with `solid` repeats its third corner, `solid(a, b, c, c)`. With the first corner repeated it turns black.
+- A one-day `twin` leaves only about 0.42 for each tower. Take the number of ribs and windows from the width, or a narrow tower looks like a plank.
+- When a name from `parts.js` already exists in the theme, rename the import: `import { palm as palmTree } from '../parts.js'`.
+
 Only in `landmarks` and `trees`:
 
 - `add(geometry, material, x, y, z)`, `slab(w, d, corner, h)`, `std({ color })`, `parkMat`, `waterMat`, `landMat`, `scene`, `THREE`.
@@ -88,5 +102,7 @@ Only in `landmarks` and `trees`:
 - `npm run check -- <id>` says "No problems" and you looked at all 12 pictures, day and night, skyline and above, at each height.
 - `npm run cut -- <id>` lists nothing but ground, water or roads.
 - You turned the city all the way around: every landmark stands on the ground, none floats, none is hidden from everywhere.
+- You zoomed in to the street, by day and by night: no black faces, nothing hangs in the air, and neighbouring days look different.
+- Every pin sits on its landmark, none hides behind the title, and the search text finds the right place on Google Maps.
 - The flat picture shows the same landmarks and its title is readable.
 - The city differs from every other city at first glance.

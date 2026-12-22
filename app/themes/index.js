@@ -23,5 +23,17 @@ export const CITIES = [
   { id: 'jakarta', city: 'Jakarta', country: 'ID', area: 'Asia', at: [-6.19, 106.82] },
   { id: 'delhi', city: 'Delhi', country: 'IN', area: 'Asia', at: [28.63, 77.22] },
   { id: 'dhaka', city: 'Dhaka', country: 'BD', area: 'Asia', at: [23.76, 90.39] },
+  { id: 'mumbai', city: 'Mumbai', country: 'IN', area: 'Asia', at: [19.08, 72.88] },
+  { id: 'kolkata', city: 'Kolkata', country: 'IN', area: 'Asia', at: [22.57, 88.36] },
+  { id: 'karachi', city: 'Karachi', country: 'PK', area: 'Asia', at: [24.86, 67.01] },
+  { id: 'lahore', city: 'Lahore', country: 'PK', area: 'Asia', at: [31.55, 74.34] },
+  { id: 'bengaluru', city: 'Bengaluru', country: 'IN', area: 'Asia', at: [12.97, 77.59] },
+  { id: 'chennai', city: 'Chennai', country: 'IN', area: 'Asia', at: [13.08, 80.27] },
+  { id: 'shenzhen', city: 'Shenzhen', country: 'CN', area: 'Asia', at: [22.54, 114.06] },
+  { id: 'hong-kong', city: 'Hong Kong', country: 'HK', area: 'Asia', at: [22.29, 114.16] },
+  { id: 'kuala-lumpur', city: 'Kuala Lumpur', country: 'MY', area: 'Asia', at: [3.15, 101.7] },
+  { id: 'tehran', city: 'Tehran', country: 'IR', area: 'Asia', at: [35.7, 51.4] },
+  { id: 'hyderabad', city: 'Hyderabad', country: 'IN', area: 'Asia', at: [17.38, 78.48] },
+  { id: 'chongqing', city: 'Chongqing', country: 'CN', area: 'Asia', at: [29.56, 106.57] },
 ];
 export const loadTheme = async (id) => (await import(`./${id}.js`)).default;
