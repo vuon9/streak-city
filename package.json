@@ -8,6 +8,7 @@
     "check": "node tools/check.cjs",
     "cut": "node tools/cut.cjs",
     "roads": "node tools/roads.cjs",
+    "about": "node tools/about.cjs",
     "picture": "node tools/picture.cjs",
     "fonts": "node tools/fonts.cjs",
     "three": "node tools/three.cjs"

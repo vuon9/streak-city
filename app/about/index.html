@@ -6,7 +6,7 @@
 *{touch-action:auto}html{scroll-padding-top:16px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body,button,.button{font-family:var(--text,"Zen Kaku Gothic New"),system-ui,sans-serif}h1,h2,h3{font-family:var(--title,"Dela Gothic One"),system-ui,sans-serif;font-weight:var(--weight,400);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:0}h1{font-size:clamp(30px,min(4.6vw,6.2svh),56px)}h2{font-size:clamp(28px,3.6vw,44px)}h3{font-size:24px}p{max-width:64ch}a{color:var(--accent)}
 #hero{position:relative;height:min(860px,88svh);min-height:480px;overflow:hidden;background:linear-gradient(var(--sky),var(--haze) 72%)}#city{position:absolute;inset:0}#city canvas{touch-action:pan-y!important}
-#hero header{position:absolute;left:max(16px,4vw);top:clamp(16px,3vw,34px);max-width:min(820px,calc(100% - 32px));pointer-events:none;transition:opacity .25s}#hero header p{margin-top:8px;max-width:none;text-wrap:balance}#hero.near header{opacity:0}#hero .pins a::after{content:none}
+#hero header{position:absolute;left:max(16px,4vw);top:clamp(16px,3vw,34px);max-width:calc(100% - 32px);pointer-events:none;transition:opacity .25s}#hero header p{margin-top:8px;max-width:none;text-wrap:balance}#hero.near header{opacity:0}#hero .pins a::after{content:none}
 #hero .float{position:absolute;inset:auto max(16px,4vw) 20px;pointer-events:none}#hero .float>*{pointer-events:auto}#back{margin-left:auto}#hero .float .button.main{min-height:52px;font-size:16px;background:var(--accent);color:var(--on-accent);box-shadow:var(--lift)}
 section{padding:clamp(44px,6vw,84px) max(16px,4vw,calc((100vw - 1240px)/2))}section:nth-of-type(even){background:var(--panel)}.lead{margin-top:14px;font-size:18px;color:var(--soft)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px;margin-top:30px}.two p{margin-top:6px}
@@ -31,7 +31,7 @@ const id = location.hash.slice(1), home = `../${location.search}#${id}`;
 let A; try { A = (await import(`./${id}.js`)).default; } catch { location.replace(home); await new Promise(() => {}); }   // a city without this page
 const root = document.documentElement, RAD = Math.PI / 180, two = (list) => `<div class="two${list.length > 3 ? ' four' : ''}">${list.map(([h, t]) => `<div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`;
 if (A.title) { root.style.setProperty('--title', A.title); root.style.setProperty('--text', A.text); root.style.setProperty('--weight', 700); } if (A.accent) document.head.insertAdjacentHTML('beforeend', `<style>:root{--accent:${A.accent[0]}}:root.night{--accent:${A.accent[1]}}</style>`);
-$('head').textContent = A.head; $('intro').textContent = A.intro; $('time').innerHTML = choice('time'); $('back').href = home;
+$('head').textContent = A.head; $('intro').textContent = `${A.intro} Turn it, or tap a pin to read about a place.`; $('time').innerHTML = choice('time'); $('back').href = home;
 // the camera of page.js wants radians, measured from straight above
 const shot = ({ t, r, up, turn }) => ({ t, r, up: (90 - up) * RAD, turn: turn * RAD });
 const stale = new Set(), seen = new Set(); let due = false;
@@ -43,16 +43,16 @@ function take() {
 }
 function soon() { if (!due) { due = true; requestAnimationFrame(take); } }
 const near = new IntersectionObserver((all) => { for (const { target, isIntersecting } of all) seen[isIntersecting ? 'add' : 'delete'](target); soon(); }, { rootMargin: '400px' });
-const again = () => { for (const el of document.querySelectorAll('[data-shot]')) stale.add(el); for (const [i, el] of ['towers', 'parks'].entries()) { $(el).innerHTML = guideTo(!!i); $(el).querySelectorAll('li').forEach((li, k) => li.insertAdjacentHTML('beforeend', `<p>${A.low.models[KINDS[i][k]]}</p>`)); } soon(); }, KINDS = [['house', 'shop', 'office', 'round', 'twin', 'cocoon', 'sky', 'streak'], ['tree', 'meadow', 'garden', 'pond']];
+const again = () => { for (const el of document.querySelectorAll('[data-shot]')) stale.add(el); for (const [i, el] of ['towers', 'parks'].entries()) { $(el).innerHTML = guideTo(!!i); $(el).querySelectorAll('li').forEach((li, k) => li.insertAdjacentHTML('beforeend', `<p>${A.homes.models[KINDS[i][k]] ?? SAME[KINDS[i][k]] ?? S.theme.quietLine}</p>`)); } soon(); }, SAME = { streak: 'Busy days in a row stand side by side as one.', meadow: 'A few quiet days in a row share one park.', garden: 'Flower beds and benches on a small lawn.', pond: 'A pond under big trees, with a small pavilion.' }, KINDS = [['house', 'shop', 'office', 'round', 'twin', 'cocoon', 'sky', 'streak'], ['tree', 'meadow', 'garden', 'pond']];
 let built = false;
 open({
   built() {
-    const T = S.theme, name = (p) => p.name ?? p.of, pin = (p) => T.places.find((q) => q.name === p.of); document.title = `About ${T.city} | Streak City`; $('back').textContent = S.who ? `Back to ${S.who}'s ${T.city}` : `Build my year in ${T.city}`; if (built) return; built = true;
-    document.querySelector('main').innerHTML = `<section><h2>${A.walk.title}</h2><p class="lead">${A.walk.lead}</p>${two(A.walk.notes)}</section>
+    const T = S.theme, city = A.name ?? T.city, name = (p) => p.name ?? p.of, pin = (p) => T.places.find((q) => q.name === p.of); document.title = `About ${T.city} | Streak City`; $('back').textContent = S.who ? `Back to ${S.who}'s ${T.city}` : `Build my year in ${T.city}`; if (built) return; built = true;
+    document.querySelector('main').innerHTML = `<section><h2>${A.walk.title}</h2><p class="lead">${A.walk.lead}</p>${two([['What is real', A.walk.real], ['What is squeezed', A.walk.squeezed]])}</section>
 <section><h2>${T.places.length} places to know</h2><div id="places">${A.places.map((p, i) => `<article id="place-${i}"${p.full ? ' class="full"' : p.wide ? ' class="wide"' : ''}><div class="shot" data-shot="${i}" role="img" aria-label="${name(p)} in the 3D city"></div><h3>${name(p)}</h3><small>${p.local}</small><p>${p.text}</p><nav aria-label="${name(p)}"><button type="button" data-go="${i}">See it in the city</button>${pin(p) ? `<a href="${mapLink(pin(p), T.city)}" target="_blank" rel="noopener" data-track="open_map">Google Maps</a>` : ''}${p.link ? `<a href="${p.link}" target="_blank" rel="noopener">Read more</a>` : ''}</nav></article>`).join('')}</div></section>
-<section><h2>${A.low.title}</h2><p class="lead">${A.low.lead}</p>${two(A.low.notes)}<div class="models" id="towers"></div><div class="models" id="parks"></div></section>
-<section><h2>${A.moves.title}</h2>${two(A.moves.list)}</section>
-<section><h2>${A.year.title}</h2><p class="lead">${A.year.lead}</p><div id="year">${A.year.months.map((t, m) => `<div style="background:${T.monthColors[m]};color:${T.darkText.includes(m) ? '#1c1033' : '#fff'}"><b>${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</b>${t}</div>`).join('')}</div></section>
+<section><h2>${A.homes.title}</h2><p class="lead">${A.homes.lead}</p>${A.homes.notes ? two(A.homes.notes) : ''}<div class="models" id="towers"></div><div class="models" id="parks"></div></section>
+<section><h2>What moves and what glows</h2>${two(A.moves)}</section>
+<section><h2>A year in the colours of ${city}</h2><p class="lead">Choose "Colours by month" in the city, and every month takes the colour of what ${city} looks like then.</p><div id="year">${A.year.map((t, m) => `<div style="background:${T.monthColors[m]};color:${T.darkText.includes(m) ? '#1c1033' : '#fff'}"><b>${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</b>${t}</div>`).join('')}</div></section>
 <section id="end"><h2>${T.secrets.length} stories are hidden in the city</h2><p class="lead">They are about its history, its food and what its people are proud of. Walk, swim or fly to find them.</p><a class="button main" href="${home}" data-track="about_walk">Go to the city</a></section>`;
     for (const el of document.querySelectorAll('[data-shot]')) near.observe(el);
     const pins = document.querySelector('.pins'); pins.setAttribute('aria-label', 'Places in the city');

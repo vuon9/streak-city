@@ -1,0 +1,26 @@
+// The About page of Ban Me Thuot, see hue.js for how it works.
+export default {
+  fontUrl: 'https://fonts.googleapis.com/css2?family=Phudu:wght@700&family=Be+Vietnam+Pro:wght@500&family=Be+Vietnam+Pro:wght@700&display=swap', title: 'Phudu', text: '"Be Vietnam Pro"',
+  head: 'Ban Me Thuot, red earth and coffee', intro: 'The city of the Central Highlands, built from commits.',
+  walk: {
+    title: 'One walk through the coffee country',
+    lead: 'The Victory Monument stands on the left, and two elephants walk past the longhouses behind it. On the right are the curved halls of the coffee museum and the gate of Khải Đoan Pagoda. Coffee grows in rows on the red earth all around. Dray Nur falls over dark basalt behind the river, one volcano opens its crater in front, and more of them stand on the horizon.',
+    real: 'The bow of the monument, the roofs of the longhouses that lean out at both ends, the curves of the museum and the basalt columns at the falls. The shapes are simplified.',
+    squeezed: 'Distances. The falls are about 25 km south of the city, and the volcano is farther away, near the Krông Nô river. Here you can walk to both.',
+  },
+  places: [
+    { of: 'Victory Monument', local: 'Tượng đài Chiến thắng', text: 'Six big roads meet around it. The arch is the bow of the people of the highlands, and figures stand on the column between its arms. The tank is a copy of number 980, the first one that rolled into the city on 10 March 1975.', link: 'https://localvietnam.com/dak-lak/buon-ma-thuot-victory-monument/', shot: { t: [-27.8, 7, 4.6], r: 37, up: 14, turn: -24 } },
+    { of: 'Ede longhouses, Ako Dhong', local: 'Buôn Ako Dhông', text: 'The village began in 1956 with three longhouses for ten families. They stand on stilts and are made of wood and bamboo. The name means the head of the valley, where the stream begins.', link: 'https://vietnamnews.vn/travel/569803/ako-dhong-village-in-the-city.html', shot: { t: [-28.4, 1.6, -8], r: 22, up: 17, turn: -58 } },
+    { of: 'World Coffee Museum', local: 'Bảo tàng Thế giới Cà phê', text: 'Long halls that sink in the middle and rise to tall glass ends. Inside, coffee is told as three cultures: Ottoman, Roman and Zen. Many pieces came from a coffee museum in Germany.', link: 'https://en.wikipedia.org/wiki/The_World_Coffee_Museum', shot: { t: [27.5, 3.2, -8.4], r: 25, up: 18, turn: 34 } },
+    { of: 'Khai Doan Pagoda', local: 'Chùa Sắc tứ Khải Đoan', text: 'The mother of the last emperor, Bảo Đại, had it built from 1951 to 1953. The name joins two people: emperor Khải Định and his wife Đoan Huy. The front of the hall is a highland longhouse, the back is Huế.', link: 'https://vietnamnet.vn/ngoi-chua-duoc-phong-sac-tu-cuoi-cung-o-viet-nam-noi-tieng-nhat-tay-nguyen-2124887.html', shot: { t: [28.2, 2.3, 5.6], r: 18, up: 16, turn: 20 } },
+    { of: 'Dray Nur Waterfall', local: 'Thác Dray Nur', text: 'A curtain of water, 30 m high and 250 m long. It is the largest of the three falls on this river, and there is a cave of more than 3,000 square metres.', link: 'https://vietnamnet.vn/en/dray-nur-waterfall-symbol-of-beauty-in-the-central-highlands-E136821.html', shot: { t: [6, 2, -48], r: 44, up: 14, turn: 14 }, wide: true },
+    { of: 'Chu B’luk Volcano', local: 'Núi lửa Chư B\'Luk, 593 m', text: 'A cone with an open crater, and tunnels of old lava all around it. Cave C1 is about 300 m long, with light that falls in from above. A guide can take you there.', link: 'https://vietnamtourism.vn/en/index.php/news/items/9423', shot: { t: [-35, 1.4, 22.5], r: 20, up: 24, turn: 24 } },
+    { of: 'Cu H’lam Hill', local: 'Đồi Cư H\'Lăm', text: 'A forest about 10 km from the centre that the Ê Đê people keep as sacred. It has thousands of old and precious trees.', link: 'https://vietnamnet.vn/en/the-primeval-forest-in-the-middle-of-the-city-E49370.html', shot: { t: [2, 10, -10], r: 58, up: 7, turn: -4 }, wide: true },
+  ],
+  homes: {
+    title: 'More commits, more floors', lead: 'A quiet day is a coffee bush in white blossom or a low house with a garden. Then come coffee houses with plants on every balcony and hotels with tin roofs. The biggest two towers are partly invented: their woven bands and pitched roof come from the cloth and the longhouses of the highlands.',
+    models: { house: 'A tin roof, a porch and coffee in the garden.', shop: 'Open below, wooden slats and plants above.', office: 'A family hotel with a roof over the terrace.', round: 'White, with a stair tower in earth red.', twin: 'Two blocks of flats over shared shops.', cocoon: 'Stone fins and bands like woven cloth.', sky: 'A hotel with a bar under a longhouse roof.' },
+  },
+  moves: [['On the streets', 'Scooters, cars and vans, and people with conical hats. There is no train, so the ring road is busy too.'], ['In the land around', 'The falls pour into the river, and coffee cherries dry on trays in a farm yard.'], ['At the corners', 'Avocados and durians, under very tall old trees.'], ['After dark', 'Windows and coffee signs glow warm, and mist hangs over the falls.']],
+  year: ['Dry season sky', 'Wild sunflowers', 'Coffee blossom', 'New pepper', 'Avocados', 'First rain', 'Forest', 'Waterfall', 'Red earth', 'Ripe rice', 'Coffee cherries', 'Roasted beans'],
+};

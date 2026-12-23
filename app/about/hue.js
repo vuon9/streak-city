@@ -3,11 +3,12 @@
 export default {
   fontUrl: 'https://fonts.googleapis.com/css2?family=Phudu:wght@700&family=Be+Vietnam+Pro:wght@500&family=Be+Vietnam+Pro:wght@700&display=swap', title: 'Phudu', text: '"Be Vietnam Pro"',
   accent: ['#5b3a96', '#c0a6f5'],
-  head: 'Huế, on both banks of the Perfume River', intro: 'The old capital of Vietnam, built from commits. Turn it, or tap a pin to read about a place.',
+  name: 'Huế', head: 'Huế, on both banks of the Perfume River', intro: 'The old capital of Vietnam, built from commits.',
   walk: {
     title: 'One walk through the whole of Huế',
     lead: 'The river runs along the front. On its north bank stands the Imperial City, whole and in its real order: Flag Tower, Ngo Mon Gate, the throne hall and Kien Trung Palace. Truong Tien Bridge crosses to the south bank with its French villas and schools. Thien Mu Pagoda looks over the water from its own hill, the royal tombs stand among pine trees, and flat Ngu Binh Mountain closes the view.',
-    notes: [['What is real', 'The number of roofs, storeys and arches, and the order of the palaces from south to north. The shapes are simplified.'], ['What is squeezed', 'Distances and sides. The tombs are kilometres out of town, Thien Mu is really up the river to the west, Ngu Binh is south of the river, and Thanh Toan Bridge stands in a village outside the city.']],
+    real: 'The number of roofs, storeys and arches, and the order of the palaces from south to north. The shapes are simplified.',
+    squeezed: 'Distances and sides. The tombs are kilometres out of town, Thien Mu is really up the river to the west, Ngu Binh is south of the river, and Thanh Toan Bridge stands in a village outside the city.',
   },
   places: [
     { of: 'Ngo Mon Gate', local: 'Ngọ Môn, 1833', text: 'The south gate of the Imperial City is a U of stone with five ways through. Nine roofs stand on top. Only the middle one is yellow, and only the emperor used the gate below it.', link: 'https://wikiwand.com/vi/Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)', shot: { t: [41, 2, 5], r: 27, up: 17, turn: 24 } },
@@ -28,14 +29,13 @@ export default {
     { of: 'Ngu Binh Mountain', local: 'Núi Ngự Bình', text: 'Only 105 m high, with a flat top and a small hill on each side. In the model it stands alone on the horizon.', link: 'https://en.wikipedia.org/wiki/Mount_Ng%E1%BB%B1_B%C3%ACnh', shot: { t: [4, 9, -10], r: 60, up: 7, turn: 0 }, wide: true },
     { name: 'Con Hen islet', local: 'Cồn Hến', text: 'Corn, areca palms and three tiled roofs in the middle of the river. Dragon boats and small wooden boats sail around it.', shot: { t: [25.6, 0.4, 26], r: 25, up: 22, turn: 16 }, full: true },
   ],
-  low: {
+  homes: {
     title: 'More commits, more roofs', lead: 'No house here has more than five floors. Low is the point of Huế: the pagoda, the flag and the cathedral stay above the roofs. So a day with many commits earns more roofs, courts, gardens and light instead of height. The biggest days get green tiles. Yellow tiles stay with the emperor.',
     notes: [['A real rule', 'Inside the old Citadel a building may be 11 m high at most. <a href="https://caselaw.vn/van-ban-phap-luat/314188-quyet-dinh-1271-qd-ubnd-nam-2017-quy-dinh-quan-ly-xay-dung-theo-do-an-dieu-chinh-quy-hoach-chung-thanh-pho-hue-den-nam-2030-va-tam-nhin-den-nam-2050-do-tinh-thua-thien-hue-ban-hanh" target="_blank" rel="noopener">City rules of 2017</a>'], ['And a bit of freedom', 'Parts of the south bank do have towers. This model shows the low Huế that the rule protects.']],
     models: { house: 'The old wooden house of Huế, under one wide roof.', shop: 'French shutters over an open shop.', office: 'Two floors behind white columns.', round: 'A round corner with a small green dome.', twin: 'Two wings around a pool.', cocoon: 'White columns and three green roofs.', sky: 'Five floors with gardens on top.', streak: 'Busy days in a row stand side by side as one.', tree: 'Bare branches full of pink-violet flowers.', meadow: 'Clipped tea hedges and a flame tree.', garden: 'A hedge, a gate and a house: a whole nhà vườn.', pond: 'A red pavilion over lotus.' },
   },
-  moves: {
-    title: 'What moves and what glows',
-    list: [['On the streets', 'Scooters most of all, then bicycles, cyclos and a few buses. Many people wear a conical hat.'], ['On the river', 'Two dragon boats and two small wooden boats sail between the bridge and the pagoda.'], ['At the corners', 'A pot of bún bò with low stools around it, a rack of conical hats, bamboo and tea hedges.'], ['After dark', 'Palace halls and windows shine warm, the bridge lights up in colours, and lotus lanterns float on the river.']],
-  },
-  year: { title: 'A year in the colours of Huế', lead: 'Choose "Colours by month" in the city, and every month takes the colour of what Huế looks like then.', months: ['Apricot blossom', 'Young tea hedges', 'Ngô đồng flowers', 'Violet áo dài', 'Golden shower trees', 'Lotus', 'Flame trees', 'The Perfume River', 'Royal violet', 'First long rain', 'Winter mist', 'Green pines'] },
+  moves: [
+    ['On the streets', 'Scooters most of all, then bicycles, cyclos and a few buses. Many people wear a conical hat.'], ['On the river', 'Two dragon boats and two small wooden boats sail between the bridge and the pagoda.'], ['At the corners', 'A pot of bún bò with low stools around it, a rack of conical hats, bamboo and tea hedges.'], ['After dark', 'Palace halls and windows shine warm, the bridge lights up in colours, and lotus lanterns float on the river.'],
+  ],
+  year: ['Apricot blossom', 'Young tea hedges', 'Ngô đồng flowers', 'Violet áo dài', 'Golden shower trees', 'Lotus', 'Flame trees', 'The Perfume River', 'Royal violet', 'First long rain', 'Winter mist', 'Green pines'],
 };

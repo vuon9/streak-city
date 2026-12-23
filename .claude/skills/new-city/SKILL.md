@@ -13,7 +13,8 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field. For the variety of `more` and `kerb`, read the city nearest in kind: `bangkok.js` and `singapore.js` for the tropics, `kyoto.js` for old wooden streets, `new-york.js` for brick and glass, `los-angeles.js` and `miami.js` for palms and a beach.
 4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters), `area` (one of `AREAS`) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
 5. **Run `npm install`, then `npm run fonts`** if the city uses a new font or new characters.
-6. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture, and follow every street and bridge with your eyes to both ends.
+6. **Write its About page**, `app/about/<id>.js`, once the landmarks stand still. See "The About page" below.
+7. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture, and follow every street and bridge with your eyes to both ends.
 
 ## Rules that make it good
 
@@ -104,6 +105,21 @@ Only in `landmarks` and `trees`:
 - `water(material, { flow: [x, z], scale, fall })`: makes any material move like water. `fall: 1` is a waterfall. The person who walks swims in everything drawn with it, at any height, and stands on everything else: draw every lake, pond and pool with `water` or `pool`, never as a blue plate.
 - `sail([[x, z], [x, z]], speed, () => { ... })`: a boat, drawn at 0,0 with its bow towards +x and the water at y = -1.2. It turns back before the edge by itself. `bob(mesh)` rocks something that stays.
 
+## The About page
+
+The "i" beside the title opens a page that explains the city. `app/about/index.html` is shared; the city only has `app/about/<id>.js` and `about: true` on its line in `themes/index.js`. Copy `app/about/kyoto.js` and change every field.
+
+- `head`, `intro`: the title and one short line that ends in "built from commits."
+- `walk`: `lead` walks through the block as you see it from the front, `real` says what is true to the original, `squeezed` says honestly what is not (distances, sides, order).
+- `places`: one for every pin. `of` is the name of the pin, `local` the name in the local language, a year or a height, `link` the page where you read the facts, `shot` where the picture is taken from.
+- `homes`: `lead` and one line for each model (`house`, `shop`, `office`, `round`, `twin`, `cocoon`, `sky`, and `garden`, `pond`, `meadow` if they are special). `moves`: four pairs, the last one is "After dark". `year`: twelve names for `monthColors`.
+- **Facts are checked.** Open the page behind `link` and read it before you write a number, a year or a name. If the page does not say it, leave it out.
+- **No spoilers.** Do not tell any of the 12 `secrets`. People find them by playing.
+- **Simple words, short sentences.** The city is what matters, not the code. Say nothing that is only true on a map: describe what stands in this block.
+- **Pictures.** Before the file exists, `npm run about -- <id>` puts every pin from 4 directions on one sheet, with the `shot` to copy. Pick the direction where nothing stands in front, then run it again to see the page's own pictures. A tall tower needs a larger `r`, a place on the horizon `t: [0, 10, -10]`, `r: 58`, `up: 7`. Some bridges look best from behind (`turn` near 150).
+- **Full rows.** The page has 3 columns: a normal place fills 1, `wide: true` 2, `full: true` 3. Put them in an order that leaves no gap.
+- Run `npm run fonts` afterwards, then `npm run check -- <id>`: every pin must have a text, and nothing may be wider than the screen.
+
 ## Done means
 
 - `npm run check -- <id>` says "No problems" and you looked at all 12 pictures, day and night, skyline and above, at each height.
@@ -112,5 +128,6 @@ Only in `landmarks` and `trees`:
 - You turned the city all the way around: every landmark stands on the ground, none floats, none is hidden from everywhere.
 - You zoomed in to the street, by day and by night: no black faces, nothing hangs in the air, and neighbouring days look different.
 - Every pin sits on its landmark, none hides behind the title, and the search text finds the right place on Google Maps.
+- The About page has a text and a clear picture for every pin, and every fact is on the page it links to.
 - The flat picture shows the same landmarks and its title is readable.
 - The city differs from every other city at first glance.
