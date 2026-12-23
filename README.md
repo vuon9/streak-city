@@ -6,7 +6,7 @@ I wanted something that lets people praise two things at once: their place, and 
 
 ### [Build your city](https://vuon9.github.io/streak-city/)
 
-![Da Nang at night, turning slowly: a year of commits as towers, with the Dragon Bridge breathing fire behind them](images/da-nang.webp)
+[![Da Nang at night, turning slowly: a year of commits as towers, with the Dragon Bridge breathing fire behind them](images/da-nang.webp)](https://vuon9.github.io/streak-city/#da-nang)
 
 ## How a year becomes a city
 

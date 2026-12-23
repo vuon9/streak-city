@@ -1,7 +1,7 @@
 // The page: the chosen person, city and look, the 3D city, the facts of the year, the camera and the README setup.
 import { sampleYear, yearFrom, today, MONTHS, MODELS, modelFor } from './data.js';
 import { cachedCommits, isLogin } from './github.js';
-import { built, skylineSVG } from './skyline.js';
+import { GITHUB, PILL, REPO, madeBy, skylineSVG } from './skyline.js';
 import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
 const root = document.documentElement, ask = new URLSearchParams(location.search), thisYear = +today().slice(0, 4), FIRST = 2008;   // GitHub opened in 2008
@@ -88,8 +88,9 @@ export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.t
 const from = (tilt, w) => [((TURN[S.now.side] + tilt) * Math.PI) / 180, S.now.zoom === 'closer', w, Math.round(w * 3 / 7)];
 const shot = (tilt = 0, w = 1680) => titled(S.city.capture(...from(tilt, w)), w);   // the 3D picture for the README; tilt: a few degrees more, for the sway
 function titled(c, w) {
-  const g = c.getContext('2d'); g.scale(w / 1680, w / 1680); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(built(facts().total), 48, 82);
-  g.textAlign = 'right'; g.fillText(S.theme.city, 1632, 82); g.textAlign = 'left'; g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`${S.who || 'A made-up year'}, ${S.year[0].iso.slice(0, 4)}`, 48, 124); return c;
+  const g = c.getContext('2d'), small = (px) => `700 ${px}px "Zen Kaku Gothic New",sans-serif`, [ink, pill] = PILL[S.now.time]; g.scale(w / 1680, w / 1680); g.fillStyle = ink;
+  g.font = '68px "Dela Gothic One",sans-serif'; g.fillText(S.theme.city, 48, 96); g.font = small(30); g.fillText(madeBy(facts().total, S.who, S.year[0].iso.slice(0, 4)), 50, 142);
+  g.font = small(28); g.fillStyle = pill; g.beginPath(); g.roundRect(48, 612, g.measureText(REPO).width + 88, 64, 32); g.fill(); g.fillStyle = ink; g.fillText(REPO, 112, 654); g.translate(70, 628); g.scale(2, 2); g.fill(new Path2D(GITHUB)); return c;   // the badge
 }
 export const picture = () => shot().toDataURL('image/webp', 0.9);
 const tilt = (k) => -4 * Math.cos((Math.PI * k) / 40);      // the sway is 80 pictures, 4 degrees to each side; the way back uses the pictures of the way there, 40 to 0
@@ -103,16 +104,16 @@ function live(first, end, w = 1000) {
 }
 window.cityLive = Object.assign(live, LIVE);
 window.citySway = (k) => shot(tilt(k), 1000).toDataURL('image/webp', 0.7);
-window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who || 'A made-up year', S.theme, S.now.colors, S.now.names) });
+window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who, S.theme, S.now.colors, S.now.names) });
 const asImage = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
-export const flat = (theme = S.theme) => asImage(skylineSVG(S.year, S.now.time, S.who || 'A made-up year', theme, S.now.colors, S.now.names));
+export const flat = (theme = S.theme) => asImage(skylineSVG(S.year, S.now.time, S.who, theme, S.now.colors, S.now.names));
 const land = new Intl.DisplayNames('en', { type: 'region' }), plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 // The same year in every city; click one to move there. A card loads its city only when it is seen. The cards stay, and a picture is drawn again only when it would look different.
 const sets = new Map();
 export function postcards(el, words = '') {
   const now = [S.year, S.now.time, S.now.colors], was = sets.get(el); if (was && now.every((v, i) => v === was.now[i])) return;
   was?.seen.disconnect(); const seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
-    seen.unobserve(target); const theme = await loadTheme(target.dataset.set.slice(5)), svg = skylineSVG(S.year, S.now.time, '', theme, S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, '')
+    seen.unobserve(target); const theme = await loadTheme(target.dataset.set.slice(5)), svg = skylineSVG(S.year, S.now.time, '', theme, S.now.colors, 'off').replace(/<g class="[tw]".*?<\/g>/g, '')
       .replace('viewBox="0 0 840 300" width="840" height="300"', 'viewBox="20 -110 800 390" width="800" height="390"').replace('<rect width="840" height="300" rx="12"/>', '<path d="M0-110h840v410H0z"/>').replace('d="M0 0h840v300H0z"', 'd="M0-110h840v410H0z"');   // more sky, for the name of the city
     target.firstChild.src = asImage(svg); target.lastChild.style.color = theme.flat.look[S.now.time].ink;
   }), { root: el.parentElement, rootMargin: '300px' }); sets.set(el, { now, seen });
@@ -136,7 +137,7 @@ export function fly(to, ms) {
 }
 
 /* ---------- the README ---------- */
-const REPO = 'vuon9/streak-city'; let profile = null, kind = 'skyline', sent = false, timer = 0;
+let profile = null, kind = 'skyline', sent = false, timer = 0;
 const get = (path) => fetch(`https://api.github.com/${path}`).then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(r.status)));
 async function person() {                                    // the public profile and whether its README repository exists; asked once per name
   if (profile?.name === S.who) return profile; const name = S.who; if (!name) return { name };
@@ -154,7 +155,7 @@ export async function readme() {
   for (const el of document.querySelectorAll('.profile')) {
     if (!el.firstChild) el.innerHTML = '<aside><span class="face"></span><b></b><i></i><p></p></aside><div class="paper"><small></small><div class="slot"></div><div class="lines"><s></s><s></s><s></s></div></div>';
     const q = (s) => el.querySelector(s); q('.face').innerHTML = p.user?.avatar_url ? `<img src="${esc(p.user.avatar_url)}" alt="" width="260" height="260">` : ''; q('aside b').textContent = p.user?.name || name; q('aside i').textContent = name; q('aside p').textContent = p.user?.bio ?? ''; q('small').textContent = `${name} / README.md`;
-    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README">`; if (kind !== 'flat' && !still) ({ sway, live: alive })[S.now.motion]?.(q('.slot'));
+    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README"><p>Walk around my ${S.theme.city} · Build your own city</p>`; if (kind !== 'flat' && !still) ({ sway, live: alive })[S.now.motion]?.(q('.slot'));
   }
 }
 // The preview moves like the picture on GitHub will.

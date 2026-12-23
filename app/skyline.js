@@ -9,7 +9,10 @@ function traffic({ bus, taxi, scooter }, mode) {             // for a city witho
   const ride = (x, c) => `${wheels(x + 2, x + 11)}<path fill="${c}" d="M${x} 7l2-2.500h5l1 1.500h1.500l-.5-4.500h1.800l1.200 6h-3l-1 1h-5z"/><path fill="#e9edf0" d="M${x + 3.5} 4.500l.5-5h3l1 2.200 2.500.8-.4 1.300-3.100-.6v1.300z"/><circle cx="${x + 5.8}" cy="-2" r="1.900" fill="${c}"/>${lamp(x + 11.5, 3.5)}`;
   const s = (i) => scooter[i % scooter.length]; return ride(0, s(0)) + ride(16, s(1)) + small(34, taxi[0]) + ride(61, s(2)) + big(80, bus[0]) + ride(120, s(3)) + ride(135, s(4)) + small(154, taxi[1]);
 }
-export const built = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'commit' : 'commits'} built this city`;   // the title of the pictures
+// The words on both pictures, under the name of the city. who is empty for the made-up year.
+export const madeBy = (n, who, year) => `${n.toLocaleString('en-US')} ${n === 1 ? 'commit' : 'commits'} ${who ? `by ${who} in ${year}` : 'in a made-up year'}`;
+export const PILL = { day: ['#10283c', 'rgb(255 255 255/.88)'], night: ['#eef4ff', 'rgb(238 244 255/.2)'] };   // the badge with the repository: ink and ground
+export const REPO = 'vuon9/streak-city', GITHUB = 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z';   // GITHUB: its mark, 16 wide
 export function skylineSVG(days, mode, who, theme, colors = 'original', names = 'street') {
   const YEAR = days[0].iso.slice(0, 4), T = theme.flat, c = T.look[mode], MONTH_COLORS = theme.monthColors, W = 840, H = 300, G = 258, r = (v) => +v.toFixed(1);
   const weeks = [];
@@ -51,5 +54,5 @@ export function skylineSVG(days, mode, who, theme, colors = 'original', names = 
 <path fill="${c.far}" d="${far}"/>
 ${T.landmarks(c, mode, G)}${walls}<path fill="${c.dim}" d="${dim}"/><path fill="${colors === 'month' && mode === 'day' ? '#20384f' : c.win}" d="${lit}"/>${extra}
 <path fill="${c.ground}" d="M0 ${G}h${W}v${H - G}H0z"/><g class="t">${line}</g>${labels}
-<text x="22" y="38" style="font-size:22px;font-weight:700;fill:${c.ink}">${built(total)}</text><text x="22" y="57" style="font-size:12px;font-weight:500;fill:${c.ink}">${who}, ${YEAR}</text><text x="818" y="38" text-anchor="end" style="font-size:22px;font-weight:700;fill:${c.ink}">${theme.city}</text></g></svg>`;
+<g class="w" fill="${c.ink}"><text x="22" y="44" style="font-size:30px;font-weight:700;fill:inherit">${theme.city}</text><text x="23" y="65" style="font-size:14px;fill:inherit">${madeBy(total, who, YEAR)}</text><rect x="658" y="22" width="160" height="30" rx="15" fill="${PILL[mode][1]}"/><path fill="${PILL[mode][0]}" transform="translate(670 29)" d="${GITHUB}"/><text x="693" y="41.500" textLength="112" style="font-size:13px;fill:${PILL[mode][0]}">${REPO}</text></g></g></svg>`;
 }
