@@ -1,5 +1,5 @@
 // Opens every city in every way and tries difficult users: npm run check. One city only: npm run check -- hanoi. Only the users: npm run check -- users. Only the walk: npm run check -- walk. Only the panel on a phone: npm run check -- panel. Only the card to request a city: npm run check -- request
-const fs = require('fs'), path = require('path'), open = require('./browser.cjs'), out = path.join(__dirname, '..', 'shots'), only = process.argv[2];
+const fs = require('fs'), path = require('path'), open = require('./browser.cjs'), flicker = require('./flicker.cjs'), out = path.join(__dirname, '..', 'shots'), only = process.argv[2];
 const problems = [], shots = [];
 (async () => {
   const { browser, base, close } = await open(); fs.mkdirSync(out, { recursive: true });
@@ -17,6 +17,7 @@ const problems = [], shots = [];
     for (const h of ['tall', 'medium', 'low']) { await click(p, `height:${h}`); for (const t of ['day', 'night']) for (const v of ['skyline', 'above']) { await click(p, `time:${t}`, `view:${v}`); const f = `${id}-${v}-${t}-${h}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 80 }); shots.push(f); } }
     const { city } = CITIES.find((c) => c.id === id); const title = await p.textContent('#title'); if (!title.endsWith(` in ${city}`)) bad(`its theme does not load, the page shows "${title}"`);
     const maps = await p.$$eval('.pins a', (all) => all.map((a) => a.href)); if (!maps.length || maps.some((h) => !h.startsWith('https://www.google.com/maps/search/?api=1&query='))) bad('its places have no link to Google Maps');
+    await click(p, 'height:medium'); const fight = await flicker(p); if (fight.pixels > 100) { const f = `${id}-flicker.jpg`; fs.writeFileSync(path.join(out, f), Buffer.from(fight.picture.split(',')[1], 'base64')); shots.push(f); bad(`surfaces in the same place flicker (${fight.pixels} pixels, pink in ${f}), at ${fight.places.join('; ')}`); }
     await p.click('#walk'); if (!await p.evaluate(() => cityReady.street.foot)) bad('nobody can walk there');
     await c.close(); console.log(`${id}: 12 pictures, ${maps.length} places`);
   };

@@ -3,6 +3,7 @@ import { MONTHS, MODELS, modelFor } from './data.js';
 import { street as streetLife } from './street.js';
 import { BOTTOM, planes, soil } from './block.js';
 import { decorate } from './life.js';
+import { layers } from './layers.js';
 import { pins } from './pins.js';
 
 const CELL = 1.2, DW = 7 * CELL, DD = 6 * CELL, ROAD = 1.9, PER_COMMIT = 0.5;
@@ -299,7 +300,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const afloat = [], foam = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, depthWrite: false });
   function sail(path, speed, draw, level = -1.2) {
     const keep = [wall, solid, sign, glow], o = new THREE.Group(); o.userData.soft = true;
-    [wall, solid, sign, glow] = [new Buf(), new Buf(), new Buf(), new Buf()]; parent = o; draw(); [[wall, mat.wall], [solid, mat.solid], [sign, mat.sign], [glow, mat.glow]].forEach(([b, m]) => { if (b.p.length) o.add(b.mesh(m)); }); [wall, solid, sign, glow] = keep; parent = scene; o.traverse((q) => { q.castShadow = false; });
+    [wall, solid, sign, glow] = [new Buf(), new Buf(), new Buf(), new Buf()]; parent = o; draw(); solid.plain = glow.plain = true; layers([wall, solid, sign, glow]); [[wall, mat.wall], [solid, mat.solid], [sign, mat.sign], [glow, mat.glow]].forEach(([b, m]) => { if (b.p.length) o.add(b.mesh(m)); }); [wall, solid, sign, glow] = keep; parent = scene; o.traverse((q) => { q.castShadow = false; });
     if (level === -1.2) { const b = new THREE.Box3().setFromObject(o), l = b.min.x, w = (b.max.z - b.min.z) * 0.5, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 1].flatMap((q) => [l + (b.max.x - l) * 0.7, -1.09, q * w * 0.7, l - 4, -1.09, q * (w + 1.1), l - 3, -1.09, q * (w + 0.45)]), 3)); g.setIndex([0, 1, 2, 3, 5, 4, 0, 2, 1, 3, 4, 5]); o.add(new THREE.Mesh(g, foam)); }   // the wake
     let way = path; if (typeof path !== 'function') {          // a boat turns back before the edge of the block, so it is never cut
       const b = new THREE.Box3().setFromObject(o), a = Math.atan2(path[1][1] - path[0][1], path[1][0] - path[0][0]), long = Math.max(-b.min.x, b.max.x), wide = b.max.z, mx = Math.abs(Math.cos(a)) * long + Math.abs(Math.sin(a)) * wide + 0.6, mz = Math.abs(Math.sin(a)) * long + Math.abs(Math.cos(a)) * wide + 0.6;
@@ -335,6 +336,10 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const whole = ([x, , z, s]) => inside(x, z, 0.4 * s);
   mat.pink = std({}); mat.fir = std({}); trees(scene, blossom.filter(whole), mat.pink); trees(scene, firs.filter(whole), mat.fir);
 
+  // no two surfaces in the same place, or they flicker: see layers.js
+  solid.plain = glow.plain = park.plain = pool.plain = true;
+  const flats = scene.children.filter((o) => o.isMesh && !o.isInstancedMesh && !o.material.transparent && (o.geometry.type === 'ExtrudeGeometry' || /^(Shape|Plane|Circle|Ring)Geometry$/.test(o.geometry.type)));
+  layers([wall, solid, sign, glow, park, pool], flats);
   const city = [wall.mesh(mat.wall), solid.mesh(mat.solid), sign.mesh(mat.sign), park.mesh(mat.park), glow.mesh(mat.glow), pool.mesh(mat.pool)]; city[2].castShadow = false; scene.add(...city);
 
   const dotTex = canvas(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,90,70,1)'); r.addColorStop(1, 'rgba(255,60,50,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -493,9 +498,11 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const rides = [...life.rides, ...boats, ...(T.line ? [0, 3, 6, 9, 10, 13, 16, 19].map((i) => ({ kind: 'train', at: (t) => { const p = track.getPointAt(along(i, t)), g = track.getTangentAt(along(i, t)); return { x: p.x, z: p.z, a: Math.atan2(g.x, g.z) }; } })) : [])];
   function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
   const up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
+  // How far the camera is from the block. Nothing is drawn closer than that, so the picture tells surfaces apart that lie close to each other. The shadow under the block counts too.
+  const room = new THREE.Box3(new THREE.Vector3(bl, BOTTOM, bb), new THREE.Vector3(br, Math.max(...outline.map((p) => p.y)) + 4, bf)), free = () => Math.max(1, 0.9 * Math.min(room.distanceToPoint(cam.position), cam.position.y - BOTTOM));
   function draw() {
     const p = foot ? home : cam.position, az = Math.atan2(p.x - ctl.target.x, p.z - ctl.target.z), off = az - VIEWS[side('skyline')][1];
-    eye.quaternion.copy(cam.quaternion).premultiply(spin.setFromAxisAngle(up, (0.2 - az + 0.35 * Math.sin(off)) * (1 - (foot?.k ?? 0)))); const close = cam.near; cam.near = 1; cam.updateProjectionMatrix(); eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrixInverse.copy(cam.projectionMatrixInverse); cam.near = close; cam.updateProjectionMatrix();   // the background turns a little, as far things do; for a person on the street it turns fully
+    eye.quaternion.copy(cam.quaternion).premultiply(spin.setFromAxisAngle(up, (0.2 - az + 0.35 * Math.sin(off)) * (1 - (foot?.k ?? 0)))); const close = foot ? cam.near : free(); cam.near = 1; cam.updateProjectionMatrix(); eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrixInverse.copy(cam.projectionMatrixInverse); cam.near = close; cam.updateProjectionMatrix();   // the background turns a little, as far things do; for a person on the street it turns fully
     renderer.render(sky, eye); renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = true; flags.move();
   }
   let on = false, raf = 0, ready = false, gone = false, once = 0, born = 99, last = 0, slow = 0;

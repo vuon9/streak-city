@@ -28,6 +28,7 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 - **Water moves, boats sail, people walk.** Many parks and trees.
 - **No real logos or brand names**, and no copied artwork or text. Shop signs use invented or everyday words.
 - **The same on every load.** Use `rnd()`, never `Math.random`.
+- **Nothing in the same place twice.** Two surfaces at exactly the same height or depth flicker while the city turns. `app/layers.js` lifts the smaller one for everything drawn with the kit's shapes and for flat `slab` ground. It does not know your own meshes (`add` with another geometry, `InstancedMesh`, glass), so keep those at least 0.01 away from the surface they touch: a roof line 0.01 above the roof, a glass box that starts 0.01 above its base. `npm run check -- <id>` finds what is left and paints it pink in `shots/<id>-flicker.jpg`.
 - **Keep it light.** Most shapes should come from `box`, `block`, `beam`, `solid` and `rounded`, which are merged into a few meshes. Repeated things outside the city are one `InstancedMesh`.
 
 ## The map

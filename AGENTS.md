@@ -15,6 +15,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/github.js`, `app/data.js` | Reads public commits from GitHub's search, and turns them into days |
 | `app/city.js` | The 3D city, the camera and the drawing kit that every city uses |
 | `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles |
+| `app/layers.js` | Lifts the smaller of two surfaces in the same place by a hair, so they do not flicker. `tools/flicker.cjs` checks it |
 | `app/life.js` | Lamps, street trees, the quay, light on the road at night, and birds |
 | `app/pins.js` | The small pins over the famous places, which open Google Maps |
 | `app/parts.js` | Building parts, trees and small things that every theme can use |
