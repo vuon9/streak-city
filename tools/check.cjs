@@ -1,4 +1,4 @@
-// Opens every city in every way and tries difficult users: npm run check. One city only: npm run check -- hanoi. Only the users: npm run check -- users. Only the walk: npm run check -- walk
+// Opens every city in every way and tries difficult users: npm run check. One city only: npm run check -- hanoi. Only the users: npm run check -- users. Only the walk: npm run check -- walk. Only the panel on a phone: npm run check -- panel
 const fs = require('fs'), path = require('path'), open = require('./browser.cjs'), out = path.join(__dirname, '..', 'shots'), only = process.argv[2];
 const problems = [], shots = [];
 (async () => {
@@ -66,6 +66,12 @@ const problems = [], shots = [];
     p.on('pageerror', (e) => bad(e.message)); await p.goto(base); await p.waitForFunction(() => window.cityReady?.ready); await title('Ho Chi Minh City'); await p.click('#earth-open'); await p.waitForTimeout(500); await p.screenshot({ path: path.join(out, 'globe.jpg'), type: 'jpeg', quality: 80 }); shots.push('globe.jpg');
     const b = await p.locator('#globe').boundingBox(); await p.mouse.click(b.x + b.width / 2 - b.height * 0.05, b.y + b.height * 0.457); await title('Bangkok'); await p.waitForFunction(() => !document.getElementById('earth').open, null, { timeout: 20000 }).catch(() => bad('stays open')); await c.close();
   };
+  // the panel on a phone: a tab opens it, the same tab, the city or a picked city closes it, and nothing lets the browser zoom the page
+  const panel = async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }), p = await c.newPage(), bad = (t) => problems.push(`panel: ${t}`), share = () => p.evaluate(() => document.querySelector('.view').offsetHeight / innerHeight), folds = async (what, act) => { await p.tap('#t-city'); if (await share() > 0.5) bad('a tab does not open the panel'); await act(); if (await share() < 0.75) bad(`${what} does not close the panel`); };
+    p.on('pageerror', (e) => bad(e.message)); await p.goto(`${base}/#da-nang`); await p.waitForFunction(() => window.cityReady?.ready); await folds('the same tab', () => p.tap('#t-city')); await folds('the city', () => p.touchscreen.tap(195, 60)); await folds('a picked city', () => p.tap('[data-set="city:hanoi"]')); await p.waitForFunction(() => document.title.includes('Hanoi') && cityReady.ready);
+    if (await p.evaluate(() => [...document.querySelectorAll('body *')].some((e) => /auto|manipulation|pinch/.test(getComputedStyle(e).touchAction)))) bad('a double tap can zoom the page'); await p.screenshot({ path: path.join(out, 'panel.jpg'), type: 'jpeg', quality: 80 }); shots.push('panel.jpg'); await c.close(); console.log('panel: tabs open and close it');
+  };
   // the walk on an iPhone held upright: the view fills the screen, turned by a quarter, the joystick is on its right side, pushing it up walks forward, and the way back restores the page
   const phone = async () => {
     const size = { width: 390, height: 664 }, c = await browser.newContext({ viewport: size, screen: size, hasTouch: true, isMobile: true }), p = await c.newPage(), bad = (t) => problems.push(`phone: ${t}`), foot = () => p.evaluate(() => cityReady.street.foot.spot());
@@ -74,7 +80,7 @@ const problems = [], shots = [];
     const cdp = await c.newCDPSession(p), touch = (type, ...at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y]) => ({ x, y })) }), a = await foot(); await touch('touchStart', [x, y]); await touch('touchMove', [x + 45, y]); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(out, 'phone.jpg'), type: 'jpeg', quality: 80 }); shots.push('phone.jpg'); const z = await foot(); await touch('touchEnd');
     if (-Math.sin(a.yaw) * (z.x - a.x) - Math.cos(a.yaw) * (z.z - a.z) < 0.1) bad('pushing the joystick up does not walk forward'); await p.tap('#walk'); await p.waitForFunction(() => !cityReady.street.foot); if (await p.evaluate(() => document.querySelector('.view').matches('.afoot,.turned'))) bad('the page stays turned after the walk'); await c.close(); console.log('phone: turned view, joystick and back');
   };
-  const jobs = [...CITIES.filter((c) => !only || c.id === only).map((c) => () => city(c.id)), ...(!only || only === 'users' ? [mouse, walk, globe, ...USERS.map((u) => () => user(u)), phone] : []), ...(only === 'walk' ? [walk, phone] : [])];
+  const jobs = [...CITIES.filter((c) => !only || c.id === only).map((c) => () => city(c.id)), ...(!only || only === 'users' ? [mouse, walk, globe, ...USERS.map((u) => () => user(u)), phone, panel] : []), ...(only === 'walk' ? [walk, phone] : []), ...(only === 'panel' ? [panel] : [])];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); await j().catch((e) => problems.push(e.message.split('\n')[0])); } })); await close();
   fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html><meta charset="utf-8"><title>Streak City check</title><style>body{font:16px system-ui;margin:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}img{width:100%}figure{margin:0}</style>${fs.readdirSync(out).filter((f) => f.endsWith('.jpg')).sort().map((f) => `<figure><a href="${f}"><img loading="lazy" src="${f}"></a><figcaption>${f.replace('.jpg', '')}</figcaption></figure>`).join('')}`);
   console.log(`${shots.length} pictures, see shots/index.html. ${problems.length ? `${problems.length} PROBLEMS:\n- ${problems.join('\n- ')}` : 'No problems.'}`); if (problems.length) process.exit(1);

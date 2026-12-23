@@ -1,6 +1,6 @@
 :root{color-scheme:light;--sky:#4fa9d8;--haze:#e2eefa;--ground:#4d9cb8;--on-accent:#fff;--soft:#51616e;--lift:0 1px 2px rgb(16 24 48/.2),0 8px 24px rgb(16 24 48/.18);--ink:#10283c;--panel:#fafdff;--accent:#2450dc;--low:#edf4fa;--gh:#fff;--gh-ink:#1f2328;--gh-soft:#59636e;--gh-line:#d1d9e0;--gap:max(20px,4vw);--strip:0px}
 :root.night{color-scheme:dark;--sky:#141a48;--haze:#7b8fe6;--ground:#353b66;--on-accent:#0d1533;--soft:#a9b8dc;--ink:#eef4ff;--panel:#1d2756;--accent:#6fd6ff;--low:#10173a;--gh:#0d1117;--gh-ink:#f0f6fc;--gh-soft:#9198a1;--gh-line:#3d444d}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}/* no zoom of the whole page by a double tap or a pinch */[hidden]{display:none!important}
 body{margin:0;background:var(--low);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:anywhere}
 h1{font-size:clamp(34px,5vw,68px);letter-spacing:-.01em}h2{font-size:clamp(26px,3.2vw,42px)}p{margin:0;max-width:60ch}

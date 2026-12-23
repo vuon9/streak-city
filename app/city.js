@@ -389,10 +389,12 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const middle = new THREE.Vector3((bl + br) / 2, 3, (bb + bf) / 2), outline = [bl, br].flatMap((x) => [bb, bf].flatMap((z) => [BOTTOM, 0].map((y) => new THREE.Vector3(x, y, z))));
   scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.parent === earth.group) return; const p = o.geometry.attributes.position, v = new THREE.Vector3(); if (!p) return; for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y > 6 && cuts.every((c) => c.distanceToPoint(v) > 0)) outline.push(v.clone()); } });
   const sights = [...outline.slice(8), ...[-LX, LX].flatMap((x) => [-LZ, LZ].map((z) => new THREE.Vector3(x, 0, z)))];   // the city and everything tall, without the edges of the block
+  const famous = (theme.places ?? []).filter((p) => !p.far).flatMap(({ at: [x, y, z] }) => [new THREE.Vector3(x, y, z), ...[-5, 5].flatMap((a) => [-5, 5].map((b) => new THREE.Vector3(x + a, 0, z + b)))]);   // the low landmarks too, for the upright phone
   const AIR = 0.08;                                        // how far the block stands below the middle, as a share of the picture, so the mountains and the sky show above it
-  const VIEWS = { skyline: [1.33, 0.55], above: [0.42, 0] };
+  const VIEWS = { skyline: [1.33, 0.55], above: [0.42, 0], tall: [1.26, 1.25] };   // tall: the skyline on an upright phone, along the block, so the city fills the height
+  let tall = false; const side = (v) => (v === 'skyline' && tall ? 'tall' : v);
   let reach = 1;                                           // the distance that shows the whole block, which is zoom 1
-  function place(d, back = 1, wide = 0.92, fit = outline) {             // d: the direction to look from; fit: the points that must be in the picture
+  function place(d, back = 1, wide = 0.92, fit = side(view) === 'tall' ? [...sights, ...famous] : outline) {             // d: the direction to look from; fit: the points that must be in the picture
     const x = new THREE.Vector3(0, 1, 0).cross(d).normalize(), y = d.clone().cross(x), h = Math.tan((cam.fov * Math.PI) / 360) * (view === 'above' ? 0.9 : 0.96 - 2 * AIR), w = Math.tan((cam.fov * Math.PI) / 360) * wide * cam.aspect, q = new THREE.Vector3();
     let far; for (let k = 0; k < 4; k++) {                     // four rounds bring the block to the middle of the height
       far = Math.max(...fit.map((p) => { q.subVectors(p, middle); return q.dot(d) + Math.max(Math.abs(q.dot(x)) / w, Math.abs(q.dot(y)) / h); }));
@@ -400,8 +402,8 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     }
     reach = far; cam.position.copy(d).multiplyScalar(far * back).add(middle); ctl.target.copy(middle);
   }
-  const from = (v) => new THREE.Vector3().setFromSphericalCoords(1, ...VIEWS[v]);
-  function setView(v) { if (foot) exit(); view = v; pin = null; cur.mid = 0; place(from(v)); stay(); lift(); if (v === 'above') ctl.autoRotate = false; ask(); }
+  const from = (v) => new THREE.Vector3().setFromSphericalCoords(1, ...VIEWS[side(v)]);
+  function setView(v) { if (foot) exit(); view = v; pin = null; cur.mid = 0; place(from(v)); if (side(v) === 'tall') ctl.autoRotate = false; stay(); lift(); if (v === 'above') ctl.autoRotate = false; ask(); }
 
   // Every control changes `want`, and each frame brings the camera a share of the way there. The share depends on the time that passed, so the city moves evenly however often the mouse reports.
   const SOFT = 60, want = { r: 1, up: 1, turn: 0, t: new THREE.Vector3(), mid: 0 }; let cur = { ...want }, moving = false, pin = null;   // SOFT: milliseconds; pin: the picked place, and up to which zoom it stays the centre; mid: 1 puts the target in the exact middle of the picture, 0 a little below it, so the sky shows
@@ -492,7 +494,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
   const up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
   function draw() {
-    const p = foot ? home : cam.position, az = Math.atan2(p.x - ctl.target.x, p.z - ctl.target.z), off = az - VIEWS.skyline[1];
+    const p = foot ? home : cam.position, az = Math.atan2(p.x - ctl.target.x, p.z - ctl.target.z), off = az - VIEWS[side('skyline')][1];
     eye.quaternion.copy(cam.quaternion).premultiply(spin.setFromAxisAngle(up, (0.2 - az + 0.35 * Math.sin(off)) * (1 - (foot?.k ?? 0)))); const close = cam.near; cam.near = 1; cam.updateProjectionMatrix(); eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrixInverse.copy(cam.projectionMatrixInverse); cam.near = close; cam.updateProjectionMatrix();   // the background turns a little, as far things do; for a person on the street it turns fully
     renderer.render(sky, eye); renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = true; flags.move();
   }
@@ -506,9 +508,9 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   }
   function rise() { if (still) return; born = 0; grow.value = 0; blink.material.opacity = 0; coming = foot ? 0 : 1; }
   function run(v) { if (v === on) return; on = v; if (v) { last = performance.now(); slow = 0; raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); if (born < RISE) { born = grow.value = 99; renderer.shadowMap.needsUpdate = true; } if (coming) { coming = 0; moving = true; } } }
-  function lift() { const { w, h } = cam.userData; cam.setViewOffset(w, h, 0, (view === 'above' ? 12 : -AIR * h) * (1 - cur.mid) * (1 - (foot?.k ?? 0)), w, h); }
+  function lift() { const { w, h } = cam.userData; cam.setViewOffset(w, h, 0, (view === 'above' ? 12 : (tall ? -0.04 : -AIR) * h) * (1 - cur.mid) * (1 - (foot?.k ?? 0)), w, h); }
   const resize = () => { fromSky(fit); if (foot && ready) { foot.step(0); lift(); draw(); } };
-  function fit() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || (cam.userData.w === w && cam.userData.h === h)) return; const first = !cam.userData.w; Object.assign(cam.userData, { w, h }); renderer.setSize(w, h); cam.aspect = w / h; lift(); if (first) setView(view); else { const z = zoom(), off = ctl.target.clone().sub(middle); place(cam.position.clone().sub(ctl.target).normalize(), z); cam.position.add(off); ctl.target.add(off); stay(); } if (ready) draw(); }   // the side it is seen from and its centre stay the same
+  function fit() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || (cam.userData.w === w && cam.userData.h === h)) return; const first = !cam.userData.w; Object.assign(cam.userData, { w, h }); renderer.setSize(w, h); cam.aspect = w / h; lift(); const was = tall; tall = cam.aspect < 0.85; if (first || (was !== tall && zoom() > 0.95)) setView(view); else { const z = zoom(), off = ctl.target.clone().sub(middle); place(cam.position.clone().sub(ctl.target).normalize(), z); cam.position.add(off); ctl.target.add(off); stay(); } if (ready) draw(); }   // the side it is seen from and its centre stay the same
   resize(); const size = new ResizeObserver(resize); size.observe(host);
   const seenBy = new IntersectionObserver(([e]) => run(e.isIntersecting)); seenBy.observe(host);
   trains(12); grow.value = 99;
@@ -519,7 +521,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const capture = (...how) => fromSky(() => still3D(...how));
   function still3D(turn = 0, close = false, w = 1680, h = 720) {
     const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, was = view, look = ctl.target.clone(), keepFit = [middle.y, reach]; frame.visible = false; view = 'skyline'; const g = grow.value; grow.value = 99; renderer.shadowMap.needsUpdate = true;
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); draw(); view = was;
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; const upright = tall; tall = false; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); draw(); tall = upright; view = was;
     const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, 0, 0);
     [cam.aspect, cam.fov] = [keep[2], keep[3]]; cam.position.copy(keep[0]); cam.quaternion.copy(keep[1]); ctl.target.copy(look); [middle.y, reach] = keepFit; lift(); frame.visible = fr; grow.value = g; renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(keep[4]); renderer.setSize(host.clientWidth, host.clientHeight); draw(); return out;
