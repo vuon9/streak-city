@@ -85,6 +85,19 @@ function landing(city, e) {                                  // the place under 
   return tower ? stand(city, x, tower.z + 0.6, 0.45) : hit.wet && y < -0.6 ? near(city, x, z, y + 0.2, 1, WIDE) : stand(city, x, z, y + 0.2);
 }
 
+/* ---------- where the secrets are ---------- */
+// Spots at random over the whole city, far from the start: every second one beside a street, the others on roofs and on the water. All lie on level ground under the open sky, so a person can always fly there and land.
+const WHERE = ['street', 'roof', 'street', 'water'];
+function scatter(city, start, count) {
+  const { floor } = of(city), [l, r, b, f] = city.edges, all = [];
+  for (let k = 0; k < count; k++) for (let tries = 0; ; tries++) {
+    const want = tries < 5000 ? WHERE[k % 4] : 'street', apart = tries < 5000 ? 5 : 1, x = l + Math.random() * (r - l), z = b + Math.random() * (f - b); if (Math.hypot(x - start.x, z - start.z) < 7 || all.some((s) => Math.hypot(x - s.x, z - s.z) < apart)) continue;
+    const g = floor(x, z, 60), is = !g ? '' : g.deep ? 'water' : g.y > 1.2 && g.y < 30 ? 'roof' : g.y > 0.1 && g.y < 0.45 ? 'street' : ''; if (is !== want || [0, 1, 2, 3, 4, 5, 6, 7].some((a) => Math.abs((floor(x + Math.sin(a * 0.785) * 0.3, z + Math.cos(a * 0.785) * 0.3, 60)?.y ?? 99) - g.y) > 0.25)) continue;
+    const p = near(city, x, z, 60, 0, is === 'water' ? WIDE : is === 'roof' ? 0.3 : 0.4, is === 'street'); if (p) { all.push({ ...p, y: g.y, where: is }); break; }
+  }
+  return all.sort(() => Math.random() - 0.5);                // which story lies where is a surprise too
+}
+
 /* ---------- walking ---------- */
 const BIG = { bus: 0.6, tallbus: 0.6, train: 1.2, boat: 2 };
 const RIDES = { car: ['car', 0.34], taxi: ['taxi', 0.36], bus: ['bus', 0.5], tallbus: ['double-decker bus', 0.76], van: ['van', 0.42], scooter: ['scooter', 0.4, 0.16], bicycle: ['bicycle', 0.4, 0.16], cyclo: ['cyclo', 0.5], rickshaw: ['rickshaw', 0.48], tuktuk: ['tuk-tuk', 0.46], jeepney: ['jeepney', 0.44], tricycle: ['tricycle', 0.46], train: ['train', 0.95], boat: ['boat', 1] };   // name, height, and the seat behind the rider where the person can be seen
@@ -181,23 +194,23 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
 }
 
 /* ---------- the button, the keys and the pad ---------- */
-export function setUp({ button, host, icon, city, secrets, siteOf, hunt }) {   // host: the box around the city; city(): the city on the screen; secrets(): what is hidden in it; hunt(): the name under which this browser remembers what was found
+export function setUp({ button, host, icon, city, hunt }) {   // host: the box around the city; city(): the city on the screen; hunt(): the name under which this browser remembers what was found
   const COARSE = matchMedia('(pointer: coarse)').matches, PHONE = COARSE && Math.min(screen.width, screen.height) < 600, upright = matchMedia('(orientation: portrait)'), box = host.parentElement; box.classList.toggle('touch', COARSE); box.classList.toggle('phone', PHONE); let drag = null, dropped = false, told = false;
   host.insertAdjacentHTML('afterend', `<p id="walk-tip" role="status" hidden></p><div id="pad" aria-hidden="true" hidden><i></i></div><button type="button" class="button main" id="hop" data-track="walk_ride" hidden></button><div id="wings" hidden><button type="button" class="button" id="nitro" data-track="walk_nitro" aria-pressed="false">${icon('bolt')}<span>Nitro${COARSE ? '' : ' (Shift)'}</span></button><button type="button" class="button" data-key="rise" aria-label="Higher">${icon('up')}${COARSE ? '' : 'Space'}</button><button type="button" class="button" data-key="sink" aria-label="Lower">${icon('down')}${COARSE ? '' : 'F'}</button><button type="button" class="button" id="fly" data-track="walk_fly">${COARSE ? icon('fly') : ''}<span>Fly${COARSE ? '' : ' (F)'}</span></button></div><p id="finds" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg><span></span></p><div id="found" role="status" hidden><b></b><p></p><a class="button main" target="_blank" rel="noopener" data-track="secret_open"></a></div>`); const tip = box.querySelector('#walk-tip'), pad = box.querySelector('#pad'), knob = pad.firstChild, hop = box.querySelector('#hop'), wings = box.querySelector('#wings'), flyButton = box.querySelector('#fly');
   const flown = (on) => wings.classList.toggle('up', on), boost = box.querySelector('#nitro'), setNitro = (on) => { nitro = on; boost.setAttribute('aria-pressed', on); };
-  const finds = box.querySelector('#finds'), card = box.querySelector('#found'); let eggs = null, open = null, time = 0;
-  function conceal() {                                       // hides the secrets of the year in the city on the screen
+  const finds = box.querySelector('#finds'), card = box.querySelector('#found'); let eggs = null, open = null, time = 0, hint;   // hint: where the next secret is
+  function conceal(start) {                                  // hides the secrets of the city on the screen, somewhere else in every walk
     const c = city(), m = of(c); let done = []; try { done = JSON.parse(localStorage.getItem(hunt())) ?? []; } catch {}
-    eggs = m.eggs ??= hide(c.scene, secrets(), new Set(done), (day, all) => { const s = siteOf({ iso: day }); for (const wide of [0.4, 0.17]) for (const x of [0, -1.2, 1.2, -2.4, 2.4]) { const p = near(c, s.x + x, s.z + 0.85, 0.45, 1.2, wide, true); if (p && all.every((e) => Math.hypot(e.x - p.x, e.z - p.z) > 1)) return p; } });
-    eggs.show(true); tally();
+    eggs = m.eggs ??= hide(c.scene, c.secrets, new Set(done)); eggs.put(scatter(c, start, eggs.all.length)); eggs.show(true); tally();
   }
-  function tally() { const n = eggs.all.filter((e) => e.done).length; finds.lastChild.textContent = COARSE ? `${n}/${eggs.all.length}` : n === eggs.all.length ? `All ${n} secrets found` : `${n} of ${eggs.all.length} secrets found`; finds.hidden = !eggs.all.length; finds.classList.toggle('done', n === eggs.all.length); }
+  function tally() { const n = eggs.all.filter((e) => e.done).length; const all = eggs.all.length, on = hint && { street: 'on the street', roof: 'on a roof', water: 'on the water' }[hint]; finds.lastChild.textContent = COARSE ? `${n}/${all}${on ? `, ${on}` : ''}` : n === all ? `All ${n} secrets found` : `${n} of ${all} secrets found${on ? `, next one ${on}` : ''}`; finds.hidden = !eggs.all.length; finds.classList.toggle('done', n === eggs.all.length); }
   function search(P, yaw, dt) {                              // runs on every step of the person
     time += dt; eggs.step(time, P, city().cam.position); const n = eggs.next(P.x, P.z);
+    if (n?.s.where !== hint) { hint = n?.s.where; tally(); }
     if (n) { const x = n.s.x - P.x, z = n.s.z - P.z, r = x * Math.cos(yaw) - z * Math.sin(yaw), f = -x * Math.sin(yaw) - z * Math.cos(yaw); finds.firstChild.style.transform = `rotate(${Math.atan2(r, f)}rad)`; }
     const far = (s) => Math.hypot(s.x - P.x, s.z - P.z), at = eggs.all.filter((s) => far(s) < 0.6 && Math.abs(P.y - s.y) < 0.9).sort((a, b) => far(a) - far(b))[0] ?? null; if (at === open || (!at && far(open) < 1.5)) return;
-    eggs.read(open = at); card.hidden = !at; if (!at) return; tip.hidden = true; const [title, text, link] = card.children; title.textContent = at.title; text.textContent = at.text; link.hidden = !at.link; if (at.link) { link.href = at.link; link.textContent = at.go; }
-    if (at.done) return; at.done = true; city().street.foot.cheer(at.x, at.y, at.z); try { localStorage.setItem(hunt(), JSON.stringify(eggs.all.filter((e) => e.done).map((e) => e.id))); } catch {} tally();
+    eggs.read(open = at); card.hidden = !at; if (!at) return; tip.hidden = true; const [title, text, link] = card.children; title.textContent = at.title; text.textContent = at.text; link.hidden = !at.link; if (at.link) { link.href = at.link; link.textContent = 'Read more'; }
+    if (at.done) return; at.done = true; city().street.foot.cheer(at.x, at.y, at.z); try { localStorage.setItem(hunt(), JSON.stringify(eggs.all.filter((e) => e.done).map((e) => e.sign))); } catch {} tally();
   }
   new ResizeObserver(([e]) => host.parentElement.style.setProperty('--row', `${e.target.offsetHeight}px`)).observe(host.parentElement.querySelector('.float'));   // the buttons of the walk stand over that row, also when it takes two lines
   const say = (t) => { tip.textContent = t; tip.hidden = !t; };
@@ -209,9 +222,9 @@ export function setUp({ button, host, icon, city, secrets, siteOf, hunt }) {   /
   upright.onchange = turn;
   function home() { clear(); told = false; box.classList.remove('afoot'); turn(); if (PHONE) { view.content = narrow; if (document.fullscreenElement) document.exitFullscreen(); } pad.hidden = hop.hidden = wings.hidden = finds.hidden = card.hidden = true; setNitro(false); eggs?.show(false); open = null; say(''); label(false); }
   function enter(spot, at = city()) {
-    clear(); open = null; card.hidden = true; conceal(); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
+    clear(); open = null; card.hidden = true; conceal(spot); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
     at.street.enter(w); if (spot.yaw !== undefined) w.land();
-    fill(); box.classList.add('afoot'); turn(); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? `${box.classList.contains('turned') ? 'Turn your phone sideways. ' : ''}Right thumb walks, left thumb looks around, up and down too. In the air you fly where you look. Tap a vehicle to ride it.${PHONE && navigator.standalone === false ? ' To hide the browser bars: Share, then Add to Home Screen.' : ''}` : 'Arrow keys or W A S D to walk and swim, Shift for nitro. Q and Z to look up and down, or drag. F to fly where you look, Space for higher, F for lower. Click a vehicle to ride it. The arrow at the top points to the next secret.'); document.activeElement?.blur();
+    fill(); box.classList.add('afoot'); turn(); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? `${box.classList.contains('turned') ? 'Turn your phone sideways. ' : ''}Right thumb walks, left thumb looks around, up and down too. In the air you fly where you look. Tap a vehicle to ride it.${PHONE && navigator.standalone === false ? ' To hide the browser bars: Share, then Add to Home Screen.' : ''}` : 'Arrow keys or W A S D to walk and swim, Shift for nitro. Q and Z to look up and down, or drag. F to fly where you look, Space for higher, F for lower. Click a vehicle to ride it. The arrow at the top points to the next secret about the city.'); document.activeElement?.blur();
   }
   const leave = () => city().street.foot?.leave();
   flyButton.onclick = () => { city().street.foot?.fly(); flyButton.blur(); };

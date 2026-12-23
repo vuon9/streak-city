@@ -1,7 +1,6 @@
 // The page: the chosen person, city and look, the 3D city, the facts of the year, the camera and the README setup.
 import { sampleYear, yearFrom, today, MONTHS, MODELS, modelFor } from './data.js';
 import { cachedCommits, isLogin } from './github.js';
-import { secretsOf } from './secrets.js';
 import { skylineSVG } from './skyline.js';
 import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
@@ -74,7 +73,7 @@ async function show(name, y) {
   const mine = ++turn, stop = () => mine !== turn, say = (t) => { if (!stop()) for (const el of document.querySelectorAll('#status,.said')) el.textContent = t; }; window.cityLoading = true; say(`Reading ${name}'s commits from GitHub...`);
   try {
     const got = await cachedCommits(name, y, (p) => say(p.wait ? `GitHub allows 10 searches a minute. Going on in ${p.wait} seconds.` : `Read ${number(p.read)} of ${number(p.total)} commits.`), stop); if (stop()) return;
-    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y), repos: got.repos }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
+    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
   } catch (e) { say(e.message); }
   if (!stop()) window.cityLoading = false;
 }
@@ -83,7 +82,6 @@ export function facts() {                                    // what the year lo
   for (const d of past) { run = d.n ? [...run, d] : []; if (run.length > long.length) long = run; }
   return { total: past.reduce((a, d) => a + d.n, 0), active: past.filter((d) => d.n).length, quiet: past.filter((d) => !d.n).length, best, long, months, top: months.indexOf(Math.max(...months)) };
 }
-export const secrets = () => secretsOf(S, facts());
 export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.to.iso >= d.iso);
 
 /* ---------- pictures ---------- */
@@ -103,9 +101,11 @@ let seen, drawn = []; const land = new Intl.DisplayNames('en', { type: 'region' 
 export function postcards(el) {
   const now = [S.year, S.now.time, S.now.colors]; if (now.every((v, i) => v === drawn[i])) return; drawn = now;
   seen?.disconnect(); seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
-    seen.unobserve(target); const svg = skylineSVG(S.year, S.now.time, '', await loadTheme(target.dataset.set.slice(5)), S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, ''); target.firstChild.src = asImage(svg);
+    seen.unobserve(target); const theme = await loadTheme(target.dataset.set.slice(5)), svg = skylineSVG(S.year, S.now.time, '', theme, S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, '')
+      .replace('viewBox="0 0 840 300" width="840" height="300"', 'viewBox="20 -110 800 390" width="800" height="390"').replace('<rect width="840" height="300" rx="12"/>', '<path d="M0-110h840v410H0z"/>').replace('d="M0 0h840v300H0z"', 'd="M0-110h840v410H0z"');   // more sky, for the name of the city
+    target.firstChild.src = asImage(svg); target.lastChild.style.color = theme.flat.look[S.now.time].ink;
   }), { root: el.parentElement, rootMargin: '300px' });
-  if (!el.firstChild) el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-track="${event(c.id)}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="840" height="300"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
+  if (!el.firstChild) el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-track="${event(c.id)}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="800" height="390"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
   for (const c of el.querySelectorAll('.card')) seen.observe(c); find(el, $('find').value);
 }
 export function find(el, words) {                            // keeps the cards whose city, country or part of the world has the words
