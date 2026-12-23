@@ -8,9 +8,9 @@ const WET = 1, LEAVES = 2, still = matchMedia('(prefers-reduced-motion: reduce)'
 function solidCity({ scene, edges: [l, r, b, f] }) {
   const parts = [], v = new THREE.Vector3(), nx = Math.ceil(r - l), nz = Math.ceil(f - b); let size = 0;
   const M = new THREE.Matrix4(), one = [new THREE.Matrix4()]; (function collect(o) {
-    if (o.userData.soft || !o.visible) return; const m = o.material, g = o.geometry, n = g?.index?.count ?? g?.attributes.position?.count;
+    if (o.userData.soft || !o.visible) return; const m = [o.material].flat()[0], g = o.geometry, n = g?.index?.count ?? g?.attributes.position?.count;
     if (o.userData.leaves) { const all = Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, M); return M.clone(); }); if (all.length) parts.push([o, n, all, LEAVES]); size += n * all.length; }
-    if (n && o.isMesh && !o.isInstancedMesh && (!m.transparent || m.userData.wet)) { parts.push([o, n, one, m.userData.wet ? WET : 0]); size += n; }
+    if (n && o.isMesh && !o.isInstancedMesh && !m.transparent) { parts.push([o, n, one, m.userData.wet ? WET : 0]); size += n; }
     o.children.forEach(collect);
   })(scene);
   const at = new Float32Array(size * 3), kind = new Uint8Array(size / 3); let k = 0;
@@ -38,7 +38,7 @@ function solidCity({ scene, edges: [l, r, b, f] }) {
     }
     return hit < 0 ? null : { t: best, wet: kind[hit] === WET };
   }
-  const floor = (x, z, y) => { const h = cast(x, y, z, 0, -1, 0, 99); return h && { y: y - h.t, deep: h.wet && y - h.t < -0.6 }; };   // the ground or the water under a point. deep: to swim in, not a pond in a park
+  const floor = (x, z, y) => { const h = cast(x, y, z, 0, -1, 0, 99); return h && { y: y - h.t, deep: h.wet }; };   // the ground or the water under a point. deep: water, always to swim in: the sea, a lake in a park, a pool on a roof
   const free = (x, y, z, wide = WIDE) => { for (let k = 0; k < 8; k++) if (cast(x, y + STEP + 0.02, z, Math.cos(k * 0.7854), 0, Math.sin(k * 0.7854), wide)) return false; return true; };
   return { cast, floor, free };
 }
@@ -75,14 +75,14 @@ function near(city, x, z, y, reach, wide, open = false) {     // open: with a cl
   const { cast, floor, free } = of(city);
   for (let q = 0; q <= reach; q += 0.08) for (let k = 0, n = q ? Math.ceil(q * 40) : 1; k < n; k++) {
     const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (6.28319 / n), X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (!city.street.inside(X, Z, 0.3)) continue;
-    const g = floor(X, Z, y); if (g && !(g.deep && wide > WIDE) && free(X, g.y, Z, wide) && !cast(X, g.y + 0.05, Z, 0, 1, 0, 60) && (!open || [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => !cast(X, g.y + STEP + 0.02, Z, Math.sin(k * 0.785), 0, Math.cos(k * 0.785), 2)).length > 1)) return { x: X, y: g.y - (g.deep ? DIP : 0), z: Z };
+    const g = floor(X, Z, y); if (g && !(g.deep && wide > WIDE) && free(X, g.y, Z, wide) && !cast(X, g.y + 0.05, Z, 0, 1, 0, 60) && (!open || [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => !cast(X, g.y + STEP + 0.02, Z, Math.sin(k * 0.785), 0, Math.cos(k * 0.785), 2)).length > 1)) return { x: X, y: g.y - (g.deep ? DIP : 0), z: Z, wet: g.deep };
   }
   return null;
 }
 function landing(city, e) {                                  // the place under the mouse; on a tower: the street or the garden in front of it
   const d = city.street.aimed(e), p = city.cam.position, hit = of(city).cast(p.x, p.y, p.z, d.x, d.y, d.z, 400); if (!hit) return null;
   const x = p.x + d.x * hit.t, y = p.y + d.y * hit.t, z = p.z + d.z * hit.t, tower = city.sites.find((s) => Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < 0.6 && y > 0.5);
-  return tower ? stand(city, x, tower.z + 0.6, 0.45) : hit.wet && y < -0.6 ? near(city, x, z, y + 0.2, 1, WIDE) : stand(city, x, z, y + 0.2);
+  return tower ? stand(city, x, tower.z + 0.6, 0.45) : hit.wet ? near(city, x, z, y + 0.2, 1, WIDE) : stand(city, x, z, y + 0.2);
 }
 
 /* ---------- where the secrets are ---------- */
@@ -92,7 +92,7 @@ function scatter(city, start, count) {
   const { floor } = of(city), [l, r, b, f] = city.edges, all = [];
   for (let k = 0; k < count; k++) for (let tries = 0; ; tries++) {
     const want = tries < 5000 ? WHERE[k % 4] : 'street', apart = tries < 5000 ? 5 : 1, x = l + Math.random() * (r - l), z = b + Math.random() * (f - b); if (Math.hypot(x - start.x, z - start.z) < 7 || all.some((s) => Math.hypot(x - s.x, z - s.z) < apart)) continue;
-    const g = floor(x, z, 60), is = !g ? '' : g.deep ? 'water' : g.y > 1.2 && g.y < 30 ? 'roof' : g.y > 0.1 && g.y < 0.45 ? 'street' : ''; if (is !== want || [0, 1, 2, 3, 4, 5, 6, 7].some((a) => Math.abs((floor(x + Math.sin(a * 0.785) * 0.3, z + Math.cos(a * 0.785) * 0.3, 60)?.y ?? 99) - g.y) > 0.25)) continue;
+    const g = floor(x, z, 60), round = [0, 1, 2, 3, 4, 5, 6, 7].map((a) => floor(x + Math.sin(a * 0.785) * 0.3, z + Math.cos(a * 0.785) * 0.3, 60)), is = !g ? '' : g.deep ? 'water' : g.y > 1.2 && g.y < 30 ? 'roof' : g.y > 0.1 && g.y < 0.45 ? 'street' : ''; if (is !== want || round.some((n) => !n || n.deep !== g.deep || Math.abs(n.y - g.y) > 0.25)) continue;
     const p = near(city, x, z, 60, 0, is === 'water' ? WIDE : is === 'roof' ? 0.3 : 0.4, is === 'street'); if (p) { all.push({ ...p, y: g.y, where: is }); break; }
   }
   return all.sort(() => Math.random() - 0.5);                // which story lies where is a surprise too
@@ -119,18 +119,19 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
     pace += ((n > 0.12 ? Math.min(1, n) * (flying ? FLY * (1 + Math.min(1, Math.max(0, P.y) / 12)) : wade ? SWIM : WALK) * (fast ? (flying ? NITRO.sky : NITRO.street) : 1) : 0) - pace) * Math.min(1, dt * (flying ? 5 : 12));   // faster high up, where everything is far away
     burn += ((fast && n > 0.12 && !wade ? 1 : 0) - burn) * Math.min(1, dt * 7);
     if (n > 0.12) {
-      x /= n; y /= n; const way = Math.atan2(-Math.sin(yaw) * y + Math.cos(yaw) * x, -Math.cos(yaw) * y - Math.sin(yaw) * x), long = pace * dt, tight = !free(P.x, P.y, P.z); let moved = false;   // tight: already against something, so any step that does not cross a wall is fine
+      x /= n; y /= n; const way = Math.atan2(-Math.sin(yaw) * y + Math.cos(yaw) * x, -Math.cos(yaw) * y - Math.sin(yaw) * x), long = pace * dt, H = P.y + (wade ? DIP : 0), tight = !free(P.x, H, P.z); let moved = false;   // H: the ground, or the surface of the water; tight: already against something, so any step that does not cross a wall is fine
+      const ashore = () => { const X = P.x + Math.sin(way) * 0.3, Z = P.z + Math.cos(way) * 0.3, g = street.inside(X, Z, 0.25) && floor(X, Z, Math.max(0.5, H + 0.5)); if (!g || g.deep || !free(X, g.y, Z)) return false; P.x = X; P.z = Z; P.y = g.y; return true; };   // out of the water, up onto the quay
       for (const turn of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.45, -1.45]) {   // along the wall when the way is blocked
-        const a = way + turn, s = Math.sin(a), c = Math.cos(a), d = long * Math.cos(turn), X = P.x + s * d, Z = P.z + c * d; if (!street.inside(X, Z, 0.25) || cast(P.x, P.y + STEP + 0.02, P.z, s, 0, c, d + (tight ? 0.01 : WIDE))) continue;
-        const g = floor(X, Z, P.y + STEP); if (!g || (!tight && !free(X, flying ? P.y : Math.max(g.y, P.y), Z))) continue;
-        if (!flying && Math.abs(g.y - P.y) > 0.02 && cast(X, g.y + STEP + 0.02, Z, -s, 0, -c, d)) continue;   // up or down a step only where the way back is open too, or a wall over the step closes behind the person
-        P.x = X; P.z = Z; moved = true; break;
+        if (turn === 0.4 && wade && ashore()) { moved = true; break; }
+        const a = way + turn, s = Math.sin(a), c = Math.cos(a), d = long * Math.cos(turn), X = P.x + s * d, Z = P.z + c * d; if (!street.inside(X, Z, 0.25) || cast(P.x, H + STEP + 0.02, P.z, s, 0, c, d + (tight ? 0.01 : WIDE))) continue;
+        const g = floor(X, Z, H + STEP); if (!g || (!tight && !free(X, flying ? P.y : Math.max(g.y, H), Z))) continue;
+        if (!flying && !g.deep && Math.abs(g.y - H) > 0.02 && cast(X, g.y + STEP + 0.02, Z, -s, 0, -c, d)) continue;   // up or down a step only where the way back is open too, or a wall over the step closes behind the person; from a quay into the water it is always open
+        P.x = X; P.z = Z; if (wade && !g.deep) P.y = Math.max(P.y, g.y); moved = true; break;
       }
-      if (!moved && wade) { const X = P.x + Math.sin(way) * 0.3, Z = P.z + Math.cos(way) * 0.3, g = street.inside(X, Z, 0.25) && floor(X, Z, 0.5); if (g && !g.deep && free(X, g.y, Z)) { P.x = X; P.z = Z; P.y = g.y; moved = true; } }   // out of the water, up onto the quay
       face += Math.atan2(Math.sin(way - face), Math.cos(way - face)) * Math.min(1, dt * 14); if (!moved) pace *= 0.5; else onMove();
       if (busy <= 0) yaw += Math.sin(way + Math.PI - yaw) * 1.3 * dt;   // the camera swings behind the person
     }
-    busy -= dt; const under = floor(P.x, P.z, P.y + (wade ? DIP + 0.1 : STEP)) ?? { y: P.y }, g = under.y - (under.deep ? DIP : 0); wade = !!under.deep && !flying && P.y < g + 0.05;
+    busy -= dt; const under = floor(P.x, P.z, P.y + (wade ? DIP : 0) + STEP) ?? { y: P.y }, g = under.y - (under.deep ? DIP : 0); wade = !!under.deep && !flying && P.y < g + 0.05;
     if (flying) {
       lift = Math.sign(lift) * Math.max(0, Math.abs(lift) - dt); const up = +(keys.has('rise') || lift > 0) - +(keys.has('sink') || lift < 0); const steer = n > 0.12 ? -y * pace * Math.sin(Math.min(0, tilt + 0.05) + Math.max(0, tilt - 0.5)) : 0;   // forward goes where the person looks: up, down, or level while the view is about level
       climb += (up * (3 + Math.max(0, P.y) * 0.25) + steer - climb) * Math.min(1, dt * 6); const to = Math.min(TOP, P.y + climb * dt);   // an awning or a bridge overhead does not stop the way up
@@ -243,7 +244,7 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
     drag.ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; mark(e);
   };
   button.onlostpointercapture = () => { const d = drag; drag = null; if (!d?.ghost) return; dropped = true; d.ghost.remove(); say(''); const { figure } = of(city()); figure.all.visible = figure.spot.visible = false; city().street.ask(); if (d.spot) enter(d.spot); };
-  button.onclick = () => { if (dropped) { dropped = false; return; } const c = city(); if (c.street.foot) return leave(); if (!c.ready) return; const b = host.getBoundingClientRect(), middle = landing(c, { clientX: b.left + b.width / 2, clientY: b.top + b.height * 0.55 }), spot = middle?.y > -0.6 ? middle : stand(c, 0, 13.9, 0.45); if (spot) enter(spot); };
+  button.onclick = () => { if (dropped) { dropped = false; return; } const c = city(); if (c.street.foot) return leave(); if (!c.ready) return; const b = host.getBoundingClientRect(), middle = landing(c, { clientX: b.left + b.width / 2, clientY: b.top + b.height * 0.55 }), spot = middle && !middle.wet ? middle : stand(c, 0, 13.9, 0.45); if (spot) enter(spot); };
   const help = () => { clear(); list.togglePopover(); };    // while it is open the person stands still
   const typing = (e) => e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open],:popover-open') || e.target.closest?.('input,select,textarea,[role=tab],[role=separator]');
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag) { drag.spot = null; return; } if (!city()?.street.foot) return; if (e.key === '?' && (list.matches(':popover-open') || !typing(e))) { if (!e.repeat) help(); return; } if (typing(e)) return; if (e.key === 'Escape') return leave(); if (e.code === 'KeyE' && !e.repeat) return city().street.foot.board(); const foot = city().street.foot, up = foot.spot().flying; if (e.code === 'KeyF' && !up) return e.repeat ? undefined : foot.fly(); const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat && up && (k === 'rise' || k === 'sink')) foot.nudge(k === 'rise' ? 1 : -1); if (!e.repeat || keys.has(k)) keys.add(k); });

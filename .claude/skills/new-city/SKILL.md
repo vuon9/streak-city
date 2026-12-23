@@ -95,7 +95,7 @@ Only in `landmarks` and `trees`:
 - `onMode((mode, colours, low, top) => ...)`: runs on every change between day and night.
 - `resize(size, [x, z], [X, Z], () => { ... })`: draws what is inside at another size, with the point `[x, z]` moved to `[X, Z]`.
 - `inside(x, z, margin)`: true when a point is on the block. Use it for scattered houses, so none is cut.
-- `water(material, { flow: [x, z], scale, fall })`: makes any material move like water. `fall: 1` is a waterfall.
+- `water(material, { flow: [x, z], scale, fall })`: makes any material move like water. `fall: 1` is a waterfall. The person who walks swims in everything drawn with it, at any height, and stands on everything else: draw every lake, pond and pool with `water` or `pool`, never as a blue plate.
 - `sail([[x, z], [x, z]], speed, () => { ... })`: a boat, drawn at 0,0 with its bow towards +x and the water at y = -1.2. It turns back before the edge by itself. `bob(mesh)` rocks something that stays.
 
 ## Done means
