@@ -13,6 +13,7 @@ export function globe(canvas, cities, choose) {              // cities: id, city
   const g = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, pins = cities.map((c) => ({ ...c, p: spot(...c.at) }));
   let lat = 15, lon = 105, goal = null, zoom = 1, over = null, now = '', raf = 0, W = 0, H = 0, R = 0, c = {}, down = null, moved = 0;
   function draw() {
+    if (!W) return;                                          // not on the screen
     const a = Math.sin(lat * RAD), b = Math.cos(lat * RAD), s = Math.sin(lon * RAD), d = Math.cos(lon * RAD), cell = R * 1.25 * RAD * 0.74; g.clearRect(0, 0, W, H);
     const air = g.createRadialGradient(W / 2, H / 2, R * 0.97, W / 2, H / 2, R * 1.06); air.addColorStop(0, `rgb(${c.air} / 0.6)`); air.addColorStop(1, `rgb(${c.air} / 0)`); g.fillStyle = air; g.fillRect(0, 0, W, H);
     const sea = g.createRadialGradient(W / 2 - R * 0.4, H / 2 - R * 0.5, R * 0.1, W / 2, H / 2, R); sea.addColorStop(0, c.sea); sea.addColorStop(1, c.deep); g.fillStyle = sea; g.beginPath(); g.arc(W / 2, H / 2, R, 0, 7); g.fill(); g.fillStyle = c.land;

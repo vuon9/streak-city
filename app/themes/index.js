@@ -1,4 +1,4 @@
-// Cities on the page, in order, grouped by area on the City tab. at: latitude and longitude.
+// Cities on the page, in order, grouped by area in the list. at: latitude and longitude.
 export const AREAS = ['Asia', 'Europe', 'North America', 'South America', 'Africa', 'Oceania'];
 export const CITIES = [
   { id: 'tokyo', city: 'Tokyo', country: 'JP', area: 'Asia', at: [35.68, 139.69], about: true },

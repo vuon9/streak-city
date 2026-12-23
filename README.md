@@ -8,6 +8,70 @@ I wanted something that lets people praise two things at once: their place, and 
 
 [![Da Nang at night, turning slowly: a year of commits as towers, with the Dragon Bridge breathing fire behind them](images/da-nang.webp)](https://vuon9.github.io/streak-city/#da-nang)
 
+## Put it on your GitHub profile
+
+Your city, on your profile page, drawn again every day with your newest commits. It is free, GitHub does the work, and you only add one small file. You need no experience with GitHub Actions.
+
+**1. Open your profile repository.** It is the one with the same name as you, such as `octocat/octocat`. GitHub shows its README on your profile. If you have none yet, [create it](https://github.com/new): give it your username as its name, choose **Public** and switch on **Add README**.
+
+**2. Create the file.** In that repository, press **Add file**, then **Create new file**. Type this as its name:
+
+```
+.github/workflows/streak-city.yml
+```
+
+**3. Paste this into it**, and write your own city instead of `da-nang`:
+
+```yaml
+name: Streak City
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/streak-city.yml]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: vuon9/streak-city@main
+        with:
+          city: da-nang
+          picture: skyline
+```
+
+To find the name of your city, pick it on [the page](https://vuon9.github.io/streak-city/) and look at the end of the address: `#ho-chi-minh-city` means `city: ho-chi-minh-city`. On a computer, **My GitHub year** there also gives you the lines for the look you chose.
+
+**4. Press Commit changes.** That is all. After a few minutes your city is at the top of your README, with a day picture for the light theme and a night picture for the dark one.
+
+### Make it yours
+
+Change these lines under `with` whenever you like. The city is drawn again as soon as you commit.
+
+| Line | What it does |
+| --- | --- |
+| `picture: skyline` | The 3D city, like the one at the top of this page |
+| `picture: flat` | The flat skyline, like the one below |
+| `year: 2025` | Another year. Without this line it is the current one |
+| `choices: zoom-closer motion-live` | A different look: one or more of the words below, with spaces between them |
+
+- **The 3D picture moves:** `motion-live` lets the water and the traffic move, and `motion-sway` turns the city slowly from side to side.
+- **The 3D picture from another place:** `zoom-closer`, and `side-left`, `side-right` or `side-back`.
+- **The month names on the 3D picture:** `names-faded`, `names-signs` or `names-off`.
+- **Both pictures:** `height-tall` or `height-low`, `windows-bands` or `windows-dots`, `streaks-separate`, and `colors-month`.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/flat-night.svg"><img alt="The flat picture: a year of commits as the skyline of New York" src="images/flat-day.svg"></picture>
+
+### Good to know
+
+- **Move the picture:** it sits between two `streak-city` comments in your README. Move the comments, and the picture moves with them. Nothing else in your README is touched.
+- **Nothing to see after ten minutes?** Open the **Actions** tab of your repository. A red cross there tells you what went wrong.
+- **Stop it:** delete the file. GitHub may also pause it when nothing else changes in the repository for 60 days. You can switch it on again in the Actions tab.
+- **Only public commits count.** The pictures are kept in a branch named `streak-city`, so your main branch stays clean.
+- **Versions:** `@main` always knows every city on the page. If you prefer a version that changes only with a [release](https://github.com/vuon9/streak-city/releases), write `@v1`. It does not know the newest cities and `motion-live` yet.
+
 ## How a year becomes a city
 
 - **One block is one month.** Twelve blocks, January at the back left, December at the front right.
@@ -26,44 +90,6 @@ Each one is a block cut out of the earth, with its landmarks, its own trees and 
 ![Every city by day, with its name](images/cities.webp)
 
 Things to look for: the dragon in Da Nang breathes fire at night, the ferries keep crossing in New York, Mount Fuji stands behind Tokyo, and crowds are bigger in the cities that are more crowded in real life.
-
-## Put it on your profile
-
-A GitHub Action draws your city every day and keeps the picture in your profile README up to date. There is a 3D picture and a flat one, each for day and night, so it follows the reader's light or dark theme.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/flat-night.svg"><img alt="The flat picture: a year of commits as the skyline of New York" src="images/flat-day.svg"></picture>
-
-The Share tab of [the page](https://vuon9.github.io/streak-city/) sets this up in one click. To do it by hand, add this file to your profile repository (the one named like you) as `.github/workflows/streak-city.yml`:
-
-```yaml
-name: Streak City
-on:
-  schedule:
-    - cron: '17 0 * * *'
-  workflow_dispatch:
-  push:
-    paths: [.github/workflows/streak-city.yml]
-permissions:
-  contents: write
-jobs:
-  draw:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: vuon9/streak-city@v1
-        with:
-          city: da-nang      # any city above, in small letters with dashes
-          picture: flat      # flat, or skyline for the 3D one
-```
-
-The 3D picture can show another side of your city, come closer, and move: with `motion-live` the water and the traffic move while the camera stands still, and with `motion-sway` the city turns slowly, a few degrees left and right. `motion-live` is new: until the next release it needs `vuon9/streak-city@main` instead of `@v1`. Add one more line under `with`, with any of these choices:
-
-```yaml
-          choices: side-left zoom-closer motion-live   # side-left, side-right or side-back
-```
-
-`@v1` gets new cities with each [release](https://github.com/vuon9/streak-city/releases). Write `@main` instead to get them as soon as they are on the page.
-
-The picture appears at the top of your README, between two `streak-city` comments. Move the comments to move the picture. The pictures themselves live in a branch named `streak-city`, so your main branch stays clean.
 
 ## Run it on your computer
 

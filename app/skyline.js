@@ -54,5 +54,5 @@ export function skylineSVG(days, mode, who, theme, colors = 'original', names = 
 <path fill="${c.far}" d="${far}"/>
 ${T.landmarks(c, mode, G)}${walls}<path fill="${c.dim}" d="${dim}"/><path fill="${colors === 'month' && mode === 'day' ? '#20384f' : c.win}" d="${lit}"/>${extra}
 <path fill="${c.ground}" d="M0 ${G}h${W}v${H - G}H0z"/><g class="t">${line}</g>${labels}
-<g class="w" fill="${c.ink}"><text x="22" y="44" style="font-size:30px;font-weight:700;fill:inherit">${theme.city}</text><text x="23" y="65" style="font-size:14px;fill:inherit">${madeBy(total, who, YEAR)}</text><rect x="658" y="22" width="160" height="30" rx="15" fill="${PILL[mode][1]}"/><path fill="${PILL[mode][0]}" transform="translate(670 29)" d="${GITHUB}"/><text x="693" y="41.500" textLength="112" style="font-size:13px;fill:${PILL[mode][0]}">${REPO}</text></g></g></svg>`;
+<g class="w" fill="${c.ink}"><text x="22" y="44" style="font-size:30px;font-weight:700;fill:inherit">${theme.city}</text><text x="23" y="65" style="font-size:14px;fill:inherit">${madeBy(total, who, YEAR)}</text></g></g></svg>`;
 }

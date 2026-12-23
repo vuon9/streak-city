@@ -11,7 +11,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 
 | File | What it does |
 | --- | --- |
-| `app/page.js`, `app/page.css` | The page: username, city, look, facts of the year, sharing |
+| `app/page.js`, `app/page.css` | The page: intro, username, look, facts of the year, sharing |
 | `app/github.js`, `app/data.js` | Reads public commits from GitHub's search, and turns them into days |
 | `app/city.js` | The 3D city, the camera and the drawing kit that every city uses |
 | `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles |
@@ -28,7 +28,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/pictures.js` | The picture of a story, asked from Wikipedia when somebody opens the story, with its maker and licence |
 | `app/skyline.js` | The flat picture, as SVG |
 | `app/themes/*.js` | One city per file, listed in `app/themes/index.js` |
-| `app/globe.js`, `app/zones.js` | The globe to pick a city, and the first city for a visitor, from the time zone |
+| `app/towns.js`, `app/globe.js`, `app/zones.js` | "Where to next?" with the globe to pick a city, and the first city for a visitor, from the time zone |
 | `app/vendor/three.js`, `app/fonts/` | Generated. Never edit by hand |
 | `tools/` | The commands below |
 
@@ -65,7 +65,9 @@ To add or redraw a city, follow `.claude/skills/new-city/SKILL.md`.
 
 ## Releases
 
-The Action is listed on GitHub Marketplace. Profiles that use `vuon9/streak-city@v1` get the commit that the tag `v1` points to. Profiles set up by the Share tab use `@main`, so that the page and the Action always know the same cities.
+The Action is listed on GitHub Marketplace. Profiles that use `vuon9/streak-city@v1` get the commit that the tag `v1` points to. The setup in README.md uses `@main`, so that the page and the Action always know the same cities.
+
+The page sends people to the Marketplace for the setup. GitHub shows the README of `main` there, so write its setup for somebody who has never used an Action, and keep it in step with `action.yml`.
 
 To bring new cities or fixes to `@v1`: publish a release with the next number, such as `v1.1.0`, then move `v1` to the same commit. A change that breaks existing profiles needs `v2`.
 
