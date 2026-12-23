@@ -98,12 +98,14 @@ window.citySway = (k) => shot(tilt(k), 1000).toDataURL('image/webp', 0.7);
 window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who || 'A made-up year', S.theme, S.now.colors, S.now.names) });
 const asImage = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
 export const flat = (theme = S.theme) => asImage(skylineSVG(S.year, S.now.time, S.who || 'A made-up year', theme, S.now.colors, S.now.names));
-let seen; const land = new Intl.DisplayNames('en', { type: 'region' }), plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-export function postcards(el) {                              // the same year in every city; click one to move there. A card loads its city only when it is seen.
+let seen, drawn = []; const land = new Intl.DisplayNames('en', { type: 'region' }), plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// The same year in every city; click one to move there. A card loads its city only when it is seen. The cards stay, and a picture is drawn again only when it would look different.
+export function postcards(el) {
+  const now = [S.year, S.now.time, S.now.colors]; if (now.every((v, i) => v === drawn[i])) return; drawn = now;
   seen?.disconnect(); seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
     seen.unobserve(target); const svg = skylineSVG(S.year, S.now.time, '', await loadTheme(target.dataset.set.slice(5)), S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, ''); target.firstChild.src = asImage(svg);
   }), { root: el.parentElement, rootMargin: '300px' });
-  el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-track="${event(c.id)}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="840" height="300"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
+  if (!el.firstChild) el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-track="${event(c.id)}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="840" height="300"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
   for (const c of el.querySelectorAll('.card')) seen.observe(c); find(el, $('find').value);
 }
 export function find(el, words) {                            // keeps the cards whose city, country or part of the world has the words
