@@ -230,6 +230,7 @@ export default {
       (k, x, y, z) => { for (const s of PM) { k.beam([x + s * 0.34, y, z - 0.12], [x + s * 0.34, y + 0.62, z], 0.035, CEDAR); k.beam([x + s * 0.34, y, z + 0.14], [x + s * 0.34, y + 0.62, z], 0.035, CEDAR); k.box(x + s * 0.2, y + 0.15, z, 0.01, 0.46, 0.01, DARK); } k.box(x, y + 0.6, z, 0.74, 0.04, 0.05, CEDAR); k.box(x, y + 0.13, z, 0.46, 0.025, 0.14, '#c8925f'); },   // a swing seat
     ],
   },
+  terrain: [['hill', 7, -5, 12, 7], ['hill', -10, -6, 10, 5]],
   block: { size: [-54, 52, -23, 35], land: [] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Space Needle', title: 'It began on a napkin', text: 'Edward Carlson drew the idea for the tower on a napkin: a balloon on a rope. It was built in less than a year for the world\'s fair of 1962 and is 184 metres high.', link: 'https://en.wikipedia.org/wiki/Space_Needle' },

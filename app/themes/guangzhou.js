@@ -292,6 +292,7 @@ const guangzhou = {
     { name: 'Sun Yat-sen Memorial Hall', at: [-27.8, 6.6, 5.4] }, { name: 'Zhenhai Tower', at: [-27.9, 8.6, -8.6] }, { name: 'Shamian Island', at: [-20.4, 2, 28.4] },
   ],
 
+  terrain: [['waves', 1.5], ['hill', -12, -6, 11, 4]],
   block: { size: [-37, 61, -36, 36] },
   landmarks(k) {
     const { THREE, add, slab, std, box, block, beam, solid, wall, glow, rnd, pick, parkMat, onMode, scene } = k, stone = std({}); onMode((mode, c) => stone.color.set(c.stone));

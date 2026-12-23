@@ -200,6 +200,7 @@ export default {
     side(k, x, y, a, b) { for (let z = a; z < b; z += 0.7) lathe(k, x, y, z, [[0.035, 0], [0.028, 0.12], [0.036, 0.13], [0, 0.17]], IRON, undefined, 6); },
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); tulips(k, x + 0.32, y, z, 0.4, 0.24); }, (k, x, y, z) => { simit(k, x - 0.2, y, z, undefined, 1.1); k.bench(x + 0.36, y, z); }, (k, x, y, z) => { tea(k, x - 0.2, y, z + 0.05); tea(k, x + 0.24, y, z - 0.05); }],
   },
+  terrain: [['ridge', [-12, -7], [12, 2], 11, 7], ['hill', -8, 9, 8, 3]],
   block: { size: [-37, 60, -38, 36], land: ['left'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Hagia Sophia', title: 'Less than six years', text: 'The great church was built from 532 to 537. For more than five hundred years it was the largest in the world. It became a mosque, a museum, and a mosque again.', link: 'https://en.wikipedia.org/wiki/Hagia_Sophia' },

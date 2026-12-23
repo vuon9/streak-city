@@ -223,6 +223,7 @@ const chongqing = {
     side(k, x, y, a, b, m) { if (m % 3 === 1) return; const n = 2, at = (q) => a + ((b - a) * q) / n; for (let q = 0; q <= n; q++) { k.box(x, y, at(q), 0.05, 1.45, 0.05, '#a5a8a2'); k.box(x, y + 1.28, at(q), 0.2, 0.04, 0.04, '#a5a8a2'); } for (let q = 0; q < n; q++) for (const [d, h] of [[-0.07, 1.32], [0.07, 1.32], [0, 1.2]]) { const c = (at(q) + at(q + 1)) / 2; k.beam([x + d, y + h, at(q)], [x + d, y + h - 0.13, c], 0.016, '#434b52'); k.beam([x + d, y + h - 0.13, c], [x + d, y + h, at(q + 1)], 0.016, '#434b52'); } },
     quay: [(k, x, y, z) => { parasol(k, x, y, z, '#3f8fa8', undefined, 0.24); stools(k, x + 0.36, y, z, undefined, '#b08a5a', '#8a6a48'); stools(k, x - 0.36, y, z + 0.05, undefined, '#b08a5a', '#8a6a48'); }, (k, x, y, z) => { k.bench(x, y, z); camellia(k, x + 0.45, y, z, undefined, 0.85); }, (k, x, y, z) => { hedge(k, x, y, z, 1, 0.22); for (const a of [-0.3, 0.3]) camellia(k, x + a, y, z, undefined, 0.8); }],
   },
+  terrain: [['steps', 6]],
   block: { size: [-55, 47, -41, 34], land: ['right'] },    // seen from the north, over the Jialing
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'shop', sign: 'Hot pot', title: 'Fire in the pot', text: 'Workers on the river cooked the cheap parts of the animal in a pot full of chilli and pepper that makes your lips tingle. Today everyone wants it.', link: 'https://en.wikipedia.org/wiki/Chongqing_hot_pot' },

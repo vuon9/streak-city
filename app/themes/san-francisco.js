@@ -227,6 +227,7 @@ export default {
     side(k, x, y, a, b, m) { const D = m % 2 ? 1 : -1; if (m % 3 === 2) { const z = a + (b - a) * 0.36; k.box(x, y, z, 0.2, 0.03, 0.9, '#a98a66'); for (const q of [-0.4, 0.4]) planter(k, x, y + 0.03, z + q, 0.18, 0.1); stools(k, x, y + 0.03, z, RED); } for (const t of [0.02, 0.98]) { const z = a + (b - a) * t; k.box(x, y, z, 0.04, 1.35, 0.04, '#7f8c90'); k.beam([x, y + 1.3, z], [x + D * 0.34, y + 1.24, z], 0.02, '#7f8c90'); } for (const q of [0.24, 0.34]) k.beam([x + D * q, y + 1.24, a], [x + D * q, y + 1.24, b], 0.012, '#4a555c'); },
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); k.bench(x + 0.25, y, z); }, (k, x, y, z) => { stall(k, x, y, z, RED, 0.5, ['#e07a4a', WHITE, '#f0ba3a']); }, (k, x, y, z) => { each(5, (q) => k.box(x - 0.44 + q * 0.22, y, z + 0.32, 0.05, 0.13, 0.05, '#4a555c')); k.quietTree(x, y, z - 0.05, 1.1); }],
   },
+  terrain: [['hill', -9, -6, 12, 8.5], ['hill', 10, -4, 11, 6.5], ['hill', 1, 8, 9, 3]],
   block: { size: [-47, 64, -22, 40], land: [] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Golden Gate', title: 'Almost black and yellow', text: 'The navy wanted the bridge in black and yellow stripes. The architect Irving Morrow chose orange. A net under the workers saved 19 men, who called themselves the Halfway to Hell Club.', link: 'https://en.wikipedia.org/wiki/Golden_Gate_Bridge' },

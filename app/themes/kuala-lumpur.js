@@ -241,6 +241,7 @@ export default {
     side(k, x, y, a, b) { for (const q of [0.12, 0.36, 0.62, 0.87]) { const Z = a + (b - a) * q; k.box(x, y, Z, 0.12, 0.13, 0.62, LEAF[2]); for (const t of [-0.24, -0.06, 0.12, 0.26]) k.box(x + 0.04, y + 0.1 + (t > 0 ? 0.03 : 0), Z + t, 0.06, 0.05, 0.055, RED); for (const t of [-0.36, 0.36]) k.box(x, y, Z + t, 0.03, 0.22, 0.03, '#3f8f9a'); } },
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); hibiscus(k, x + 0.35, y, z, 0.16); }, (k, x, y, z) => { palm(k, x - 0.2, y, z, 1.45); palm(k, x + 0.3, y, z, 1.15); }, (k, x, y, z) => { k.box(x, y, z, 0.7, 0.04, 0.5, '#cfdde0'); for (const a of [-0.28, 0.28]) k.box(x + a, y, z - 0.16, 0.035, 0.5, 0.035, WHITE); k.solid([x - 0.4, y + 0.46, z + 0.28], [x + 0.4, y + 0.46, z + 0.28], [x + 0.4, y + 0.58, z - 0.24], [x - 0.4, y + 0.58, z - 0.24], '#4fa3c8'); k.bench(x, y + 0.04, z - 0.08); }],
   },
+  terrain: [['hill', 4, -6, 12, 6], ['hill', 13, 6, 8, 3], ['hill', -12, 4, 8, 2]],
   block: { size: [-51, 45, -38, 31.5], land: ['right', 'back'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Petronas Towers', title: 'Two teams, two towers', text: 'One company built the first tower, another built the second. From 1998 to 2004 they were the tallest buildings in the world. A bridge joins them at floors 41 and 42.', link: 'https://en.wikipedia.org/wiki/Petronas_Towers' },

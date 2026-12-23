@@ -246,6 +246,7 @@ const saoPaulo = {
     side(k, x, y, a, b) { const n = 3, l = b - a, Z = (q) => a + (l * q) / n; for (let q = 0; q <= n; q++) { k.box(x, y, Z(q), 0.045, 1.35, 0.045, '#aeb2ae'); for (const t of [1.08, 1.28]) k.box(x, y + t, Z(q), 0.03, 0.03, 0.26, '#8b8f8c'); if (q === 1) k.box(x + 0.05, y + 0.95, Z(q), 0.09, 0.15, 0.09, '#9aa3a6'); } for (let q = 0; q < n; q++) for (const t of [1.31, 1.11, 0.92]) { const m = [x, y + t - 0.07, (Z(q) + Z(q + 1)) / 2]; k.beam([x, y + t, Z(q)], m, 0.012, IRON); k.beam(m, [x, y + t, Z(q + 1)], 0.012, IRON); } rep(24, (q) => { const z = a + ((q + 0.5) * l) / 24; k.box(x + (q % 2 ? 0.05 : -0.05), y, z, 0.1, 0.012, l / 24, q % 4 < 2 ? '#454b50' : WHITE); }); },
     quay: [(k, x, y, z) => { palm(k, x - 0.3, y, z, 1.15); k.bench(x + 0.2, y, z); }, (k, x, y, z) => blooms(k, x, y, z, 0.9, 0.34, LILAC, 12)],
   },
+  terrain: [['ridge', [-14, 3], [13, -4], 12, 6.5]],
   block: { size: [-37, 62, -32, 37] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'MASP', title: 'A museum in the air', text: 'Lina Bo Bardi lifted the museum high above the street. In 1968 no building in the world had a wider space without columns: 74 metres.', link: 'https://en.wikipedia.org/wiki/S%C3%A3o_Paulo_Museum_of_Art' },

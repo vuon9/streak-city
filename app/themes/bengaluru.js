@@ -295,6 +295,7 @@ const bengaluru = {
       (k, x, y, z) => { basin(k, x, y, z, 0.24, undefined, 8, 0.2); for (const q of [-0.45, 0.45]) tree(k, x + q, y, z, 0.1, 0.42, 'cone', '#3f7d49', undefined, 0.08); },
     ],
   },
+  terrain: [['waves', 3]],
   block: { size: [-37, 59, -27, 37] },
   landmarks(k) {
     const { THREE, add, slab, box, beam, solid, glow, rnd, pick, parkMat, onMode, scene } = k, lake = k.water(new THREE.MeshBasicMaterial(), { scale: 1.5 }), stone = new THREE.MeshLambertMaterial({ color: '#d3d1c8' }); onMode((mode, c) => lake.color.set(c.lake));

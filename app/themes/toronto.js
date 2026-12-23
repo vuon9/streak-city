@@ -222,6 +222,7 @@ export default {
       (k, x, y, z) => { k.box(x, y, z, 0.34, 0.14, 0.34, WOOD); birch(k, x, y + 0.12, z, 1.05); chair(k, x - 0.42, y, z + 0.12, BLUE, 1.3); chair(k, x + 0.42, y, z + 0.12, GOLD, 1.3); },
     ],
   },
+  terrain: [['slope', 4]],
   block: { size: [-42, 60, -26, 41], land: ['left', 'back'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'CN Tower', title: 'The tallest for 32 years', text: 'From 1975 to 2007 nothing on land stood higher than this tower, with its 553 metres. On its roof you can walk around the edge, without holding on.', link: 'https://en.wikipedia.org/wiki/CN_Tower' },
