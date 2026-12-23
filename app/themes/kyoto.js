@@ -261,9 +261,9 @@ const kyoto = {
     // Kyoto Tower: 31 m building, white candle, deck at 100 m, tip at 131 m
     const white = std({ color: '#f7f5f0', emissive: '#ffe8d6' }), red = std({ color: '#e8472c', emissive: '#e8472c' }), glass = std({ color: '#3a4c5c', emissive: '#ffd58a' });
     onMode((mode) => { const n = mode === 'night'; white.emissiveIntensity = n ? 0.42 : 0.14; red.emissiveIntensity = n ? 0.5 : 0; glass.emissiveIntensity = n ? 1 : 0; });
-    { const X = 27.6, Z = -8, turned = (m, ...p) => { const o = add(new THREE.LatheGeometry(p.map((v) => new THREE.Vector2(...v)), 36), m, X, 0, Z); o.castShadow = true; };
+    { const X = 27.6, Z = -8, turned = (m, ...p) => { const o = add(new THREE.LatheGeometry(p.reverse().map((v) => new THREE.Vector2(...v)), 36), m, X, 0, Z); o.castShadow = true; };
       block(X, 0, Z, 6.6, 4.4, 5.2, '#e9e4d8', -1); box(X, 4.4, Z, 6.8, 0.18, 5.4, '#cfc8b8'); box(X, 1, Z, 6.75, 0.16, 5.35, '#c8b79a');
-      turned(white, [0, 5.5], [2.1, 5.5], [2.2, 5.3], [2.2, 5.15], [1.9, 5.1], [1.9, 4.5]); turned(glass, [2.05, 4.6], [2.05, 5.1]);
+      turned(white, [0, 5.5], [2.1, 5.5], [2.2, 5.3], [2.2, 5.15], [1.9, 5.1], [1.9, 4.5]); turned(glass, [2.05, 5.1], [2.05, 4.6]);
       turned(white, [0.62, 15.6], [0.5, 14.5], [0.47, 11], [0.55, 8], [0.75, 6.2], [1.05, 5.4]);
       turned(white, [1.35, 16.3], [1.25, 16], [0.62, 15.5]); turned(glass, [1.42, 16.75], [1.38, 16.3]); turned(red, [0.95, 17.25], [1.55, 17], [1.55, 16.75], [1.42, 16.7]);
       turned(white, [0.72, 17.9], [0.85, 17.75], [0.8, 17.2]); turned(red, [0.4, 18.3], [0.75, 18.1], [0.72, 17.85]); turned(white, [0.2, 19.6], [0.32, 19.4], [0.36, 18.2]); turned(red, [0, 21.6], [0.09, 21.5], [0.14, 19.5]); beacon(X, 21.7, Z); }

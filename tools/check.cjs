@@ -1,5 +1,5 @@
 // Opens every city in every way and tries difficult users: npm run check. One city only: npm run check -- hanoi. Only the users: npm run check -- users. Only the walk: npm run check -- walk. Only the panel on a phone: npm run check -- panel. Only the card to request a city: npm run check -- request. Only the start: npm run check -- play
-const fs = require('fs'), path = require('path'), open = require('./browser.cjs'), flicker = require('./flicker.cjs'), out = path.join(__dirname, '..', 'shots'), only = process.argv[2];
+const fs = require('fs'), path = require('path'), open = require('./browser.cjs'), flicker = require('./flicker.cjs'), hollow = require('./hollow.cjs'), out = path.join(__dirname, '..', 'shots'), only = process.argv[2];
 const problems = [], shots = [];
 (async () => {
   const { browser, base, close } = await open(); fs.mkdirSync(out, { recursive: true });
@@ -19,6 +19,7 @@ const problems = [], shots = [];
     const maps = await p.$$eval('.pins a', (all) => all.map((a) => a.href)); if (!maps.length || maps.some((h) => !h.startsWith('https://www.google.com/maps/search/?api=1&query='))) bad('its places have no link to Google Maps');
     const pin = p.locator('.pins div:not([hidden])').first(); let left = 0; c.on('page', () => left++); await pin.locator('button').click(); await p.waitForTimeout(250); if (left || !await pin.locator('a').isVisible()) bad('a click on a pin must only show the name');
     await click(p, 'height:medium'); const fight = await flicker(p); if (fight.pixels > 100) { const f = `${id}-flicker.jpg`; fs.writeFileSync(path.join(out, f), Buffer.from(fight.picture.split(',')[1], 'base64')); shots.push(f); bad(`surfaces in the same place flicker (${fight.pixels} pixels, pink in ${f}), at ${fight.places.join('; ')}`); }
+    const gap = await hollow(p); if (gap.pixels > 100) { const f = `${id}-hollow.jpg`; fs.writeFileSync(path.join(out, f), Buffer.from(gap.picture.split(',')[1], 'base64')); shots.push(f); bad(`you can look inside the ground or a building (${gap.pixels} pixels, pink in ${f}), at ${gap.places.join('; ')}`); }
     await p.click('#walk'); if (!await p.evaluate(() => cityReady.street.foot)) bad('nobody can walk there');
     for (const o of await p.evaluate(require('./roads.cjs').find)) bad(o.text);   // streets that end nowhere
     await c.close(); console.log(`${id}: 12 pictures, ${maps.length} places`);

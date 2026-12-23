@@ -385,7 +385,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(); sun.position.set(38, 46, 34); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const span = Math.hypot(br - bl, bf - bb) / 2 + 4; Object.assign(sun.shadow.camera, { left: -span, right: span, top: span * 0.8, bottom: -span * 0.8, near: 1, far: 190 }); sun.target.position.set((bl + br) / 2, 0, (bb + bf) / 2); sun.position.add(sun.target.position); scene.add(sun.target); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; scene.add(sun, hemi);
 
   // cut everything at the four sides, then show the soil there
-  const cuts = planes(edges), flat = scene.children.filter((o) => { if (!o.isMesh || o.isInstancedMesh || o.material.transparent) return false; const b = new THREE.Box3().setFromObject(o); return b.max.y < 0.35 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 20; });
+  const cuts = planes(edges), flat = scene.children.filter((o) => { if (!o.isMesh || o.isInstancedMesh || o.material.transparent) return false; if (o.material === mat.park || o.material === mat.land || o.userData.land) return true; const b = new THREE.Box3().setFromObject(o); return b.max.y < 0.35 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 20; });
   scene.updateMatrixWorld(true); scene.traverse((o) => { for (const m of [o.material ?? []].flat()) { m.clippingPlanes = cuts; m.clipShadows = true; } });
   const earth = soil(edges, flat, rnd, ground); earth.group.userData.soft = true; scene.add(earth.group);   // soft: walk.js looks past it
   if (!ground.flat) {                                      // everything that is not merged follows the ground too

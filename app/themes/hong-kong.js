@@ -358,7 +358,8 @@ export default {
       const on = (s, u, r, t) => { const [a, b] = spin(u, r, s); return [X + a, 0.05 + t * H, Z + b]; }, p = (s, u, t, o = 0) => on(s, u * w * 0.5 * (1 - 0.16 * t), half(t) + o, t), c = (s, t) => { const r = w * 0.42 * (1 - 0.16 * t); return on(s, r, r, t); };
       for (let s = 0; s < 4; s++) { const skin = (f, g, t, v, n, col) => wall(f(t), g(t), g(v), f(v), col, -1, [0, 0, n / 16, (max(1, round(((v - t) * H) / 0.4)) * 2) / 16]);
         for (let j = 0; j < T.length - 1; j++) skin((t) => p(s, -n, t), (t) => p(s, n, t), T[j], T[j + 1], 12, s % 2 ? '#a5c3d0' : '#95b7c8');
-        for (const [t, v] of [[0, 0.5], [0.5, 0.955]]) { skin((q) => p(s, n, q), (q) => c(s, q), t, v, 2, '#7d9fb2'); skin((q) => c(s, q), (q) => p(s + 1, -n, q), t, v, 2, '#7d9fb2'); }
+        skin((t) => p(s, n, t, -0.05), (t) => p(s, -n, t, -0.05), 0.955, 1, 12, '#7d9fb2');   // at the top the glass stands free, so it has a back
+        for (const [t, v] of [...T.slice(0, 9), 0.955].slice(1).map((v, j) => [T[j], v])) { skin((q) => p(s, n, q), (q) => c(s, q), t, v, 2, '#7d9fb2'); skin((q) => c(s, q), (q) => p(s + 1, -n, q), t, v, 2, '#7d9fb2'); }
         for (const e of [-n, n]) for (let j = 3; j < T.length - 1; j++) tube(k, p(s, e, T[j], 0.02), p(s, e, T[j + 1], 0.02), 0.05); for (const t of [0.085, 0.29, 0.5, 0.71, 0.92]) beam(p(s, -n, t, 0.02), p(s, n, t, 0.02), 0.13, '#dfe8ea'); tube(k, p(s, -n, 1), p(s, n, 1), 0.07); for (let j = -2; j <= 2; j++) beam(p(s, j * 0.24, 0.085, 0.01), p(s, j * 0.24, 1, 0.01), 0.04, '#d3e0e5'); }
       box(X, 0.05 + H * 0.93, Z, w * 0.72, H * 0.03, w * 0.72, '#8fa4ae'); lit(k, X, 0.05 + H * 0.962, Z, w * 0.5, 0.2, w * 0.5, LAMP); beacon(X, H + 0.3, Z);
       for (const [x, z, h] of [[-34.4, 25.4, 6.4], [-34.6, 28, 7.4], [-34.4, 30.8, 6]]) slim(x, 0, z, 1.4, 1.5, h); }

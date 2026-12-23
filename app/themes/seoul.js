@@ -140,7 +140,7 @@ const theme = {
         // each corner is one point at the foot, and opens into a facet at the top; two of them the other way round
         const S = [[1, 1], [1, -1], [-1, -1], [-1, 1]], T = S.map(([u, v]) => [[u * a * 0.84, v * b * 0.4], [u * a * 0.4, v * b * 0.84]].map(([m, o]) => [X + m, y0 + H * (1.015 - lean + ((lean * dir * m) / a) * 0.85 - (0.015 * o) / b), z + o])), F = S.map(([u, v]) => [X + u * a, y0, z + v * b]);
         for (let j = 0; j < 4; j++) { const m = (j + 1) % 4, [p, r] = T[j], A = T[j][j % 2], B = T[m][j % 2];     // side j runs from corner j to the next one
-          pane(k, F[m], F[j], A, B, cols[j], i); k.solid(F[j], p, r, r, '#cfe2ea', i); k.glow(p, r, c, c, '#8fbdd4', i); k.glow(A, B, c, c, '#9cc6da', i);
+          pane(k, F[j], F[m], B, A, cols[j], i); k.solid(F[j], p, r, r, '#cfe2ea', i); k.glow(p, r, c, c, '#8fbdd4', i); k.glow(A, B, c, c, '#9cc6da', i);
           for (const [u, v, t] of [[F[j], p, 0.055], [F[j], r, 0.055], [A, B, 0.07], [p, r, 0.07], [F[j], F[m], 0.06], ...[0.25, 0.5, 0.75].map((t) => [mix(F[j], A, t), mix(F[m], B, t), 0.035])]) k.beam(u, v, t, E, i); }
         if (n === 1 || q % 4 === 1) k.beacon(X + dir * a * 0.8, y0 + H + 0.1, z);
       }

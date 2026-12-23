@@ -14,7 +14,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/page.js`, `app/page.css` | The page: intro, username, look, facts of the year, sharing |
 | `app/github.js`, `app/data.js` | Reads public commits from GitHub's search, and turns them into days |
 | `app/city.js` | The 3D city, the camera and the drawing kit that every city uses |
-| `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles |
+| `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles. `tools/hollow.cjs` checks that nobody can look inside the ground or a building, from any side |
 | `app/layers.js` | Lifts the smaller of two surfaces in the same place by a hair, so they do not flicker. `tools/flicker.cjs` checks it |
 | `app/land.js` | Hills: lifts the finished flat city onto the ground that `terrain` in a theme describes |
 | `app/life.js` | Lamps, street trees, the quay, light on the road at night, and birds |
