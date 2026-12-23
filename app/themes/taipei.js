@@ -209,6 +209,19 @@ export default {
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); k.quietTree(x + 0.35, y, z, 0.6); }, (k, x, y, z) => palm(k, x, y, z, 1.6), (k, x, y, z) => pavilion(k, x, y, z, 0.5, 0.44, 0.5, '#3f8f6b', RED)],
   },
   block: { size: [-53, 56, -46, 34.5] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Azalea', null, null, 'A camphor tree'],
+    meadow: [null, 'A riverside field|A basketball court, a cycle path with a white line, silver grass', 'Rows of azaleas under tall royal palms|As on the avenue of the university'],
+    house: ['Tin roof flats|A tiled walk-up with window cages and a tin room on the roof', 'A wooden house from the Japanese years|Dark boards, a grey tiled roof, a garden wall and an old palm', 'A narrow house of four floors in small green tiles|A planted balcony on each, a tin room on the roof'],
+    garden: [null, 'A neighbourhood corner|A small shrine with an orange roof under a banyan, stone stools and incense', 'A small park with exercise machines|A slide and an elephant-grey hill'],
+    shop: ['Arcade shop|Red brick with a carved gable, or tiles covered in signs', 'An evening market|Stalls with bright cloth roofs in front of a tiled house full of signs', 'A corner shop of the 1930s|A round corner, long lines around it, a porch over the pavement, a small flag tower'],
+    pond: [null, 'A city park pond|A wild island for egrets, a winding path, an open pavilion'],
+    office: ['Crown flats|Flats with balcony stacks and the open crown frame of Taipei roofs', 'A block of flats of the 1980s|Brown tiles, bay windows, a round stair at the side', 'An office in bronze glass and polished stone|Plant boxes on the setbacks'],
+    round: ['Rose tower|A rose coloured nineties tower with a shop base, cut corners and a pyramid on top', 'Flats with a garden for every home|White floors, full of trees, wooden screens'],
+    twin: ['Mirror twins|Green mirror glass in a white grid, two heights of crown, one shared mall', 'Two stone offices with a tall gate between them and a hall of light on top'],
+    cocoon: ['Twisting garden tower|Every floor turns a little, with trees on the balcony ends', 'Grand flats behind a deep stone frame|Each opening two floors high, planted at the edge'],
+    sky: ['Folded glass tower|Two glass halves that lean together like folded hands, over a low garden hall'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Taipei 101', title: 'A ball of 660 tons', text: 'High up in Taipei 101 hangs a steel ball that weighs 660 tons. It swings against the wind and keeps the tower calm. From 2004 the tower was the tallest in the world, until the Burj Khalifa.', link: 'https://en.wikipedia.org/wiki/Taipei_101' },
     { kind: 'shop', sign: 'Bubble tea', title: 'Who had the idea?', text: 'Tea with chewy balls comes from Taiwan, from the 1980s. Two tea houses both say that they invented it. They even went to court, and the judge chose neither.', link: 'https://en.wikipedia.org/wiki/Bubble_tea' },
@@ -223,7 +236,7 @@ export default {
     { kind: 'plaque', sign: 'Ketagalan', title: 'A city on a lake bed', text: 'Taipei lies on the bottom of a lake that dried up long ago. The Ketagalan people lived here before the city came.', link: 'https://en.wikipedia.org/wiki/Taipei' },
     { kind: 'lantern', sign: 'Garbage truck', title: 'Beethoven takes out the rubbish', text: 'When Für Elise sounds in the street, it is not an ice cream van. It is the garbage truck. People come out with their bags, five days a week, and chat with the neighbours.', link: 'https://www.taipeitimes.com/News/feat/archives/2025/07/29/2003841083' },
   ],
-  places: [{ name: 'Taipei 101', at: [27.7, 24.7, -8.4] }, { name: 'Chiang Kai-shek Memorial Hall', at: [-27.7, 10.9, 3] }, { name: 'Longshan Temple', at: [-27.6, 5.3, -10.9] }, { name: 'Grand Hotel', at: [-39.4, 15.6, -36.5] }, { name: 'Rainbow Bridge', at: [35, 5.8, 19.8], find: 'Rainbow Bridge, Songshan, Taipei' }, { name: 'Maokong Gondola', at: [3, 16.6, -30] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Taipei 101', is: 'From 2004 the tallest in the world, a ball of 660 tons keeps it calm', at: [27.7, 24.7, -8.4] }, { name: 'Chiang Kai-shek Memorial Hall', is: 'White hall from 1980 with a blue roof, 76 metres high', at: [-27.7, 10.9, 3] }, { name: 'Longshan Temple', is: 'Temple from 1738, where people ask a god for love', at: [-27.6, 5.3, -10.9] }, { name: 'Grand Hotel', is: 'Hotel from 1973 full of dragons, with two secret tunnels', at: [-39.4, 15.6, -36.5] }, { name: 'Rainbow Bridge', is: 'A red bridge for walkers over the Keelung River, from 2007', at: [35, 5.8, 19.8], find: 'Rainbow Bridge, Songshan, Taipei' }, { name: 'Maokong Gondola', is: 'A cable car from the zoo up into the hills, four kilometres long', at: [3, 16.6, -30] }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, block, beam, solid, wall, glow, rounded, beacon, greenTree, quietTree, rnd, pick, parkMat, landMat, scene, onMode } = kit;
     add(slab(8.6, 13, 3, 0.05), landMat, -27.7, 0, 5.4); add(slab(8.4, 7.4, 2, 0.05), parkMat, -27.6, 0, -9); add(slab(8.6, 13, 3, 0.05), parkMat, 27.7, 0, -7); add(slab(7.6, 9, 3, 0.05), parkMat, 27.6, 0, 6.5); add(slab(15, 11, 5, 1.1), parkMat, 47, -1.2, 27);

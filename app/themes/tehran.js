@@ -259,6 +259,19 @@ export default {
     quay: [(k, x, y, z) => { blooms(k, x, y, z - 0.12, 1.1, 0.3, ROSE, 16); k.bench(x, y, z + 0.25); }, (k, x, y, z) => { water(k, x, y, z, 0.9, 0.24, TURQ); for (const s of [-0.58, 0.58]) cypress(k, x + s, y, z, 0.7); }],
   },
   block: { size: [-37, 62, -32, 37] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Judas tree', 'An old plane tree with a round bench', 'Pomegranates'],
+    meadow: ['A walk along Valiasr Street|Old plane trees and a stream', 'A forest park|Pines and tulips in stripes'],
+    house: ['Courtyard house|An old courtyard house: buff brick, coloured glass, a blue pool', 'A house with a windcatcher and a low dome', 'A house of the 1960s with a pitched metal roof'],
+    garden: ['A Persian garden|Crossing water, four beds of roses, cypresses', 'A playground|A slide and swings'],
+    shop: ['Marble-front flats|The everyday block: pale stone in front, brick sides, a shop below', 'A corner house of Lalehzar, 1930s|Yellow brick, round arches, iron balconies', 'New flats in brick with deep window boxes that shift from floor to floor'],
+    pond: ['A tea garden|A tiled pool, carpeted beds under a plane tree', 'The mountain stream of Darband with a tea bed over the water'],
+    office: ['White fin office|A 1970s office with white fins and a roof garden', 'A bank|A thick frame of stone around glass, with a high garden', 'Flats in the north|White stone, a bow of glass, green balconies'],
+    round: ['Three-wing flats|Flats with three wings and rounded balconies at the tips', 'Homes with curved white terraces full of plants'],
+    twin: ['Brick twins|Brick towers of the 1970s with round stair drums and a bridge', 'Concrete slabs of the 1970s|Stepped like terraces with gardens'],
+    cocoon: ['Star screen tower|A glass tower behind a white screen of eight-pointed stars', 'Two curved blades that lean on each other like leaves'],
+    sky: ['Eight-point tower|An eight-pointed star in three steps, a lantern and a needle'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Azadi Tower', title: '8,000 white stones', text: 'Hossein Amanat won the contest for this tower in 1966. It is made of 8,000 blocks of white marble. Since 1979 it is called Azadi, which means freedom.', link: 'https://en.wikipedia.org/wiki/Azadi_Tower' },
     { kind: 'plaque', sign: 'Golestan Palace', title: 'The marble throne', text: 'The Qajar kings ruled from this palace, full of tiles and mirrors. The terrace with the marble throne is older than their dynasty. It has been World Heritage since 2013.', link: 'https://en.wikipedia.org/wiki/Golestan_Palace' },
@@ -273,7 +286,7 @@ export default {
     { kind: 'lantern', sign: 'Yalda', title: 'The longest night', text: 'On the longest night of the year families stay up late, eat pomegranates and watermelon, and read the poems of Hafez. The red of the fruit stands for the light that comes back.', link: 'https://en.wikipedia.org/wiki/Yalda_Night' },
     { kind: 'shop', sign: 'Abgoosht', title: 'A stew in two parts', text: 'The stew comes in a stone pot. First you drink the broth with bread. Then you mash the meat and beans that are left, and eat them with bread and onions.', link: 'https://en.wikipedia.org/wiki/Abgoosht' },
   ],
-  places: [{ name: 'Azadi Tower', at: [47.5, 7.9, 24] }, { name: 'Milad Tower', at: [27, 25.2, -25] }, { name: 'Tabiat Bridge', at: [-9.6, 3.6, 28] }, { name: 'Golestan Palace', at: [-27.8, 6.6, 1], find: 'Shams-ol-Emareh, Golestan Palace, Tehran' }, { name: 'City Theater', at: [28, 3.9, 8.4], find: 'City Theater of Tehran' }, { name: 'Tajrish Bazaar', at: [28, 3.8, -2.9], find: 'Tajrish Bazaar, Tehran' }, { name: 'Mount Damavand', at: [21, 63, -610], far: true, find: 'Mount Damavand' }],
+  places: [{ name: 'Azadi Tower', is: 'The Freedom Tower, made of 8,000 blocks of white marble', at: [47.5, 7.9, 24] }, { name: 'Milad Tower', is: '435 metres high, one of the tallest towers in the world', at: [27, 25.2, -25] }, { name: 'Tabiat Bridge', is: 'The Nature Bridge from 2014, only for people on foot', at: [-9.6, 3.6, 28] }, { name: 'Golestan Palace', is: 'The palace of the Qajar kings, full of tiles and mirrors', at: [-27.8, 6.6, 1], find: 'Shams-ol-Emareh, Golestan Palace, Tehran' }, { name: 'City Theater', is: 'A round theatre from 1972', at: [28, 3.9, 8.4], find: 'City Theater of Tehran' }, { name: 'Tajrish Bazaar', is: 'Bazaar in the north of the city, its covered way leads to a shrine', at: [28, 3.8, -2.9], find: 'Tajrish Bazaar, Tehran' }, { name: 'Mount Damavand', is: 'The highest volcano in Asia, 5,610 metres', at: [21, 63, -610], far: true, find: 'Mount Damavand' }],
   landmarks(kit) {
     const { THREE, add, slab, std, sail, onMode, parkMat, rnd, pick, inside } = kit, { at, done } = site(kit), park = (x, z, w, d, r = 2.5, y = 0) => add(slab(w, d, r, 0.05), parkMat, x, y, z), mound = (x, z, a, h, b, y = -1.2) => { const o = add(new THREE.SphereGeometry(1, 28, 10, 0, TAU, 0, 1.571), parkMat, x, y, z); o.scale.set(a, h, b); o.castShadow = true; };
     park(-27.8, 5.6, 8.4, 19.6); park(-27.8, -10.4, 8.4, 9.6); park(28, 8.4, 8.4, 13.4); park(28, -7.6, 8.4, 14);

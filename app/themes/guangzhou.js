@@ -273,6 +273,19 @@ const guangzhou = {
     side(k, x, y, a, b, m) { const Z = (a + b) / 2; k.box(x, y, Z, 0.1, 0.1, 0.8, '#dfe3e0'); for (let q = -3; q < 4; q++) { k.box(x, y + 0.1, Z + q * 0.11, 0.1, 0.05 + (q & 1) * 0.03, 0.09, q % 3 ? '#d1458f' : '#4f8f56'); const V = a + (b - a) * 0.12 + (q + 3) * 0.12; if (q < 1 && m % 2) { k.box(x, y + 0.01, V, 0.17, 0.06, 0.02, '#3a454d'); k.box(x + 0.02, y + 0.07, V, 0.12, 0.05, 0.03, '#2f9fd0'); } } },
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); parasol(k, x + 0.32, y, z, '#3f9ac0', -1, 0.2); }, (k, x, y, z) => k.flowers(x, y, z, 1, 0.3), (k, x, y, z) => kapok(k, x, y, z, -1, 1.2), (k, x, y, z) => { for (const q of [-0.25, 0.25]) stools(k, x + q, y, z, -1, '#e0705c'); }],   // benches, flowers, kapoks and tables for tea
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Kapok tree', 'An orchid tree in flower'],
+    meadow: ['A green way with a red path|Kapoks, banyans and a stream', 'The wetland of Haizhu|A wooden path over lotus water between lychee trees full of fruit'],
+    house: ['Xiguan house|Grey brick on granite, a barred door, coloured glass', 'Lingnan village house|End walls shaped like the handles of a wok', 'Dongshan villa|Red brick, white columns, a balcony and a garden wall'],
+    garden: ['The flower market before New Year|Bamboo stalls, pots of flowers, kumquat trees', 'A corner under a banyan with a stone table tennis table', 'A small garden behind a white wall with a round gate|Bamboo and a stone'],
+    shop: ['Arcade shophouse|Qilou: floors on columns over the pavement, shutters, a gable', 'Handshake houses of the urban villages|Walls almost touching, steel cages, water tanks', 'Cantonese teahouse|Walls of coloured glass between green tiled eaves'],
+    pond: ['Lychee bay|A lotus pond, a zigzag bridge and a pavilion with curved eaves', 'Yuexiu park|A humped stone bridge, rowing boats and kapoks on the bank'],
+    office: ['Tiled flats|Flats of the 1990s: pale tiles, four wings, bay windows', 'Glass offices of the 1990s|Blue glass between white stone, the top steps back three times', 'New lofts|White boxes shifted left and right with gardens between them'],
+    round: ['Riverside flats|Oval river flats, balconies that swell like a wave', 'Flats shaped like a clover|Three round wings around a lift tower'],
+    twin: ['Mall and towers|A mall with a roof garden, two glass towers with silver fins', 'Offices by the river|Two thin slabs that slide past each other in a steel net'],
+    cocoon: ['Wind-slot offices|Offices that let the wind through two open slots, with white sunshades', 'A slim tower of the 1990s with silver ribs and two needles'],
+    sky: ['Crystal tower|A glass crystal whose corners open into long diamonds, a lit crown'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'lantern', sign: 'Five Rams', title: 'The goats that brought rice', text: 'A legend tells of five immortals who rode into a hungry city on five goats, and brought it rice. The goats turned to stone. Guangzhou is still called the City of Rams.', link: 'https://en.wikipedia.org/wiki/Guangzhou' },
     { kind: 'shop', sign: 'Dim sum', title: 'Touch the heart', text: 'Dim sum means to touch the heart: small dishes that came with tea in the tea houses of Guangzhou. Tap two fingers on the table to say thank you when someone fills your cup.', link: 'https://en.wikipedia.org/wiki/Dim_sum' },
@@ -288,8 +301,8 @@ const guangzhou = {
     { kind: 'plaque', sign: 'Six Banyans', title: 'A temple named by a poem', text: 'The temple is from the year 537. The poet Su Shi wrote about its six banyan trees, and that gave the temple its name. The flower pagoda beside it was built in 1097.', link: 'https://en.wikipedia.org/wiki/Temple_of_the_Six_Banyan_Trees' },
   ],
   places: [
-    { name: 'Canton Tower', at: [50.5, 26.4, -21] }, { name: 'Guangzhou Opera House', at: [48, 3.4, 26.5] }, { name: 'Chen Clan Ancestral Hall', at: [27.8, 2.8, 8.6] }, { name: 'Sacred Heart Cathedral', at: [27.8, 9.2, -3.7] },
-    { name: 'Sun Yat-sen Memorial Hall', at: [-27.8, 6.6, 5.4] }, { name: 'Zhenhai Tower', at: [-27.9, 8.6, -8.6] }, { name: 'Shamian Island', at: [-20.4, 2, 28.4] },
+    { name: 'Canton Tower', is: '602 metres high, once the tallest tower in the world, with a narrow waist', at: [50.5, 26.4, -21] }, { name: 'Guangzhou Opera House', is: 'Opera from 2010 by Zaha Hadid, like two stones washed by the river', at: [48, 3.4, 26.5] }, { name: 'Chen Clan Ancestral Hall', is: 'Hall from 1894, built by all the families called Chen together', at: [27.8, 2.8, 8.6] }, { name: 'Sacred Heart Cathedral', is: 'The Stone House, a cathedral all of granite, finished in 1888', at: [27.8, 9.2, -3.7] },
+    { name: 'Sun Yat-sen Memorial Hall', is: 'Hall with eight sides from 1931, not one pillar stands in its 71 metres', at: [-27.8, 6.6, 5.4] }, { name: 'Zhenhai Tower', is: 'The tower that guards the sea, first built in 1380, now a museum', at: [-27.9, 8.6, -8.6] }, { name: 'Shamian Island', is: 'A small island that Britain and France ran from 1859', at: [-20.4, 2, 28.4] },
   ],
 
   block: { size: [-37, 61, -36, 36] },

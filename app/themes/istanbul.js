@@ -201,6 +201,19 @@ export default {
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); tulips(k, x + 0.32, y, z, 0.4, 0.24); }, (k, x, y, z) => { simit(k, x - 0.2, y, z, undefined, 1.1); k.bench(x + 0.36, y, z); }, (k, x, y, z) => { tea(k, x - 0.2, y, z + 0.05); tea(k, x + 0.24, y, z - 0.05); }],
   },
   block: { size: [-37, 60, -38, 36], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Judas tree', 'Tea under an old plane tree'],
+    meadow: ['A park at the shore|A running track, a promenade', 'A Bosphorus grove|Ribbons of tulips along a path'],
+    house: ['Timber house|An Ottoman timber house: boards, a bay, a tiled roof', 'Three narrow houses of Balat in their own colours', 'A white summer house of the islands'],
+    garden: ['Tulips in April|As in Emirgan', 'A playground under stone pines|A slide and a bench'],
+    shop: ['Galata apartment house|A stone apartment house of Galata, around 1900', 'Cihangir in the 1930s|A round bay and a stair behind glass', 'A merchants\' han near the bazaar|Brick and stone, small lead domes'],
+    pond: ['A marble fountain house with wide eaves and a small lead dome', 'The pond of a wooded park|A white pavilion and a willow'],
+    office: ['1970s apartment block|An apartment block of the 1970s, some balconies closed with glass', 'Flats of today in white frames that step in and out', 'An office of the 1990s|Granite piers, blue mirror glass, a round top'],
+    round: ['Ribbed tower|An oval tower of Maslak with white ribs and an open crown', 'A tower cut like a crystal|Two corners open into long triangles of glass'],
+    twin: ['Sloping twin towers|Two slim towers whose roofs slope towards each other', 'Two residences with balconies all around|A bridge with a pool'],
+    cocoon: ['Garden glass tower|A glass blade with a second skin and gardens behind it', 'A tower with a garden on every step'],
+    sky: ['Two-shell supertall|Two curved shells lean on a glass core, as in the new financial centre'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Hagia Sophia', title: 'Less than six years', text: 'The great church was built from 532 to 537. For more than five hundred years it was the largest in the world. It became a mosque, a museum, and a mosque again.', link: 'https://en.wikipedia.org/wiki/Hagia_Sophia' },
     { kind: 'plaque', sign: 'Basilica Cistern', title: '336 columns under the street', text: 'Below the city lies a hall of water from the 6th century, with 336 columns. Two of them stand on the head of Medusa, and one of the heads is upside down.', link: 'https://en.wikipedia.org/wiki/Basilica_Cistern' },
@@ -216,8 +229,8 @@ export default {
     { kind: 'lantern', sign: 'Blue Mosque', title: 'Six by mistake?', text: 'The sultan wanted minarets of gold, altın. The architect understood altı, six. So the story goes. More than 21,000 tiles from Iznik cover the walls inside.', link: 'https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul' },
   ],
   places: [
-    { name: 'Hagia Sophia', at: [46.3, 9.6, -7.5], find: 'Ayasofya, Istanbul' }, { name: 'Blue Mosque', at: [40.4, 8.4, 8.6], find: 'Sultanahmet Camii, Istanbul' }, { name: 'Süleymaniye Mosque', at: [-30.3, 10, -1.4], find: 'Süleymaniye Camii, Istanbul' }, { name: 'Galata Tower', at: [-29, 13, 28], find: 'Galata Kulesi, Istanbul' },
-    { name: "Maiden's Tower", at: [24.8, 5.7, 27.6], find: 'Kız Kulesi, Istanbul' }, { name: 'Bosphorus Bridge', at: [43.5, 7, -27], find: '15 Temmuz Şehitler Köprüsü, Istanbul' }, { name: 'Ortaköy Mosque', at: [45, 8.3, 28], find: 'Ortaköy Camii, Istanbul' }],
+    { name: 'Hagia Sophia', is: 'Built from 532 to 537 as a church, for centuries the largest in the world', at: [46.3, 9.6, -7.5], find: 'Ayasofya, Istanbul' }, { name: 'Blue Mosque', is: 'The mosque with six minarets and more than 21,000 tiles from Iznik inside', at: [40.4, 8.4, 8.6], find: 'Sultanahmet Camii, Istanbul' }, { name: 'Süleymaniye Mosque', is: 'The mosque of Suleiman the Magnificent, by the great architect Sinan, 1557', at: [-30.3, 10, -1.4], find: 'Süleymaniye Camii, Istanbul' }, { name: 'Galata Tower', is: 'Round tower from 1348, a man is said to have flown from it to Asia', at: [-29, 13, 28], find: 'Galata Kulesi, Istanbul' },
+    { name: "Maiden's Tower", is: 'A small tower in the sea, in the legend an emperor hid his daughter here', at: [24.8, 5.7, 27.6], find: 'Kız Kulesi, Istanbul' }, { name: 'Bosphorus Bridge', is: 'Since 1973 this bridge has joined Europe and Asia', at: [43.5, 7, -27], find: '15 Temmuz Şehitler Köprüsü, Istanbul' }, { name: 'Ortaköy Mosque', is: 'A mosque from the 1850s, right at the water', at: [45, 8.3, 28], find: 'Ortaköy Camii, Istanbul' }],
   landmarks(k) {
     const { THREE, add, slab, std, box, block, beam, solid, beacon, rnd, pick, greenTree, parkMat, onMode } = k;
     // tools for old stone: sizes in metres, smooth domes, floodlight at night

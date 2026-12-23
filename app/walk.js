@@ -1,6 +1,8 @@
 // A person who walks, swims and flies through the city, and gets on its vehicles. Drag the person button onto a place to start there; Escape or the same button goes back to the sky.
 import * as THREE from 'three';
 import { hide } from './secrets.js';
+import { ahead } from './sights.js';
+import { picture } from './pictures.js';
 const EYES = 0.33, DIP = 0.24, TOP = 34, FLY = 3.2, TAP = 0.3, SWIM = 0.8, STEP = 0.27, WIDE = 0.055, WALK = 1.1, NITRO = { street: 3, sky: 2.5, ride: 1.8 }, FLIGHT = 1.5;   // sizes in city units, where a tower plot is 1.2; STEP: the highest kerb a person climbs; FLIGHT: seconds between sky and street
 const WET = 1, LEAVES = 2, still = matchMedia('(prefers-reduced-motion: reduce)').matches, mix = (a, b, k) => a + (b - a) * k, smooth = (k) => k * k * (3 - 2 * k);
 
@@ -101,6 +103,7 @@ function scatter(city, start, count) {
 /* ---------- walking ---------- */
 const BIG = { bus: 0.6, tallbus: 0.6, train: 1.2, boat: 2 };
 const RIDES = { car: ['car', 0.34], taxi: ['taxi', 0.36], bus: ['bus', 0.5], tallbus: ['double-decker bus', 0.76], van: ['van', 0.42], scooter: ['scooter', 0.4, 0.16], bicycle: ['bicycle', 0.4, 0.16], cyclo: ['cyclo', 0.5], rickshaw: ['rickshaw', 0.48], tuktuk: ['tuk-tuk', 0.46], jeepney: ['jeepney', 0.44], tricycle: ['tricycle', 0.46], train: ['train', 0.95], boat: ['boat', 1] };   // name, height, and the seat behind the rider where the person can be seen
+const PICTURE = { taxi: 'car', van: 'car', tallbus: 'bus', jeepney: 'bus', cyclo: 'cart', rickshaw: 'cart', tuktuk: 'cart', tricycle: 'cart' };   // vehicles that share an icon
 let nitro = false;                                           // switched on with the button; Shift does the same while it is held
 const keys = new Set(), stick = { x: 0, y: 0 }, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'rise', KeyC: 'sink', KeyF: 'sink', KeyQ: 'high', KeyZ: 'low' }, THUMB = matchMedia('(pointer: coarse)').matches ? 1.5 : 1;   // THUMB: a short move of the thumb looks up or down as far as a long one with the mouse
 function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
@@ -124,14 +127,14 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
       for (const turn of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.45, -1.45]) {   // along the wall when the way is blocked
         if (turn === 0.4 && wade && ashore()) { moved = true; break; }
         const a = way + turn, s = Math.sin(a), c = Math.cos(a), d = long * Math.cos(turn), X = P.x + s * d, Z = P.z + c * d; if (!street.inside(X, Z, 0.25) || cast(P.x, H + STEP + 0.02, P.z, s, 0, c, d + (tight ? 0.01 : WIDE))) continue;
-        const g = floor(X, Z, H + STEP); if (!g || (!tight && !free(X, flying ? P.y : Math.max(g.y, H), Z))) continue;
+        const g = floor(X, Z, H + STEP + 0.02); if (!g || (!tight && !free(X, flying ? P.y : Math.max(g.y, H), Z))) continue;
         if (!flying && !g.deep && Math.abs(g.y - H) > 0.02 && cast(X, g.y + STEP + 0.02, Z, -s, 0, -c, d)) continue;   // up or down a step only where the way back is open too, or a wall over the step closes behind the person; from a quay into the water it is always open
         P.x = X; P.z = Z; if (wade && !g.deep) P.y = Math.max(P.y, g.y); moved = true; break;
       }
       face += Math.atan2(Math.sin(way - face), Math.cos(way - face)) * Math.min(1, dt * 14); if (!moved) pace *= 0.5; else onMove();
       if (busy <= 0) yaw += Math.sin(way + Math.PI - yaw) * 1.3 * dt;   // the camera swings behind the person
     }
-    busy -= dt; const under = floor(P.x, P.z, P.y + (wade ? DIP : 0) + STEP) ?? { y: P.y }, g = under.y - (under.deep ? DIP : 0); wade = !!under.deep && !flying && P.y < g + 0.05;
+    busy -= dt; const under = floor(P.x, P.z, P.y + (wade ? DIP : 0) + STEP + 0.02) ?? { y: P.y }, g = under.y - (under.deep ? DIP : 0); wade = !!under.deep && !flying && P.y < g + 0.05;
     if (flying) {
       lift = Math.sign(lift) * Math.max(0, Math.abs(lift) - dt); const up = +(keys.has('rise') || lift > 0) - +(keys.has('sink') || lift < 0); const steer = n > 0.12 ? -y * pace * Math.sin(Math.min(0, tilt + 0.05) + Math.max(0, tilt - 0.5)) : 0;   // forward goes where the person looks: up, down, or level while the view is about level
       climb += (up * (3 + Math.max(0, P.y) * 0.25) + steer - climb) * Math.min(1, dt * 6); const to = Math.min(TOP, P.y + climb * dt);   // an awning or a bridge overhead does not stop the way up
@@ -143,7 +146,7 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
   function seek() {                                          // the nearest vehicle; the last one stays the choice until it is far away
     const t = street.clock, far = (r) => { const p = r.at(t); return Math.hypot(p.x - P.x, p.z - P.z); }; let least = 99; let next = null;
     if (!flying) for (const r of street.rides) { if (wade && r.kind !== 'boat') continue; const d = far(r) - (BIG[r.kind] ?? 0) - (r === by ? 0.7 : 0); if (d < 1.9 && d < least) { least = d; next = r; } }   // the bus, the train and the boat come first, and the last choice stays a little longer
-    if (next !== by) { by = next; onRide(by ? RIDES[by.kind][0] : null, false); }
+    if (next !== by) { by = next; onRide(by?.kind, false); }
   }
   function blaze(dt) {                                       // what nitro looks like: a trail behind, and wind that rushes past
     puff += dt * 90 * burn; const all = puff, s = Math.sin(face), c = Math.cos(face), r = () => Math.random() - 0.5;
@@ -176,7 +179,7 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
       if (!on) return false; by = on; w.board(); return true;
     },
     board() {                                                // gets on the vehicle close by, or off again
-      if (away) return; if (!ride) { if (!by) return; ride = by; hop = 0; fly(false); wade = false; prone = 0; figure.lie(0); figure.shade(0); onRide(RIDES[ride.kind][0], true); figure.burn(0, 0); return; }
+      if (away) return; if (!ride) { if (!by) return; ride = by; hop = 0; fly(false); wade = false; prone = 0; figure.lie(0); figure.shade(0); onRide(ride.kind, true); figure.burn(0, 0); return; }
       const { a } = ride.at(street.clock), side = [1, -1].flatMap((q) => [0.8, 1.2, 1.6].map((d) => stand(city, P.x + Math.cos(a) * d * q, P.z - Math.sin(a) * d * q, 0.45, 0.3))), g = side.find((g) => g?.y > 0.1) ?? side.find((g) => g) ?? stand(city, P.x, P.z, 0.45, 4) ?? P;   // onto the pavement, if there is one beside the vehicle
       Object.assign(P, g); ride = by = null; pace = fall = 0; figure.sit(0); figure.all.visible = true; onRide(null, false);
     },
@@ -196,23 +199,38 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
 }
 
 /* ---------- the button, the keys and the pad ---------- */
-const SHORTCUTS = [['Walk or swim', 'Arrow keys', 'W A S D'], ['Look around', 'Drag'], ['Look up, down', 'Q', 'Z'], ['Nitro', 'Shift'], ['Ride, get off', 'E', 'Click a vehicle'], ['Fly', 'F'], ['Higher', 'Space'], ['Lower, land', 'F', 'C'], ['Closer, further', 'Mouse wheel'], ['Back to the sky', 'Esc'], ['This list', '?']];
+const SHORTCUTS = [['Walk or swim', 'Arrow keys', 'W A S D'], ['Look around', 'Drag'], ['Look up, down', 'Q', 'Z'], ['Nitro', 'Shift'], ['Ride, get off', 'E', 'Click a vehicle'], ['Fly', 'F'], ['Higher', 'Space'], ['Lower, land', 'F', 'C'], ['Closer, further', 'Mouse wheel'], ['Close a story', 'Esc'], ['Back to the sky', 'Esc'], ['This list', '?']];
 export function setUp({ button, host, icon, city, hunt }) {   // host: the box around the city; city(): the city on the screen; hunt(): the name under which this browser remembers what was found
   const COARSE = matchMedia('(pointer: coarse)').matches, PHONE = COARSE && Math.min(screen.width, screen.height) < 600, upright = matchMedia('(orientation: portrait)'), box = host.parentElement; box.classList.toggle('touch', COARSE); box.classList.toggle('phone', PHONE); let drag = null, dropped = false, told = false;
-  host.insertAdjacentHTML('afterend', `<p id="walk-tip" role="status" hidden></p><div id="pad" aria-hidden="true" hidden><i></i></div><button type="button" class="button main" id="hop" data-track="walk_ride" hidden></button><div id="wings" hidden><button type="button" class="button" id="nitro" data-track="walk_nitro" aria-pressed="false">${icon('bolt')}<span>Nitro${COARSE ? '' : ' (Shift)'}</span></button><button type="button" class="button" data-key="rise" aria-label="Higher">${icon('up')}${COARSE ? '' : 'Space'}</button><button type="button" class="button" data-key="sink" aria-label="Lower">${icon('down')}${COARSE ? '' : 'F'}</button><button type="button" class="button" id="fly" data-track="walk_fly" aria-pressed="false">${COARSE ? icon('fly') : ''}<span>Fly${COARSE ? '' : ' (F)'}</span></button>${COARSE ? '' : '<button type="button" class="button" id="help" data-track="walk_help" popovertarget="keys" aria-label="All shortcuts" title="All shortcuts">?</button>'}</div><p id="finds" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg><span></span></p><div id="found" role="status" hidden><b></b><p></p><a class="button main" target="_blank" rel="noopener" data-track="secret_open"></a><button type="button" class="button" id="shut">Close</button></div><div id="keys" popover aria-labelledby="keys-title"><h2 id="keys-title">Shortcuts</h2><dl>${SHORTCUTS.map(([does, ...by]) => `<dt>${does}</dt><dd>${by.map((k) => `<kbd>${k}</kbd>`).join('')}</dd>`).join('')}</dl></div>`); const list = box.querySelector('#keys'); const tip = box.querySelector('#walk-tip'), pad = box.querySelector('#pad'), knob = pad.firstChild, hop = box.querySelector('#hop'), wings = box.querySelector('#wings'), flyButton = box.querySelector('#fly');
+  host.insertAdjacentHTML('afterend', `<p id="walk-tip" role="status" hidden></p><div id="pad" aria-hidden="true" hidden><i></i></div><button type="button" class="button main" id="hop" data-track="walk_ride" hidden></button><div id="wings" hidden><button type="button" class="button" id="nitro" data-track="walk_nitro" aria-pressed="false" aria-label="Nitro" title="Nitro">${icon('bolt')}${COARSE ? '' : 'Shift'}</button><button type="button" class="button" data-key="rise" aria-label="Higher">${icon('up')}${COARSE ? '' : 'Space'}</button><button type="button" class="button" data-key="sink" aria-label="Lower">${icon('down')}${COARSE ? '' : 'F'}</button><button type="button" class="button" id="fly" data-track="walk_fly" aria-pressed="false" aria-label="Fly" title="Fly">${icon('fly')}${COARSE ? '' : 'F'}</button>${COARSE ? '' : '<button type="button" class="button" id="help" data-track="walk_help" popovertarget="keys" aria-label="All shortcuts" title="All shortcuts">?</button>'}</div><p id="sight" hidden><span><b></b> <i></i></span></p><p id="finds" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z"/></svg><span></span></p><div id="found" role="status" hidden><b></b><p></p><a class="button main" target="_blank" rel="noopener" data-track="secret_open"></a><button type="button" class="button" id="shut">Close${COARSE ? '' : ' (Esc)'}</button><figure hidden><img alt=""><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure></div><div id="keys" popover aria-labelledby="keys-title"><h2 id="keys-title">Shortcuts</h2><dl>${SHORTCUTS.map(([does, ...by]) => `<dt>${does}</dt><dd>${by.map((k) => `<kbd>${k}</kbd>`).join('')}</dd>`).join('')}</dl></div>`); const list = box.querySelector('#keys'); const tip = box.querySelector('#walk-tip'), pad = box.querySelector('#pad'), knob = pad.firstChild, hop = box.querySelector('#hop'), wings = box.querySelector('#wings'), flyButton = box.querySelector('#fly');
   const flown = (on) => { wings.classList.toggle('up', on); flyButton.setAttribute('aria-pressed', on); }, boost = box.querySelector('#nitro'), setNitro = (on) => { nitro = on; boost.setAttribute('aria-pressed', on); };
-  const finds = box.querySelector('#finds'), card = box.querySelector('#found'); let eggs = null, open = null, time = 0, hint;   // hint: where the next secret is
+  const finds = box.querySelector('#finds'), card = box.querySelector('#found'); let eggs = null, open = null, time = 0, hint, seen = '', since = 0, look = 0;   // hint: how far the next secret is, and where
   function conceal(start) {                                  // hides the secrets of the city on the screen, somewhere else in every walk
     const c = city(), m = of(c); let done = []; try { done = JSON.parse(localStorage.getItem(hunt())) ?? []; } catch {}
     eggs = m.eggs ??= hide(c.scene, c.secrets, new Set(done)); eggs.put(scatter(c, start, eggs.all.length)); eggs.show(true); tally();
   }
-  function tally() { const n = eggs.all.filter((e) => e.done).length; const all = eggs.all.length, on = hint && { street: 'on the street', roof: 'on a roof', water: 'on the water' }[hint]; finds.lastChild.textContent = COARSE ? `${n}/${all}${on ? `, ${on}` : ''}` : n === all ? `All ${n} secrets found` : `${n} of ${all} secrets found${on ? `, next one ${on}` : ''}`; finds.hidden = !eggs.all.length; finds.classList.toggle('done', n === eggs.all.length); }
+  function tally() { const n = eggs.all.filter((e) => e.done).length, all = eggs.all.length; finds.lastChild.textContent = COARSE ? `${n}/${all}${hint ? `, ${hint}` : ''}` : n === all ? `All ${n} secrets found` : `${n} of ${all} secrets found${hint ? `, next one ${hint}` : ''}`; finds.hidden = !eggs.all.length; finds.classList.toggle('done', n === eggs.all.length); }
+  const sight = box.querySelector('#sight'); let said = '';
+  function tell(dt) {                                        // the subtitle: what is in front of the person. A new one waits a moment, so that turning around does not make it flicker
+    since += dt; look += dt; if (look < 0.25) return; look = 0; const c = city(), s = ahead(c, of(c).cast, c.street.foot.spot()), key = s ? s.name + s.text : '';
+    if (key !== seen) { seen = key; since = 0; } if (since < (key ? 0.4 : 1.5)) return;
+    const fresh = key && (sight.hidden || key !== said); sight.hidden = !key; if (!fresh) return; said = key;
+    const line = sight.firstChild, [name, text] = line.children; name.textContent = s.name; text.textContent = s.text; line.getAnimations().forEach((a) => a.cancel());
+    const high = parseFloat(getComputedStyle(sight).lineHeight), n = Math.round(line.offsetHeight / high), at = (k, t, opacity) => ({ offset: (k + t) / n, opacity, transform: `translateY(${-k * high}px)` });   // nothing slides: the text fades in. One that is too long shows a line at a time
+    if (n > 1) line.animate(Array.from({ length: n }, (_, k) => [at(k, 0, 0), at(k, 0.12, 1), at(k, 0.88, 1), at(k, 1, 0)]).flat(), { duration: n * 3500, iterations: Infinity }); else line.animate({ opacity: [0, 1] }, 500);
+  }
+  const figure = card.querySelector('figure'), [photo, credit] = figure.querySelectorAll('img,a');
+  async function illustrate(s) {                             // the story is readable at once, its picture comes when it is loaded
+    figure.hidden = true; const p = s.link && await picture(s.link).catch(() => null); if (!p || open !== s) return;
+    photo.onload = () => { if (open === s) figure.hidden = false; }; photo.src = p.src; credit.href = p.page; credit.textContent = `Photo: ${p.by}`;
+  }
   function search(P, yaw, dt) {                              // runs on every step of the person
+    tell(dt);
     time += dt; eggs.step(time, P, city().cam.position); const n = eggs.next(P.x, P.z);
-    if (n?.s.where !== hint) { hint = n?.s.where; tally(); }
+    const now = n && `${Math.max(1, Math.round(n.d / 2)) * 10} m ${COARSE ? '' : 'away '}${{ street: 'on the street', roof: 'on a roof', water: 'on the water' }[n.s.where]}`; if (now !== hint) { hint = now; tally(); }   // one unit is about 5 metres, for a person of 0.4
     if (n) { const x = n.s.x - P.x, z = n.s.z - P.z, r = x * Math.cos(yaw) - z * Math.sin(yaw), f = -x * Math.sin(yaw) - z * Math.cos(yaw); finds.firstChild.style.transform = `rotate(${Math.atan2(r, f)}rad)`; }
-    const far = (s) => Math.hypot(s.x - P.x, s.z - P.z), at = eggs.all.filter((s) => far(s) < 0.6 && Math.abs(P.y - s.y) < 0.9).sort((a, b) => far(a) - far(b))[0] ?? null; if (at === open || (!at && far(open) < 1.5)) return;
-    eggs.read(open = at); card.hidden = !at; if (!at) return; tip.hidden = true; const [title, text, link] = card.children; title.textContent = at.title; text.textContent = at.text; link.hidden = !at.link; if (at.link) { link.href = at.link; link.textContent = 'Read more'; }
+    const far = (s) => Math.hypot(s.x - P.x, s.z - P.z), at = eggs.all.filter((s) => far(s) < 0.6 && Math.abs(P.y - s.y) < 1.15).sort((a, b) => far(a) - far(b))[0] ?? null; if (at === open || (!at && far(open) < 1.5)) return;
+    eggs.read(open = at); card.hidden = !at; if (!at) return; tip.hidden = true; const [title, text, link] = card.children; title.textContent = at.title; text.textContent = at.text; link.hidden = !at.link; if (at.link) { link.href = at.link; link.textContent = 'Read more'; } illustrate(at);
     if (at.done) return; at.done = true; city().street.foot.cheer(at.x, at.y, at.z); try { localStorage.setItem(hunt(), JSON.stringify(eggs.all.filter((e) => e.done).map((e) => e.sign))); } catch {} tally();
   }
   new ResizeObserver(([e]) => host.parentElement.style.setProperty('--row', `${e.target.offsetHeight}px`)).observe(host.parentElement.querySelector('.float'));   // the buttons of the walk stand over that row, also when it takes two lines
@@ -223,9 +241,9 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
   const view = document.querySelector('meta[name=viewport]'), narrow = view.content, turn = () => box.classList.toggle('turned', PHONE && upright.matches && box.classList.contains('afoot'));
   async function fill() { if (!PHONE || document.fullscreenElement) return; view.content = `${narrow},viewport-fit=cover`; try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch {} }
   upright.onchange = turn;
-  function home() { clear(); list.hidePopover(); told = false; box.classList.remove('afoot'); turn(); if (PHONE) { view.content = narrow; if (document.fullscreenElement) document.exitFullscreen(); } pad.hidden = hop.hidden = wings.hidden = finds.hidden = card.hidden = true; setNitro(false); eggs?.show(false); open = null; say(''); label(false); }
+  function home() { clear(); list.hidePopover(); told = false; box.classList.remove('afoot'); turn(); if (PHONE) { view.content = narrow; if (document.fullscreenElement) document.exitFullscreen(); } pad.hidden = hop.hidden = wings.hidden = finds.hidden = card.hidden = sight.hidden = true; setNitro(false); eggs?.show(false); open = null; say(''); label(false); }
   function enter(spot, at = city()) {
-    clear(); open = null; card.hidden = true; conceal(spot); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
+    clear(); open = null; seen = ''; card.hidden = sight.hidden = true; conceal(spot); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (kind, on) => { hop.hidden = !kind; if (kind) { hop.innerHTML = icon(on ? 'off' : PICTURE[kind] ?? kind) + (COARSE ? '' : 'E'); hop.title = hop.ariaLabel = `${on ? 'Get off' : 'Ride'} the ${RIDES[kind][0]}`; } wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
     at.street.enter(w); if (spot.there) w.land();
     fill(); box.classList.add('afoot'); turn(); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? `${box.classList.contains('turned') ? 'Turn your phone sideways. ' : ''}Right thumb walks, left thumb looks around, up and down too. In the air you fly where you look. Tap a vehicle to ride it.${PHONE && navigator.standalone === false ? ' To hide the browser bars: Share, then Add to Home Screen.' : ''}` : 'Arrow keys or W A S D to walk, F to fly, E to ride. The arrow at the top points to the next secret about the city. Press ? for all shortcuts.'); document.activeElement?.blur();
   }
@@ -235,7 +253,7 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
   press(flyButton, () => { const foot = city().street.foot; foot?.spot().flying ? foot.drop() : foot?.fly(); });
   for (const b of wings.querySelectorAll('[data-key]')) { b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); city().street.foot?.nudge(b.dataset.key === 'rise' ? 1 : -1); keys.add(b.dataset.key); }; b.onlostpointercapture = () => keys.delete(b.dataset.key); b.oncontextmenu = (e) => e.preventDefault(); }
   press(boost, () => setNitro(!nitro)); press(hop, () => city().street.foot?.board());
-  const shut = () => (card.hidden = true); press(card.lastChild, shut);   // the story comes back when the person walks away and returns
+  const shut = () => (card.hidden = true); press(card.querySelector('#shut'), shut);   // the story comes back when the person walks away and returns
   let tapped = null; host.addEventListener('pointerdown', (e) => (tapped = e)); host.addEventListener('pointerup', (e) => { if (tapped?.pointerId === e.pointerId && Math.hypot(e.clientX - tapped.clientX, e.clientY - tapped.clientY) < 8) shut(); });   // a tap beside the story closes it, looking around does not
   label(false); button.hidden = false;
   const mark = (e) => {                                     // shows the person where they would land
@@ -252,7 +270,7 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
   button.onclick = () => { if (dropped) { dropped = false; return; } const c = city(); if (c.street.foot) return leave(); if (!c.ready) return; const b = host.getBoundingClientRect(), middle = landing(c, { clientX: b.left + b.width / 2, clientY: b.top + b.height * 0.55 }), spot = middle && !middle.wet ? middle : stand(c, 0, 13.9, 0.45); if (spot) enter(spot); };
   const help = () => { clear(); list.togglePopover(); };    // while it is open the person stands still
   const typing = (e) => e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open],:popover-open') || e.target.closest?.('input,select,textarea,[role=tab],[role=separator]');
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag) { drag.spot = null; return; } if (!city()?.street.foot) return; if (e.key === '?' && (list.matches(':popover-open') || !typing(e))) { if (!e.repeat) help(); return; } if (typing(e)) return; if (e.key === 'Escape') return leave(); if (e.code === 'KeyE' && !e.repeat) return city().street.foot.board(); const foot = city().street.foot, up = foot.spot().flying; if (e.code === 'KeyF' && !up) return e.repeat ? undefined : foot.fly(); const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat && up && (k === 'rise' || k === 'sink')) foot.nudge(k === 'rise' ? 1 : -1); if (!e.repeat || keys.has(k)) keys.add(k); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag) { drag.spot = null; return; } if (!city()?.street.foot) return; if (e.key === '?' && (list.matches(':popover-open') || !typing(e))) { if (!e.repeat) help(); return; } if (typing(e)) return; if (e.key === 'Escape') return card.hidden ? leave() : shut(); if (e.code === 'KeyE' && !e.repeat) return city().street.foot.board(); const foot = city().street.foot, up = foot.spot().flying; if (e.code === 'KeyF' && !up) return e.repeat ? undefined : foot.fly(); const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat && up && (k === 'rise' || k === 'sink')) foot.nudge(k === 'rise' ? 1 : -1); if (!e.repeat || keys.has(k)) keys.add(k); });
   addEventListener('keyup', (e) => keys.delete(KEYS[e.code])); addEventListener('blur', clear);
   let thumb = null; const push = (e) => { const b = pad.getBoundingClientRect(), r = b.width / 2, h = (e.clientX - b.left - r) / r, v = (e.clientY - b.top - r) / r, [x, y] = box.classList.contains('turned') ? [v, -h] : [h, v], n = Math.max(1, Math.hypot(x, y)); stick.x = x / n; stick.y = -y / n; knob.style.transform = `translate(${stick.x * r * 0.6}px,${-stick.y * r * 0.6}px)`; };
   pad.onpointerdown = (e) => { thumb = e.pointerId; pad.setPointerCapture(thumb); push(e); }; pad.onpointermove = (e) => { if (e.pointerId === thumb) push(e); }; pad.onlostpointercapture = () => { thumb = null; clear(); };

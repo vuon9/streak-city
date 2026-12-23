@@ -243,6 +243,19 @@ export default {
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); k.flowers(x + 0.3, y, z, 0.4, 0.3); }, (k, x, y, z) => { parasol(k, x - 0.2, y, z, WHITE); parasol(k, x + 0.25, y, z, '#4f9fc0'); }, (k, x, y, z) => pavilion(k, x, y, z, 0.6, 0.5, 0.55, '#4a7f86', '#dfe6e4')],
   },
   block: { size: [-37, 60, -38, 36] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Orchid tree', 'A banyan that grows on an old stone wall|Its roots over the stones'],
+    meadow: ['A trail through the country park|Stone steps, a brook, orchid trees', 'A harbour promenade|A red running track, a boardwalk, trees in planters'],
+    house: ['Tong lau|Two narrow tong lau side by side, one a little lower', 'A village house of the New Territories|Three tiled floors, a roof terrace, a walled yard', 'A stilt house of Tai O over the water|With a small boat'],
+    garden: ['The ball court of an estate in bright paint|A slide, a banyan', 'A sitting-out area between the houses|Chess tables under a banyan'],
+    shop: ['Corner tong lau|A round corner, long bands of window, neon boards', 'A big composite building of the 1960s|Every family closed its balcony in its own way', 'The market street|A tall old tong lau with stalls and red lamps in front'],
+    pond: ['A lotus pond with a timber pavilion|A red bridge and rocks', 'A stream in the hills|A small fall between rocks'],
+    office: ['Pencil tower|One flat on each floor, bay windows, pale mosaic tiles', 'Public housing in the soft colours of the rainbow|Open corridors, a tank on the roof', 'An office of the 1980s in mirror glass with cut corners'],
+    round: ['Cross-shaped flats|Private flats on a cross-shaped plan, a podium garden', 'Public housing with three wings like a Y'],
+    twin: ['Harbour flats|Two harbour towers with round glass corners, joined by a sky garden', 'An estate of the 1970s|Two square towers around open wells'],
+    cocoon: ['Dragon gate flats|A waving slab of flats, its opening is left for the dragon from the hills', 'A glass tower folded like paper'],
+    sky: ['Stepped supertall|Four glass shafts that stop one after another, a garden on every step'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Star Ferry', title: 'Ships named after stars', text: 'The green and white ferries have crossed the harbour since 1888. When the fare went up in 1966, one man stopped eating in protest, and his arrest led to riots.', link: 'https://en.wikipedia.org/wiki/Star_Ferry' },
     { kind: 'shop', sign: 'Milk tea', title: 'Tea in a silk stocking', text: 'The cotton bag for the tea turns brown and looks like a silk stocking. Strong tea, creamy milk from the can: the city drinks about 2.5 million cups of it a day.', link: 'https://en.wikipedia.org/wiki/Hong_Kong-style_milk_tea' },
@@ -258,8 +271,8 @@ export default {
     { kind: 'plaque', sign: 'Clock Tower', title: 'All that is left', text: 'The tower from 1915 once belonged to the great railway station of Kowloon. The station is gone, but the clock still stands by the harbour.', link: 'https://en.wikipedia.org/wiki/Tsim_Sha_Tsui_Clock_Tower' },
   ],
   places: [
-    { name: 'Peak Tower', at: [1, 14, -25] }, { name: 'Bank of China Tower', at: [-28.4, 18.2, -5.4] }, { name: 'International Commerce Centre', at: [-29.4, 23.6, 28.4], find: 'sky100 Hong Kong Observation Deck' }, { name: 'Convention and Exhibition Centre', at: [43.2, 4.6, -1], find: 'Hong Kong Convention and Exhibition Centre' },
-    { name: 'Clock Tower', at: [44.4, 7.4, 27.6], find: 'Former Kowloon-Canton Railway Clock Tower' }, { name: 'Tian Tan Buddha', at: [54, 9, -27.6] }, { name: 'Man Mo Temple', at: [-28.4, 3, -12.8], find: 'Man Mo Temple, Hollywood Road, Hong Kong' }],
+    { name: 'Peak Tower', is: 'A tower like a wok on the Peak, 396 metres above the sea', at: [1, 14, -25] }, { name: 'Bank of China Tower', is: 'Tower by I. M. Pei from 1990, some people see a knife in it', at: [-28.4, 18.2, -5.4] }, { name: 'International Commerce Centre', is: 'The tallest building in Hong Kong, 484 metres', at: [-29.4, 23.6, 28.4], find: 'sky100 Hong Kong Observation Deck' }, { name: 'Convention and Exhibition Centre', is: 'Its roof spreads like a bird, Hong Kong went back to China here in 1997', at: [43.2, 4.6, -1], find: 'Hong Kong Convention and Exhibition Centre' },
+    { name: 'Clock Tower', is: 'All that is left of the old railway station, from 1915', at: [44.4, 7.4, 27.6], find: 'Former Kowloon-Canton Railway Clock Tower' }, { name: 'Tian Tan Buddha', is: 'Buddha of bronze from 1993, 34 metres high, 268 steps lead up', at: [54, 9, -27.6] }, { name: 'Man Mo Temple', is: 'Temple from 1847 for two gods, one of the pen and one of the sword', at: [-28.4, 3, -12.8], find: 'Man Mo Temple, Hollywood Road, Hong Kong' }],
   landmarks(k) {
     const { THREE, add, slab, std, box, block, beam, solid, wall, glow, beacon, rnd, pick, greenTree, parkMat, landMat, onMode, scene } = k;
     const green = std({ vertexColors: true }); onMode((mode, c) => green.color.set(c.hill));

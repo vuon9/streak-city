@@ -23,6 +23,8 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/parts.js` | Building parts, trees and small things that every theme can use |
 | `app/walk.js` | The person you drag onto the city: walking, swimming, flying, riding vehicles, and what is solid |
 | `app/secrets.js` | Stories about the city, hidden at random places for the person who walks. The texts are `secrets` in each theme |
+| `app/sights.js` | What the thing in front of the walking person is: a famous place, or a building or park. The words are `tells` and `is` in each theme |
+| `app/pictures.js` | The picture of a story, asked from Wikipedia when somebody opens the story, with its maker and licence |
 | `app/skyline.js` | The flat picture, as SVG |
 | `app/themes/*.js` | One city per file, listed in `app/themes/index.js` |
 | `app/globe.js`, `app/zones.js` | The globe to pick a city, and the first city for a visitor, from the time zone |
@@ -66,7 +68,7 @@ To bring new cities or fixes to `@v1`: publish a release with the next number, s
 ## Rules of the product
 
 - Public commits only. Every search for commits keeps `is:public`. Never show, store or log the names of private repositories.
-- The page never asks for a token or a login, and sends nothing anywhere except the requests to GitHub.
+- The page never asks for a token or a login, and sends nothing anywhere except the requests to GitHub, and to Wikipedia for the picture of a story that somebody opens.
 - Landmarks are whole and iconic. Commit towers are buildings the city really has.
 - Cool colours. Warm ones only where the real city has them.
 - The same input always draws the same city: `rnd()`, never `Math.random`.

@@ -222,6 +222,19 @@ export default {
     ],
   },
   block: { size: [-42, 59, -25, 40], land: ['left', 'back'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Honey locust', 'An elm'],
+    meadow: ['A lawn by the lake|A winding path under honey locusts, elms and crabapples', 'A prairie brought back in the park|Tall grass and flowers, a walk of boards, burr oaks'],
+    house: ['Two-flats|A brick two-flat next to a greystone, a gangway between them', 'The brick bungalow of the 1920s', 'A worker\'s cottage of painted boards|Its front door up a flight of stairs'],
+    garden: ['A piece of prairie between a clipped hedge and a walk of boards beside a line of water', 'A playlot|A slide, swings on soft blue ground'],
+    shop: ['Corner turret|The corner building with a round turret, a shop below and flats above', 'Courtyard flats|Brick wings with bays around a green court that opens to the street', 'A shop front of the 1920s in glazed terracotta|Cream with green and blue'],
+    pond: ['Ledges of limestone around a lily pool|With a low pavilion of stone and wood', 'The open-air pool of a neighbourhood park|With its brick bath house'],
+    office: ['Steel frame loop office|The first steel frames: wide windows in three parts between slim piers, shops below, a flat cornice', 'A loft building of dark brick on heavy piers|Now with a garden on the roof', 'Flats by the lake from 1928|A limestone foot, brick with two tall bays, a stone crown'],
+    round: ['Setback tower|A limestone tower of the 1920s that steps back as it rises, with dark strips of windows', 'Green glass that follows a bend of the river|On a foot of striped stone'],
+    twin: ['Steel and glass flats|Two black steel and glass blocks of flats at right angles, on open columns', 'Two pale towers with cut corners|Joined by a glass winter garden, open frames shining on their tops'],
+    cocoon: ['Lantern tower|Rose granite and glass that turns from a square into an octagon, with a round lantern on top', 'Silver glass with round ends that steps back three times|And a thin mast'],
+    sky: ['Twin spire tower|A granite tower with deep setbacks, pinnacles and two slender spires', 'Four tubes of blue glass that end one after the other|With gardens on their roofs'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'The Great Fire', title: 'It was not the cow', text: 'In October 1871 the city burned for three days, and about 100,000 people lost their homes. Everyone blamed the cow of Mrs O\'Leary. In 1997 the city said officially that the two were innocent.', link: 'https://en.wikipedia.org/wiki/Great_Chicago_Fire' },
     { kind: 'gem', sign: 'The Bean', title: 'A drop of mercury', text: 'Cloud Gate is made of 168 steel plates, and you cannot see where they meet. Anish Kapoor thought of liquid mercury. Everyone else thought of a bean.', link: 'https://en.wikipedia.org/wiki/Cloud_Gate' },
@@ -236,7 +249,7 @@ export default {
     { kind: 'shop', sign: 'Hot dog', title: 'No ketchup, please', text: 'Mustard, onion, bright green relish, pickle, tomato, hot peppers and celery salt: dragged through the garden, they say. Ask for ketchup and you are not from here.', link: 'https://en.wikipedia.org/wiki/Chicago-style_hot_dog' },
     { kind: 'plaque', sign: 'Du Sable', title: 'The first Chicagoan', text: 'Jean Baptiste Point du Sable, a Black man, settled at the mouth of the river around the 1780s. He is honoured as the founder of the city.', link: 'https://en.wikipedia.org/wiki/Jean_Baptiste_Point_du_Sable' },
   ],
-  places: [{ name: 'Willis Tower', at: [-28, 25.9, -6] }, { name: '875 North Michigan Avenue', at: [53, 22.6, -5], find: '875 North Michigan Avenue, Chicago' }, { name: 'Millennium Park', at: [28.5, 4, 0.6] }, { name: 'Buckingham Fountain', at: [28.4, 2.9, 13] }, { name: 'Field Museum', at: [-28.6, 3.5, 10] }, { name: 'Wrigley Building', at: [41.3, 9.6, 1.2] }, { name: 'Navy Pier', at: [44, 5.3, 26] }],
+  places: [{ name: 'Willis Tower', is: '442 metres high, for 25 years the tallest in the world, once called Sears Tower', at: [-28, 25.9, -6] }, { name: '875 North Michigan Avenue', is: 'Tower from 1969 with giant crosses on its walls, once the John Hancock Center', at: [53, 22.6, -5], find: '875 North Michigan Avenue, Chicago' }, { name: 'Millennium Park', is: 'Park from 2004 on top of railway tracks and garages, home of the Bean', at: [28.5, 4, 0.6] }, { name: 'Buckingham Fountain', is: 'Fountain from 1927 that stands for Lake Michigan, its water jumps 46 metres high', at: [28.4, 2.9, 13] }, { name: 'Field Museum', is: 'The museum of nature, with Sue, a huge Tyrannosaurus rex', at: [-28.6, 3.5, 10] }, { name: 'Wrigley Building', is: 'White tower of a chewing gum company, from the 1920s', at: [41.3, 9.6, 1.2] }, { name: 'Navy Pier', is: 'Pier from 1916, a kilometre out into the lake, with a Ferris wheel', at: [44, 5.3, 26] }],
   landmarks(raw) {
     const kit = turned(raw, 0, 0), { THREE, add, slab, std, box, beam, rnd, parkMat, landMat, onMode, inside } = kit, M = this.models, V = this.more, sand = std({}), river = new THREE.MeshBasicMaterial({}); kit.water(river, { flow: [0, 0.5], scale: 2 }); onMode((mode, c) => { sand.color.set(c.sand); river.color.set(c.river); });
     const ease = (v) => { const t = min(1, max(0, v)); return t * t * (3 - 2 * t); }, go = (z) => 36.3 + 0.5 * sin(z * 0.16), ring = (n, draw, a = 0) => each(n, (j) => { const t = a + (j / n) * TAU; draw(cos(t), sin(t), t, j); })   // n directions around a point;

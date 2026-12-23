@@ -219,6 +219,19 @@ export default {
     quay: [(k, x, y, z) => { parasol(k, x - 0.2, y, z, '#3f8fc0', undefined, 0.22); parasol(k, x + 0.28, y, z + 0.05, '#f4f6f4', undefined, 0.22); }, (k, x, y, z) => { k.bench(x, y, z); hedge(k, x + 0.4, y, z, 0.3, 0.3); }, (k, x, y, z) => { for (const q of [-0.3, 0.1, 0.4]) palm(k, x + q, y, z + (q > 0 ? 0.1 : -0.1), 1 + q * 0.4); }],
   },
   block: { size: [-36, 48, -46, 27], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Mai tree', null, null, 'A tall dau tree|As in the old streets'],
+    meadow: [null, 'A park of very tall trees with a badminton court'],
+    house: ['Tube houses|Two narrow tube houses, one a little lower', 'An old French villa|Cream walls, green shutters, a tiled roof and a garden wall', 'A new tube house behind a white screen of ventilation blocks|Plants on every floor'],
+    garden: [null, 'A morning cafe under the big trees|With bird cages on a line, low tables and stools', 'A small square with rows of flower pots|As at the flower streets of Tet'],
+    shop: ['Balcony flats|An old block of flats where every balcony is somebody\'s cafe', 'Three old shophouses of Cho Lon in one row|Arcade, arches and a tiled roof', 'A mini hotel|Narrow, blue glass in the middle, a sign and a roof terrace'],
+    pond: [null, 'A lotus pond with a plank bridge|A little pavilion and leaning coconut palms'],
+    office: ['Garden office|Glass with planted sky terraces', 'A block of flats from the seventies|Balconies with cages, plants and washing, an airy stair in the middle', 'A slim blue office with a chamfered corner and lines of light'],
+    round: ['Corner hotel|A cream riverside hotel with a round corner and a small dome, as on Dong Khoi street', 'Flats by the river with white balconies that wave from floor to floor'],
+    twin: ['Sunscreen twins|Saigon modernism, white concrete with tall sun screens', 'A new pair of riverside flats with a pool and palms on the shared deck'],
+    cocoon: ['Granite bank tower|A bank tower in golden granite with metal ribs, setbacks, a lit crown and a spire', 'A glass tower that grows slimmer|With white fins and hanging gardens cut into it'],
+    sky: ['Terrace tower|A riverside glass tower with rice-terrace steps at the foot and in the upper part, and a slanted top'],
+  },
   secrets: [                                                 // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Post Office', title: 'Not by Eiffel', text: 'Many people say that Gustave Eiffel designed the Central Post Office. It was Alfred Foulhoux, and it was built from 1886 to 1891. Two painted maps from 1892 still hang inside.', link: 'https://en.wikipedia.org/wiki/Saigon_Central_Post_Office' },
     { kind: 'plaque', sign: 'Notre-Dame', title: 'Bricks from Toulouse', text: 'The red bricks on the walls of Notre-Dame Cathedral came by ship from Toulouse in France. It was built from 1877 to 1880.', link: 'https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_of_Saigon' },
@@ -233,7 +246,7 @@ export default {
     { kind: 'lantern', sign: 'Nguyễn Huệ', title: 'A canal full of flowers', text: 'Nguyễn Huệ was a canal until it was filled in 1887. Since 2004 it turns into a street of flowers for every Tết, and since 2015 it belongs to people on foot.', link: 'https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_Hu%E1%BB%87_Boulevard' },
     { kind: 'lantern', sign: 'Thiên Hậu', title: 'The goddess of the sea', text: 'The Cantonese community built this temple around 1760 for Mazu, the goddess of the sea. Look up when you visit: small porcelain figures act out legends on the roof.', link: 'https://en.wikipedia.org/wiki/Thien_Hau_Temple_(Cholon)' },
   ],
-  places: [{ name: 'Landmark 81', at: [27.6, 24.5, -8] }, { name: 'Bitexco Financial Tower', at: [-28.4, 16.4, -4.5] }, { name: 'Notre-Dame Cathedral', at: [-27, 6.8, 6], find: 'Notre-Dame Cathedral of Saigon' }, { name: 'Ben Thanh Market', at: [27.4, 4.3, 3.6] }, { name: 'Ba Son Bridge', at: [35.1, 13.4, -35.2] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Landmark 81', is: 'The tallest building in Vietnam, 461 metres, shaped like a bundle of bamboo', at: [27.6, 24.5, -8] }, { name: 'Bitexco Financial Tower', is: 'Office tower like a lotus bud, 262 metres, with a landing place for helicopters', at: [-28.4, 16.4, -4.5] }, { name: 'Notre-Dame Cathedral', is: 'Church from 1880, its red bricks came by ship from Toulouse', at: [-27, 6.8, 6], find: 'Notre-Dame Cathedral of Saigon' }, { name: 'Ben Thanh Market', is: 'The great market hall of the city, built from 1912 to 1914', at: [27.4, 4.3, 3.6] }, { name: 'Ba Son Bridge', is: 'Bridge over the Saigon River from 2022, its tower is 113 metres high', at: [35.1, 13.4, -35.2] }],   // each gets a small pin that opens Google Maps
   landmarks({ sail, THREE, add, slab, std, box, block, beam, beacon, solid, wall, rnd, pick, parkMat, onMode }) {
     add(slab(8.6, 26, 3, 0.05), parkMat, -27.8, 0, 0); add(slab(8.4, 11, 3, 0.05), parkMat, 27.6, 0, -9);
     const fin = std({ color: '#eef5f8', emissive: '#8fc8ff' }), pad = std({ color: '#e9eef0', emissive: '#ffcf8a' }), bank = std({});

@@ -235,6 +235,19 @@ export default {
     quay: [(k, x, y, z) => { k.bench(x - 0.3, y, z); k.box(x + 0.25, y, z + 0.3, 0.12, 0.12, 0.12, SANDSTONE); }, (k, x, y, z) => stall(k, x, y, z, '#4fa8d0', 0.46), (k, x, y, z) => { k.box(x, y, z + 0.2, 0.03, 0.42, 0.03, WHITE); k.box(x, y + 0.26, z + 0.22, 0.13, 0.13, 0.03, '#e4574f'); }],
   },
   block: { size: [-38, 66.5, -30, 35.6], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Jacaranda', 'Golden wattle'],
+    meadow: ['An avenue of fig trees like the one in Hyde Park', 'A lawn at the harbour|Norfolk pines, a sandstone wall, a shelter with a barbecue'],
+    house: ['Terrace houses|Three terrace houses with balconies of iron lace', 'A Federation bungalow behind its garden', 'A fibro cottage by the sea|With surfboards at the door'],
+    garden: ['A backyard|The turning clothes line, vegetable beds, a lemon tree, a shed', 'A playground under shade sails|With gum trees'],
+    shop: ['Corner pub|Tiles below, a wide veranda over the pavement on both streets', 'Art Deco flats of Potts Point|A round corner, bands of cream, a fin over the door', 'Shops of an old high street|Painted parapets over one long awning'],
+    pond: ['A lily pond in the Botanic Garden|Lotus, a small bridge, palms and a pavilion', 'A sea pool cut into the rock|With lanes and a sun deck'],
+    office: ['Art Deco offices|Offices of the 1930s: glazed tiles in long upright lines, and a stepped tower on the corner', 'A brick wool store of Pyrmont that became studios|With new floors of glass on top', 'New offices of timber|Slanted posts at the foot, wooden beams behind glass, a garden on the roof'],
+    round: ['Ribbed round tower|White concrete ribs that grow slender towards the top, around a round tower', 'Homes with balconies that run in waves'],
+    twin: ['Green wall towers|Two glass towers on one garden, plants climb up their walls and hang from every ledge', 'Two slim towers of folded glass over a sandstone wall'],
+    cocoon: ['Oval glass tower|An oval of clear glass in a second skin', 'A white concrete tower with cut corners; eight columns spread at the foot'],
+    sky: ['Granite and steel tower|A tower of pale granite that steps in, under a crown of steel blades', 'Curved glass between two white skins that fly past the roof and the corners'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Opera House', title: 'A million tiles', text: 'The white shells have 1,056,006 tiles. The architect, Jørn Utzon from Denmark, left in 1966. He never came back to see his masterpiece.', link: 'https://en.wikipedia.org/wiki/Sydney_Opera_House' },
     { kind: 'gem', sign: 'Harbour Bridge', title: 'The man on the horse', text: 'When the bridge was to be opened in March 1932, Francis de Groot rode up on a horse and cut the ribbon with a sword, before the premier could. The bridge has six million rivets.', link: 'https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge' },
@@ -249,7 +262,7 @@ export default {
     { kind: 'plaque', sign: 'The Rocks', title: 'Saved by the builders', text: 'In the 1970s the oldest quarter was to be torn down for towers. The builders\' own union refused to do the work, and so the old houses are still here.', link: 'https://en.wikipedia.org/wiki/The_Rocks,_New_South_Wales' },
     { kind: 'shop', sign: 'Flat white', title: 'A quarrel about coffee', text: 'In 1985 Alan Preston put the flat white on the menu of his café in Sydney. New Zealand says that it was invented there. Order one and stay out of it.', link: 'https://en.wikipedia.org/wiki/Flat_white' },
   ],
-  places: [{ name: 'Sydney Opera House', at: [45, 6.6, 10] }, { name: 'Sydney Harbour Bridge', at: [44.7, 7.6, -15.5] }, { name: 'Sydney Tower Eye', at: [-28, 24.6, -9.6] }, { name: 'Queen Victoria Building', at: [-28, 6.3, 1.2] }, { name: "St Mary's Cathedral", at: [28.4, 8, 12.4] }, { name: 'Bondi Beach', at: [-17, 1.9, 22] }, { name: 'Fort Denison', at: [19.6, 1.7, 31] }],
+  places: [{ name: 'Sydney Opera House', is: 'White shells with more than a million tiles, by Jørn Utzon', at: [45, 6.6, 10] }, { name: 'Sydney Harbour Bridge', is: 'Bridge from 1932, 134 metres high, people call it the Coathanger', at: [44.7, 7.6, -15.5] }, { name: 'Sydney Tower Eye', is: '309 metres high, the tallest thing in the city since 1981', at: [-28, 24.6, -9.6] }, { name: 'Queen Victoria Building', is: 'A palace for shopping from 1898, with a letter nobody may open yet', at: [-28, 6.3, 1.2] }, { name: "St Mary's Cathedral", is: 'Church begun in 1866, it got its two spires only in 2000', at: [28.4, 8, 12.4] }, { name: 'Bondi Beach', is: 'A kilometre of sand and waves, the name sounds like breaking water', at: [-17, 1.9, 22] }, { name: 'Fort Denison', is: 'A small fort in the harbour from 1857, its gun goes off at one o\'clock', at: [19.6, 1.7, 31] }],
   landmarks(raw) {
     const kit = turned(raw, 0, 0), { THREE, add, std, box, block, beam, glow, solid, rnd, parkMat, onMode, inside } = kit, [sand, stone] = ['sand', 'cliff'].map((n) => { const m = std({}); onMode((mode, c) => m.color.set(c[n])); return m; });
     // land with a soft coast, on a shelf of sandstone

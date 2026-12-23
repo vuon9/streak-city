@@ -217,6 +217,19 @@ const theme = {
     tree: (k, x, y, z, s = 1) => tree(k, x, y, z, 0.18 * s, (0.85 + k.rnd() * 0.15) * s, 'round', PLANE, undefined, 0.45),
     quay: [(k, x, y, z) => { for (const [q, c] of [[-0.28, '#c9566a'], [0, '#5a86b8'], [0.28, '#e9dcae']]) { k.box(x + q, y, z, 0.24, 0.16, 0.16, '#2f6552'); k.box(x + q, y + 0.16, z, 0.2, 0.05, 0.1, c); k.box(x + q, y + 0.2, z - 0.08, 0.24, 0.12, 0.02, '#2f6552'); } }, (k, x, y, z) => k.bench(x, y, z), (k, x, y, z) => parasol(k, x, y, z, '#f4f1e6', undefined, 0.24)],
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Chestnut tree'],
+    meadow: [null, 'An avenue of clipped trees with a basin at the middle|As in the big royal gardens'],
+    house: ['Town house', 'A village house of Montmartre|Pastel walls, shutters and ivy', 'A private mansion of the Marais|A gate, a court and a slate roof'],
+    garden: [null, 'A French parterre|Clipped hedges, an urn and coloured beds', 'A neighbourhood square with a merry-go-round'],
+    shop: ['Corner shop', 'A cafe on the ground floor|With tables outside', 'Two narrow old houses that lean on each other|A bookshop below'],
+    pond: [null, 'A round basin with a fountain|Green chairs and clipped trees', 'A bandstand under the chestnut trees'],
+    office: ['Grand boulevard|A tall corner building with a round turret', 'Red brick flats of the 1930s with white bands and bow windows', 'Artists\' studios|Tall panes, a stepped white front and roof terraces', 'Around 1900|Soft stone curves, green iron balconies and a rounded roof'],
+    round: ['Cloud towers|Joined round towers with a mosaic of clouds', 'A white 1970s tower by the river|Long balconies and coloured blinds'],
+    twin: ['Leaning towers|One tall, one short, tilting apart', 'Office twins with stone frames|Joined by a glass garden'],
+    cocoon: ['Glass palace|Iron and glass, like the great exhibition halls', 'A garden tower|White terraces that turn a little and carry real trees'],
+    sky: ['Business tower|Three glass wings of different heights, slanted tops, folded facade'],
+  },
   secrets: [                                                 // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Eiffel Tower', title: 'Useless and monstrous', text: 'That is what a group of famous artists called the Eiffel Tower in 1887. It was meant to come down in 1909, but it was too useful as a radio mast.', link: 'https://en.wikipedia.org/wiki/Eiffel_Tower' },
     { kind: 'shop', sign: 'Baguette', title: 'Four things and a lot of skill', text: 'Flour, water, yeast and salt: that is how a traditional baguette starts. In 2022 UNESCO put the craft and culture of the baguette on its heritage list.', link: 'https://en.wikipedia.org/wiki/Baguette' },
@@ -231,7 +244,7 @@ const theme = {
     { kind: 'plaque', sign: 'Louvre', title: 'A castle with paintings', text: 'The Louvre began as a fortress to protect Paris. On 10 August 1793 it opened as a museum, with 537 paintings.', link: 'https://en.wikipedia.org/wiki/Louvre' },
     { kind: 'lantern', sign: 'Zinc roofs', title: 'The grey roofs of Paris', text: 'Nearly 80 per cent of the roofs of Paris are covered in zinc. The skills of the people who make them are on the UNESCO heritage list since 2024.', link: 'https://ich.unesco.org/en/RL/skills-of-parisian-zinc-roofers-and-ornamentalists-02105' },
   ],
-  places: [{ name: 'Eiffel Tower', at: [27.9, 22.8, -8] }, { name: 'Arc de Triomphe', at: [-27.6, 7.7, 4.6] }, { name: 'Notre-Dame', at: [42.6, 7.5, 18.6], find: 'Notre-Dame de Paris' }, { name: 'Sacré-Cœur', at: [8.5, 32, -330], far: true, find: 'Sacré-Cœur, Montmartre, Paris' }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Eiffel Tower', is: 'Iron tower from 1889, 330 metres high', at: [27.9, 22.8, -8] }, { name: 'Arc de Triomphe', is: 'Ordered by Napoleon, finished in 1836, with the grave of an unknown soldier', at: [-27.6, 7.7, 4.6] }, { name: 'Notre-Dame', is: 'The cathedral on the island in the Seine, open again since 2024', at: [42.6, 7.5, 18.6], find: 'Notre-Dame de Paris' }, { name: 'Sacré-Cœur', is: 'White church on the hill of Montmartre, the rain keeps its stone white', at: [8.5, 32, -330], far: true, find: 'Sacré-Cœur, Montmartre, Paris' }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, parkMat, scene, onMode, rnd } = kit, up = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
     const iron = std({}), stone = std({}), seine = kit.water(new THREE.MeshBasicMaterial({}), { flow: [0.9, 0], scale: 1.4 }), dark = std({ color: '#6b6170' }), slate = std({}), walls = std({}), gold = std({ color: GOLD });

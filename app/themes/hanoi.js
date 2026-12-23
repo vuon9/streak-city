@@ -123,6 +123,19 @@ export default {
     quay: [(k, x, y, z) => { willow(k, x - 0.25, y, z, 0.3, 1.3); k.bench(x + 0.3, y, z); }, (k, x, y, z) => { parasol(k, x - 0.15, y, z, '#2f7d5c', undefined, 0.22); stools(k, x + 0.32, y, z); }, (k, x, y, z) => { k.flowers(x, y, z, 0.9, 0.34); }],
   },
   block: { size: [-36, 52, -42, 31.5], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Milk flower tree', null, 'A dracontomelon|The shade tree of the old streets'],
+    meadow: [null, 'A park by the lake|A round walk, willows, stone tables for chess'],
+    house: ['Old Quarter house|Two old one-storey houses side by side, tiled roofs sloping to the street', 'A French villa in ochre yellow|Green shutters, a steep roof with a dormer', 'A new house behind a screen of bricks laid with gaps|A small garden on every step'],
+    garden: [null, 'A tea stall under an old banyan|Low stools all around', 'A small French garden|A fountain in the middle, four beds and benches'],
+    shop: ['Tube house|Narrow, deep and tall, painted front, blank side walls, balconies, a room and a water tank on the roof', 'A corner house with a beer place below|Yellow walls, a long awning, low stools on the pavement', 'Two old shops of the silk street|Wooden fronts, lanterns, tiled roofs of two heights'],
+    pond: [null, 'The corner of a lake|Lotus leaves and flowers, willows, a stone edge'],
+    office: ['Apartment block|Shops at the foot, balcony bays up the front and sides, a tiled mansard roof', 'An office of the 1920s|Yellow walls, deep window bays with small roofs, a tiled roof in two steps', 'A slim hotel of the Old Quarter|Flower boxes on every floor, a cafe with a pergola on the roof'],
+    round: ['Old housing block|A collective housing block (khu tap the): faded walls, a stair column, iron balcony cages that grew over the front, water tanks on the roof', 'Flats of a new district|Cream walls, brown bays, a big arch on top'],
+    twin: ['Twin offices|A six-floor shopping base, 15 office floors above, bowed glass fronts between stone edges', 'Two towers in a classic dress on one shopping base|Stone corners, cornices and slate mansard roofs'],
+    cocoon: ['Sky garden tower|The 65-floor tower on Lieu Giai street: two tapering glass halves with a full-height slit of sky gardens between them', 'Blue glass with a net of white slanting lines|The top cut like a ramp towards the lake'],
+    sky: ['72-floor tower|On Pham Hung road, blue glass in tall slabs of different heights'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'lantern', sign: 'Hoàn Kiếm', title: 'The sword of the turtle', text: 'The legend says that Lê Lợi won back his country with a magic sword, and then gave it back to the golden turtle in this lake. Hoàn Kiếm means returned sword.', link: 'https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake' },
     { kind: 'plaque', sign: 'Văn Miếu', title: 'The names on the turtles', text: 'The Temple of Literature was built in 1070, and the first national university of Vietnam opened there in 1076. 82 stones on the backs of turtles still carry the names of those who passed the great exam.', link: 'https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi' },
@@ -137,7 +150,7 @@ export default {
     { kind: 'shop', sign: 'Egg coffee', title: 'When there was no milk', text: 'In the 1940s milk was hard to find in Hanoi. So Nguyễn Giảng beat egg yolk with sugar until it was like cream, and put it on the coffee. His family\'s café still serves it.', link: 'https://en.wikipedia.org/wiki/Egg_coffee' },
     { kind: 'shop', sign: 'Bún chả', title: 'Dinner with a president', text: 'Bún chả is grilled pork with white noodles, herbs and a sweet and sour sauce, and it comes from Hanoi. In May 2016 Barack Obama ate it here with the cook Anthony Bourdain.', link: 'https://en.wikipedia.org/wiki/Bun_cha' },
   ],
-  places: [{ name: 'Turtle Tower', at: [-27.9, 10.4, 1.4], find: 'Turtle Tower, Hoan Kiem Lake, Hanoi' }, { name: 'The Huc Bridge', at: [-27.1, 2.1, 9] }, { name: 'One Pillar Pagoda', at: [-28, 6, -10.6] }, { name: 'Hanoi Flag Tower', at: [27.8, 18.5, -8.4], find: 'Hanoi Flag Tower' }, { name: 'Temple of Literature', at: [26.7, 6.8, 5] }, { name: 'Long Bien Bridge', at: [-18.5, 10.9, -38] }, { name: 'Tran Quoc Pagoda', at: [44, 9.9, 25] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Turtle Tower', is: 'On a small island in Hoan Kiem Lake, where the golden turtle of the legend lived', at: [-27.9, 10.4, 1.4], find: 'Turtle Tower, Hoan Kiem Lake, Hanoi' }, { name: 'The Huc Bridge', is: 'Red wooden bridge to Ngoc Son Temple, its name means morning sunlight', at: [-27.1, 2.1, 9] }, { name: 'One Pillar Pagoda', is: 'Built like a lotus on one stem, after the dream of an emperor in 1049', at: [-28, 6, -10.6] }, { name: 'Hanoi Flag Tower', is: 'Part of the old citadel, from the early 19th century, 33 metres high', at: [27.8, 18.5, -8.4], find: 'Hanoi Flag Tower' }, { name: 'Temple of Literature', is: 'The first national university of Vietnam opened here in 1076', at: [26.7, 6.8, 5] }, { name: 'Long Bien Bridge', is: 'Railway bridge over the Red River from 1902, bombed and repaired many times', at: [-18.5, 10.9, -38] }, { name: 'Tran Quoc Pagoda', is: 'The oldest pagoda in Hanoi, from the 6th century, on West Lake', at: [44, 9.9, 25] }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, beam, beacon, solid, rounded, parkMat, onMode } = kit;
     const lake = kit.water(std({}), { scale: 2 }), arch = new THREE.MeshBasicMaterial({}), roof = (...a) => tiled(solid, ...a);

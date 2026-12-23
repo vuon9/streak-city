@@ -239,6 +239,19 @@ const shanghai = {
     tree: (k, x, y, z, s = 1) => street(k, x, y, z, 0.23 * s, (1.02 + k.rnd() * 0.18) * s),
     side(k, x, y, a, b, m) { const Z = a + (b - a) * (m % 2 ? 0.26 : 0.72); for (let q = -3; q <= 3; q++) { const V = Z + q * 0.11, c = m % 3 ? '#4fb0dc' : '#f0c431'; for (const e of [-0.055, 0.055]) k.box(x + e, y + 0.01, V, 0.07, 0.07, 0.014, '#3a454d'); k.beam([x - 0.05, y + 0.06, V], [x + 0.05, y + 0.13, V], 0.02, c); k.box(x + 0.06, y + 0.12, V, 0.03, 0.05, 0.06, c); } hedge(k, x, y, a + (b - a) * (m % 2 ? 0.74 : 0.24), 0.12, 0.7); },
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['White magnolia', 'An old plane tree with its pale bark|And a bench'],
+    meadow: ['The riverside greenway with a running path|Silver grass, magnolias and a pond', 'The square of the neighbourhood|Paving for the evening dance, stone tables for chess, tai chi lawn and plane trees'],
+    house: ['Lane house|Shikumen: a brick lane house behind a wall with a stone gate and black doors', 'Garden villa of the old French quarter|Cream walls, steep red roof with a cross gable, a hedge', 'New lane houses of the 1930s|A pair with rounded balconies and small front gardens'],
+    garden: ['A corner of a Jiangnan garden|White wall, moon gate, lake stones, bamboo', 'A rose garden under a plane tree'],
+    shop: ['Street with shops|Brick houses above shops, tall shutters, an awning, a plane tree at the kerb', 'Workers\' village walk-up|Pastel walls, glazed balconies, washing on poles in front of the windows', 'Streamlined corner house of the 1930s|Round front, white bands, a tall fin with a sign'],
+    pond: ['A lotus pond with a bridge of right angles and a six-sided pavilion', 'A neighbourhood sports corner|Blue court, red running path, plane trees'],
+    office: ['Apartment tower|Flats around the year 2000: cross plan, bay windows with ledges, stone foot, an arched crown', 'Art deco flats|Brown brick, pale ribs, shoulders that step back to a crown', 'Office slab|Blue glass between two stone walls, white fins, a planted roof'],
+    round: ['Round hotel|Round hotel towers with fins under a turning restaurant', 'An office tower with a slanted top|Cut off at an angle, with an open lattice'],
+    twin: ['Mall with two towers|Two office towers on a shopping mall, glass crowns that curve up toward each other', 'Riverside flats|Glass towers with round balconies like the bow of a ship, a garden between them'],
+    cocoon: ['Lantern tower|Stone and glass tower with a bowed front, shoulders, and a tall glass lantern that glows at night', 'An office tower held by a white steel frame with great crosses|A planted floor between them and a lit crown'],
+    sky: ['Sky garden tower|A soft-cornered glass tower in five stacked parts, trees in the gaps between them, two tall blades at the top'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'The Bund', title: '52 houses in a row', text: '52 grand buildings stand along the river, no two in the same style. The clock of the Customs House was made in England, after Big Ben. The word bund came from India and means embankment.', link: 'https://en.wikipedia.org/wiki/The_Bund' },
     { kind: 'shop', sign: 'Xiaolongbao', title: 'How does the soup get in?', text: 'Cooks wrap cold, solid broth into the dumpling with the meat. In the steam it melts into soup. The Shanghai kind comes from Nanxiang, once a village outside the city. Bite carefully!', link: 'https://en.wikipedia.org/wiki/Xiaolongbao' },
@@ -254,8 +267,8 @@ const shanghai = {
     { kind: 'lantern', sign: 'The Paramount', title: 'Shanghai dances', text: 'The Paramount opened in 1933 as the largest and most famous ballroom of the city, in the best Art Deco style.', link: 'https://en.wikipedia.org/wiki/Paramount_(Shanghai)' },
   ],
   places: [
-    { name: 'Oriental Pearl Tower', at: [49.8, 22.4, -17] }, { name: 'Shanghai Tower', at: [61, 26.3, -21.5] }, { name: 'Jin Mao Tower', at: [55, 15.9, -14.6] },
-    { name: 'The Bund', at: [27.5, 10.1, 0.6] }, { name: 'Yu Garden', at: [-8, 3.7, 27.3] }, { name: 'Wukang Mansion', at: [-27.9, 5.2, 3.6] }, { name: 'Longhua Temple', at: [-27.8, 9.1, -8.2] },
+    { name: 'Oriental Pearl Tower', is: 'TV tower from the 1990s, 468 metres, with great balls like pearls', at: [49.8, 22.4, -17] }, { name: 'Shanghai Tower', is: 'The tallest building in China, 632 metres, it turns on its way up', at: [61, 26.3, -21.5] }, { name: 'Jin Mao Tower', is: 'Like a pagoda, with 88 floors, because eight brings luck', at: [55, 15.9, -14.6] },
+    { name: 'The Bund', is: '52 grand buildings along the river, no two in the same style', at: [27.5, 10.1, 0.6] }, { name: 'Yu Garden', is: 'A garden from the 16th century, made by a son for his father', at: [-8, 3.7, 27.3] }, { name: 'Wukang Mansion', is: 'A house from 1924 like the bow of a ship, by László Hudec', at: [-27.9, 5.2, 3.6] }, { name: 'Longhua Temple', is: 'Temple that goes back to the year 242, its bell rings in the new year', at: [-27.8, 9.1, -8.2] },
   ],
 
   block: { size: [-37, 64, -38, 37], land: ['left', 'front'] },

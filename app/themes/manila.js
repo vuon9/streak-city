@@ -208,6 +208,19 @@ export default {
     quay: [(k, x, y, z) => { coconut(k, x - 0.25, y, z, 1.5); coconut(k, x + 0.3, y, z, 1.25); }, (k, x, y, z) => { k.bench(x - 0.2, y, z); parasol(k, x + 0.32, y, z, '#1f7f62', undefined, 0.22); }, (k, x, y, z) => { k.bench(x + 0.2, y, z); k.flowers(x - 0.3, y, z, 0.4, 0.3); }],
   },
   block: { size: [-36, 55.5, -32, 34], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Narra tree', null, 'A fire tree in flower'],
+    meadow: [null, 'The park by the bay|A long pool with jets, rows of palms, lawns on both sides'],
+    house: ['Bahay na bato|Stone below, an overhanging timber floor with sliding shell windows above', 'A wooden chalet of the 1920s|One raised floor, a porch with crossed rails, a low iron roof', 'A two storey city house|A small store with a barred window, a gate, laundry and pots on the roof deck'],
+    garden: [null, 'A town square|An eight-sided bandstand, palms, white benches', 'The neighbourhood basketball court under an arched iron roof'],
+    shop: ['Escolta shop|An art deco shop house of the Escolta: cut corner, upright mouldings and a stepped top', 'A neighbourhood cinema of the 1930s|Stepped front, long fins, a glowing canopy', 'A canteen with rooms above|An open front with pots on the counter, balconies with washing'],
+    pond: [null, 'A round walled garden|A fountain, an old stone wall with niches, dark trees'],
+    office: ['Concrete office|Tropical concrete of the 1970s: deep floor bands that shade the glass, solid stair towers at the sides', 'A public office of the American years|Tall white columns on a stone foot, a flat cornice', 'An office of the new district|Glass with coloured panels in no order, trees on a cut corner'],
+    round: ['Curved glass office|An office tower of curved glass; one side leans in as it rises and the roof is cut at a slant', 'Flats of the 1990s|Cream walls, blue rails, a tower of stairs with a green cap'],
+    twin: ['Condo twins|Condominium towers on a car park, with a pool deck and a balcony for every flat', 'Two slim towers with gardens that climb up in steps|Over a street of shops'],
+    cocoon: ['Petal balconies|Three wings around a core, deep white balconies that turn a little and grow slimmer with height', 'A glass tower with round corners that narrows a little|Thin bright fins, a lit crown'],
+    sky: ['Makati bank tower|A bank tower of the 1990s, pink granite shoulders stepping back from a curved blue glass front, with a lit crown'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Fort Santiago', title: 'The last steps of Rizal', text: 'José Rizal, the writer who wanted freedom for his country, was a prisoner here in 1896. Bronze footprints in the ground follow his last walk, from his cell to the place where he died.', link: 'https://en.wikipedia.org/wiki/Fort_Santiago' },
     { kind: 'plaque', sign: 'Last poem', title: 'Hidden in a stove', text: 'On the evening before his death, Rizal gave his family a small stove. Inside was his last poem, his goodbye to his country.', link: 'https://en.wikipedia.org/wiki/Mi_%C3%BAltimo_adi%C3%B3s' },
@@ -222,7 +235,7 @@ export default {
     { kind: 'shop', sign: 'Adobo', title: 'Vinegar against the heat', text: 'Meat cooked with vinegar and salt stays good in a hot country. Adobo is probably older than the Spanish name it got, and many call it the national dish.', link: 'https://en.wikipedia.org/wiki/Adobo_(Filipino_cuisine)' },
     { kind: 'plaque', sign: 'Maynilà', title: 'Named after a plant', text: 'The name comes from Maynilà, the place where many indigo or nilad plants grow. Today few cities in the world have so many people living so close together.', link: 'https://en.wikipedia.org/wiki/Manila' },
   ],
-  places: [{ name: 'Manila Cathedral', at: [-26.3, 7.4, 3.5], find: 'Manila Cathedral, Intramuros' }, { name: 'City Hall clock tower', at: [-27.8, 17.5, -7.6], find: 'Manila City Hall Clock Tower' }, { name: 'Rizal Monument', at: [27.4, 11.7, -6.4] }, { name: 'Fort Santiago', at: [28, 6.1, 4.4] }, { name: 'Jones Bridge', at: [35, 3.8, 19.5] }, { name: 'Binondo Arch', at: [44, 4.9, 25.3], find: 'Filipino-Chinese Friendship Arch, Binondo, Manila' }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Manila Cathedral', is: 'First built in 1571, the church of today is from 1958', at: [-26.3, 7.4, 3.5], find: 'Manila Cathedral, Intramuros' }, { name: 'City Hall clock tower', is: 'The largest clock tower in the Philippines, from 1941', at: [-27.8, 17.5, -7.6], find: 'Manila City Hall Clock Tower' }, { name: 'Rizal Monument', is: 'José Rizal lies here, the writer who wanted freedom for his country', at: [27.4, 11.7, -6.4] }, { name: 'Fort Santiago', is: 'The old fort, José Rizal was a prisoner here in 1896', at: [28, 6.1, 4.4] }, { name: 'Jones Bridge', is: 'Bridge over the Pasig from 1921, destroyed in the war and built again', at: [35, 3.8, 19.5] }, { name: 'Binondo Arch', is: 'The gate to Binondo, called the oldest Chinatown in the world', at: [44, 4.9, 25.3], find: 'Filipino-Chinese Friendship Arch, Binondo, Manila' }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, block, beam, beacon, solid, glow, canvas, scene, parkMat, landMat, waterMat, onMode } = kit;
     add(slab(8.6, 27, 3, 0.05), parkMat, -27.8, 0, 0); add(slab(8.4, 13, 3, 0.05), parkMat, 27.6, 0, -9.5); add(slab(15, 11, 5, 1.1), parkMat, 47, -1.2, 27);

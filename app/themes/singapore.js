@@ -110,6 +110,19 @@ export default {
     quay: [(k, x, y, z) => { palm(k, x - 0.25, y, z, 1.4); palm(k, x + 0.3, y, z, 1.2); }, (k, x, y, z) => { k.bench(x - 0.2, y, z); k.flowers(x + 0.35, y, z, 0.4, 0.3); }, (k, x, y, z) => pavilion(k, x, y, z, 0.6, 0.5, 0.5, '#dfe6e4', '#8fa0a6')],
   },
   block: { size: [-36, 55.5, -33, 34], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Rain tree', null, 'A travellers\' palm|One flat fan of long leaves'],
+    meadow: [null, 'A river without concrete|Rocks and grass along a stream, stepping stones, wide rain trees'],
+    house: ['Shophouse|Two shophouses side by side, with a shaded walkway in front', 'A black-and-white bungalow on low arches|Dark frames, striped blinds, a wide tiled roof, a big lawn', 'A new terrace house|Grey stone, wooden slats, a green roof garden, a small pool'],
+    garden: [null, 'An orchid garden|Arches covered with yellow flowers, beds in white and violet', 'A playground between the blocks|A climbing net, a rain shelter, soft ground in two blues'],
+    shop: ['Housing block|Public housing block: open ground floor, long corridors, a bold colour', 'Flats of the 1930s|White, round ends, long lines, a shaded walk below, a spiral stair behind', 'A food hall|Stalls under a big airy roof with a raised middle, round tables, homes above the back'],
+    pond: [null, 'Giant water lilies|A boardwalk just above the water, tall grass'],
+    office: ['Glass tower|Glass tower with planted gaps', 'A round block of homes|Windows all around, one bold band of colour, washing on poles', 'A green office|Planted terraces that climb around the corner of a glass box'],
+    round: ['Garden tower|Curved garden terraces', 'Long blocks of homes stacked crosswise|With gardens on every roof they leave free'],
+    twin: ['Sky bridge flats|Tall flats joined by two garden bridges', 'Two rounded towers of white rings|With green valleys of plants between the rings'],
+    cocoon: ['Vine tower|A red mesh tower with climbing plants and three open sky gardens', 'A finance tower in silver glass|The corners cut away towards the top like a crystal'],
+    sky: ['Sky garden tower|A pinstriped high-rise whose fins part to show a hanging garden'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Temasek', title: 'Half fish, half lion', text: 'The Merlion has the body of a fish, because Singapore was once a fishing village called Temasek. The lion\'s head is for its later name, Singapura. The statue from 1972 is 8.6 metres tall.', link: 'https://en.wikipedia.org/wiki/Merlion' },
     { kind: 'shop', sign: 'Hawker centre', title: 'Dinner for everyone', text: 'In a hawker centre you eat the food of many peoples under one roof. UNESCO put this culture on its heritage list in 2020. In 2016 two food stalls even got a Michelin star.', link: 'https://en.wikipedia.org/wiki/Hawker_centre' },
@@ -124,7 +137,7 @@ export default {
     { kind: 'shop', sign: 'Kaya toast', title: 'Breakfast from the ships', text: 'Toast with butter and sweet coconut jam, soft eggs and a strong coffee: that is breakfast here. Cooks from Hainan are believed to have made it first on British ships.', link: 'https://en.wikipedia.org/wiki/Kaya_toast' },
     { kind: 'lantern', sign: 'Chingay', title: 'A parade instead of firecrackers', text: 'In 1972 firecrackers were forbidden because of fires. To cheer people up at the Lunar New Year, a parade went through the streets in 1973. Chingay has come back ever since.', link: 'https://en.wikipedia.org/wiki/Chingay_Parade' },
   ],
-  places: [{ name: 'Marina Bay Sands', at: [30.2, 14.6, -23] }, { name: 'ArtScience Museum', at: [28.2, 5.1, -9.2] }, { name: 'Esplanade', at: [28.2, 3.2, 9.2], find: 'Esplanade - Theatres on the Bay, Singapore' }, { name: 'Supertree Grove', at: [-27.4, 14.4, 5.2] }, { name: 'Singapore Flyer', at: [-27.2, 15.5, -9.5] }, { name: 'Helix Bridge', at: [35, 3.2, 19.5] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Marina Bay Sands', is: 'Three towers of 55 floors, with one long pool on top', at: [30.2, 14.6, -23] }, { name: 'ArtScience Museum', is: 'A museum like a lotus, its roof catches the rain', at: [28.2, 5.1, -9.2] }, { name: 'Esplanade', is: 'Theatre from 2002 under spiky shells, people call it the big durian', at: [28.2, 3.2, 9.2], find: 'Esplanade - Theatres on the Bay, Singapore' }, { name: 'Supertree Grove', is: 'Gardens that grow upwards, 25 to 50 metres high', at: [-27.4, 14.4, 5.2] }, { name: 'Singapore Flyer', is: 'A wheel of 165 metres, the tallest in the world until 2014', at: [-27.2, 15.5, -9.5] }, { name: 'Helix Bridge', is: 'A bridge for walkers from 2010, twisted like DNA', at: [35, 3.2, 19.5] }],   // each gets a small pin that opens Google Maps
   landmarks({ THREE, add, slab, std, box, block, beam, beacon, solid, wall, greenTree, scene, parkMat, landMat, waterMat, onMode }) {
     // thin steel drawn as one instanced mesh, so it can glow at night
     const struts = (list, mat, t) => {

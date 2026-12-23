@@ -218,6 +218,19 @@ export default {
     quay: [(k, x, y, z) => { k.box(x, y, z, 0.7, 0.05, 0.6, '#a86b48'); for (const a of [-0.28, 0.28]) for (const b of [-0.22, 0.22]) k.box(x + a, y, z + b, 0.03, 0.34, 0.03, WHITE); gable(k, x, y + 0.34, z, 0.8, 0.66, 0.24, TILE, GOLD); gable(k, x, y + 0.46, z, 0.5, 0.44, 0.22, '#2f7d55', GOLD); }, (k, x, y, z) => { palm(k, x - 0.2, y, z, 1.4); palm(k, x + 0.3, y, z, 1.1); }, (k, x, y, z) => { k.bench(x, y, z); parasol(k, x + 0.4, y, z, '#2a6fb5', undefined, 0.2); }],
   },
   block: { size: [-36, 38, -50, 29], land: ['left', 'right'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Golden shower tree', null, 'A rain tree'],
+    meadow: [null, 'A forest park|Water with many small round islands, each with its tree, and a raised walk above it', 'A wide park lawn under rain trees'],
+    house: ['Old town shophouse|Folding doors below, green shutters above', 'A teak house on posts|Two steep roofs with pointed ends, an open deck, water jars below', 'A white town house with a gate|A balcony full of plants and a frangipani'],
+    garden: [null, 'A spirit house|A small golden house on a post, garlands, offerings, in the shade of a big tree', 'A plant market|Rows of pots, orchids in hanging baskets, shade nets'],
+    shop: ['Soi shophouse|A concrete shophouse of the 1980s: caged balconies, air conditioners, a tin roof room, umbrellas on the pavement', 'A corner shop house of the 1950s|A curved front, a tall fin, colourful umbrellas on the pavement', 'A market hall with a green iron roof|Stalls all around, rooms above'],
+    pond: [null, 'A park lake with an open hall in the old style|Two stacked roofs, white posts'],
+    office: ['Balcony condo|A condo: balconies floor by floor beside a coloured spine, a hedge on the roof', 'Rooms to rent|A tiled block, a rail with plants and an air conditioner for every room, a stair tower', 'An office of the 1990s boom|Green mirror glass with white stone corners, a stepped top with a small golden roof'],
+    round: ['Classical condo|Cream stone, round bays, cornices, a colonnade and a green hipped roof', 'A new condo|Grey and white boxes pushed in and out, tall green walls, a garden on the top'],
+    twin: ['Sky pool condos|Two condo towers on a car park, joined at the top by a pool', 'A shopping mall with a glass front and gardens on top|Two hotel towers behind'],
+    cocoon: ['Folded glass office|An office tower of folded glass whose two halves lean together at the top', 'A hotel tower of soft round floors with four hanging gardens cut out of its side'],
+    sky: ['Rooftop bar tower|A slim hotel tower with two open garden floors and stepped rooftop bars lit in gold'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Krung Thep', title: 'A name with 168 letters', text: 'Thai people call Bangkok Krung Thep, often translated as city of angels. That is only the beginning: the full name has 168 letters, the longest place name in the world.', link: 'https://en.wikipedia.org/wiki/Bangkok' },
     { kind: 'plaque', sign: 'Wat Arun', title: 'Made of broken plates', text: 'The Temple of Dawn is covered in pieces of porcelain and shells. Boats from China had carried them as weight to stay steady on the sea.', link: 'https://en.wikipedia.org/wiki/Wat_Arun' },
@@ -232,7 +245,7 @@ export default {
     { kind: 'plaque', sign: 'Wat Pho', title: 'A school made of stone', text: 'The reclining Buddha of Wat Pho is 46 metres long. The temple is called the first university of Thailand, and Thai massage is still taught there.', link: 'https://en.wikipedia.org/wiki/Wat_Pho' },
     { kind: 'lantern', sign: 'Loy Krathong', title: 'Little boats of light', text: 'At the full moon, usually in November, people let small baskets with a candle float away on the water. They thank the goddess of the water and let go of what was bad.', link: 'https://en.wikipedia.org/wiki/Loy_Krathong' },
   ],
-  places: [{ name: 'Wat Arun', at: [-27.9, 14.7, 4.6] }, { name: 'Giant Swing', at: [-28.6, 7.8, -8] }, { name: 'Mahanakhon', at: [27.8, 23.2, -9.4], find: 'Mahanakhon SkyWalk, Bangkok' }, { name: 'Wat Phra Kaew', at: [27.5, 5.8, 1.6] }, { name: 'Golden Mount', at: [21, 9.7, -43.6], find: 'Golden Mount, Wat Saket, Bangkok' }, { name: 'Rama VIII Bridge', at: [-18.8, 16.9, -35.5] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Wat Arun', is: 'The Temple of Dawn, covered in pieces of porcelain and shells', at: [-27.9, 14.7, 4.6] }, { name: 'Giant Swing', is: 'A tall red frame of teak, men once swung on it to catch a bag of coins', at: [-28.6, 7.8, -8] }, { name: 'Mahanakhon', is: 'Tower of 314 metres with a ribbon of pixels cut out of its sides', at: [27.8, 23.2, -9.4], find: 'Mahanakhon SkyWalk, Bangkok' }, { name: 'Wat Phra Kaew', is: 'The temple of the Emerald Buddha, whose golden clothes the king changes', at: [27.5, 5.8, 1.6] }, { name: 'Golden Mount', is: 'A hill made by people, with a golden chedi on top', at: [21, 9.7, -43.6], find: 'Golden Mount, Wat Saket, Bangkok' }, { name: 'Rama VIII Bridge', is: 'Bridge from 2002 that hangs on a single tower of 160 metres', at: [-18.8, 16.9, -35.5] }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, beam, beacon, solid, wall, glow, rnd, greenTree, parkMat, onMode } = kit;
     add(slab(8.8, 29, 3.4, 0.05), parkMat, -27.8, 0, -0.5); add(slab(8.4, 25, 3.4, 0.05), parkMat, 27.8, 0, -3);

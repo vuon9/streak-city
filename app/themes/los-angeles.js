@@ -195,6 +195,19 @@ export default {
     tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.4) fanPalm(k, x, y, z, (1.9 + k.rnd() * 0.7) * s, r * 11); else if (r < 0.65) k.quietTree(x, y, z, 0.8 * s); else tree(k, x, y, z, 0.18 * s, 0.85 * s, 'round', '#6a8f4a', undefined, 0.4); },
   },
   block: { size: [-60, 46, -30, 31], land: [] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Jacaranda', null, null, 'Orange trees'],
+    meadow: [null, 'A canyon park|Dry golden grass, a winding trail, oaks and eucalyptus, picnic tables', 'A green lawn with a double row of fan palms'],
+    house: ['Spanish bungalow|Stucco walls, a low red tile roof, an arched door and a chimney', 'A craftsman bungalow|A wide low roof, thick tapered porch posts on stone, brown and green boards', 'A glass house of the 1950s|A thin flat roof, stone wall, sliding glass, a blue pool'],
+    garden: [null, 'A desert garden|Tall cactus, agaves, golden barrels between pale stones', 'A skate park by the beach|Pale bowls, ramps and a rail'],
+    shop: ['Dingbat apartments|A stucco box on thin posts over the parking places, with a starburst on the blank front', 'A diner of the space age|A roof that shoots up, big slanted glass, a tall star sign', 'Homes around a small court in the Spanish way|Arches, tiled steps, a round tower, a fountain'],
+    pond: [null, 'A park lake with a high jet of water|Lotus along the edge, tall palms'],
+    office: ['Deco offices|A terracotta office block of the 1920s: strong upright piers, a stepped top and a coloured crown', 'A streamlined block of the 1930s|Round corners, speed lines, portholes, a slim tower with a light', 'An old downtown block|Tan brick, a carved cornice, iron stairs, an empty sign frame on the roof'],
+    round: ['Boulevard condos|A white apartment tower from the west side, with rows of round balconies, bronze glass and a penthouse garden', 'An apartment tower of the 1960s|White screens with a pattern of holes, thin balconies, a carport on posts'],
+    twin: ['Helipad twins|Two bank towers of the 1970s with cut corners, bronze glass, pale fins and a helipad each', 'Two bronze glass towers with sharp slanted corners|Set on a square with palms'],
+    cocoon: ['Granite tower|Two sharp-edged blades of red granite and dark glass that slide past each other, flat on top', 'A new downtown home tower|Glass boxes that slide out left and right, a pool on every ledge'],
+    sky: ['Sail top tower|The new generation, blue glass with a bowed front, a glass sail on the roof, light lines and a spire'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Hollywood', title: 'A sign for new houses', text: 'In 1923 the famous sign said HOLLYWOODLAND. It was an advert for new houses and was meant to stay for a year and a half. In 1978 nine donors paid for new letters.', link: 'https://en.wikipedia.org/wiki/Hollywood_Sign' },
     { kind: 'gem', sign: 'La Brea', title: 'Mammoths in the city', text: 'In the middle of Los Angeles, black tar still bubbles out of the ground. For tens of thousands of years it trapped mammoths, dire wolves and sabre-toothed cats, and people still dig them out.', link: 'https://en.wikipedia.org/wiki/La_Brea_Tar_Pits' },
@@ -209,7 +222,7 @@ export default {
     { kind: 'gem', sign: 'P-22', title: 'The lion of Griffith Park', text: 'A mountain lion called P-22 crossed two huge motorways and lived in Griffith Park for about ten years. His fame helped to pay for a bridge for wild animals.', link: 'https://en.wikipedia.org/wiki/P-22' },
     { kind: 'plaque', sign: 'Venice', title: 'Canals by the Pacific', text: 'Abbot Kinney opened Venice in 1905, a seaside town with canals like in Italy. When Los Angeles took it over in 1926, most of them became streets. A few are left.', link: 'https://en.wikipedia.org/wiki/Venice,_Los_Angeles' },
   ],
-  places: [{ name: 'City Hall', at: [27.7, 21.7, -8], find: 'Los Angeles City Hall' }, { name: 'Santa Monica Pier', at: [-28.3, 13.5, 1.8], find: 'Santa Monica Pier' }, { name: 'Theme Building', at: [27.9, 5, 4.4], find: 'Theme Building, LAX, Los Angeles' }, { name: 'Griffith Observatory', at: [26, 55.5, -503], far: true, find: 'Griffith Observatory' }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'City Hall', is: 'Tower from 1928, its concrete has sand from all 58 counties of California', at: [27.7, 21.7, -8], find: 'Los Angeles City Hall' }, { name: 'Santa Monica Pier', is: 'Pier from 1909, with a Ferris wheel that runs on sunlight', at: [-28.3, 13.5, 1.8], find: 'Santa Monica Pier' }, { name: 'Theme Building', is: 'It looks like a flying saucer that landed at the airport, from 1961', at: [27.9, 5, 4.4], find: 'Theme Building, LAX, Los Angeles' }, { name: 'Griffith Observatory', is: 'A house for looking at the stars, free for everyone since 1935', at: [26, 55.5, -503], far: true, find: 'Griffith Observatory' }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, scene, box, beam, glow, solid, rounded, rnd, parkMat, onMode } = kit, M = new THREE.Matrix4();
     // the mainland: beach along the coast, then the flat city up to the hills

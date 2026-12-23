@@ -181,6 +181,19 @@ const theme = {
     tree: (k, x, y, z, s = 1) => plane(k, x, y, z, 0.88 * s * (0.9 + k.rnd() * 0.2)),
     quay: [(k, x, y, z) => both((q) => terrace(k, x + q * 0.3, y, z, RED)), (k, x, y, z) => k.bench(x, y, z)],
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Almond tree'],
+    meadow: ['An almond orchard|Like the Quinta de los Molinos', 'The pine walk along the river|A cycle path, lavender'],
+    house: ['Casa baja|A low lime-washed house with tiles, shutters and a vine', 'A brick villa of a garden colony of the 1920s|With a corner tower', 'A modern house of the 1930s|A round end, pipe rails, an awning on the roof'],
+    garden: ['A small square|A slide, plane trees, an iron drinking fountain', 'The formal garden of the Retiro with its clipped cypresses'],
+    shop: ['Balcony house|A house of the old centre: painted stucco, iron balconies, shutters, glazed balconies', 'A corrala|Small homes around a yard with wooden galleries and washing lines', 'Brick in the Mudéjar taste of about 1900|An old tavern below'],
+    pond: ['Bald cypresses that stand in the water', 'The river beach of Madrid Río|Wet ovals with water jets'],
+    office: ['Brick flats with green awnings|Brick flats of the 1960s, green awnings over the balconies', 'An apartment house of the Salamanca quarter|Miradores, slate with dormers', 'New flats at the edge of the city|Coloured sliding shutters, a garden in a gap'],
+    round: ['Round concrete tower|Raw concrete of the 1960s: round flats, curved balconies, a crown of discs', 'An office tower by the Castellana|Weathered steel with a sunshade over every floor'],
+    twin: ['Hanging office towers|Twin offices hung from the top: concrete stems, a heavy crown', 'White flats with terraces that jump from side to side|A pool between them'],
+    cocoon: ['White ribbed tower|A slim white office tower of the 1980s: close ribs, a glass hall behind an arch', 'Homes by the park|A star of terraces in warm concrete, a stepped head'],
+    sky: ['Sky garden tower|Two stone cores carry three stacks of glass floors, with gardens in the gaps'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Prado', title: 'Paintings on the run', text: 'The Prado opened in 1819. In the civil war 353 of its paintings were taken to safety, through Valencia and Girona as far as Geneva. They came back.', link: 'https://en.wikipedia.org/wiki/Museo_del_Prado' },
     { kind: 'gem', sign: 'Guernica', title: 'It waited for freedom', text: 'Picasso painted Guernica in 1937, after bombs fell on that town. For decades it hung in New York. It came to Spain only in 1981, when the country was a democracy again.', link: 'https://en.wikipedia.org/wiki/Guernica_(Picasso)' },
@@ -195,7 +208,7 @@ const theme = {
     { kind: 'plaque', sign: 'Madrid', title: 'A name full of water', text: 'The city began in the 9th century as a small fort of the Emirate of Córdoba. Its name comes from Arabic words for flowing water. Since 1561 it has been the capital, with one short break.', link: 'https://en.wikipedia.org/wiki/Madrid' },
     { kind: 'lantern', sign: 'El Rastro', title: 'Sunday means Rastro', text: 'Every Sunday up to 3,500 stalls sell old and new things here. Rastro means trail. The name probably comes from the blood of the cattle that was brought down the street to the tanneries.', link: 'https://en.wikipedia.org/wiki/El_Rastro' },
   ],
-  places: [{ name: 'Royal Palace', at: [-6, 3.4, 26.4], find: 'Palacio Real de Madrid' }, { name: 'Puerta de Alcalá', at: [13.5, 5.8, 26.6] }, { name: 'Cibeles Palace', at: [45, 6.4, 5], find: 'Palacio de Cibeles, Madrid' }, { name: 'Crystal Palace', at: [30, 4.2, 27.6], find: 'Palacio de Cristal, Parque del Retiro, Madrid' }, { name: 'Metrópolis Building', at: [28.4, 9.3, 10.8], find: 'Edificio Metrópolis, Madrid' }, { name: 'Puerta de Europa', at: [48.2, 13, -10] }, { name: 'Temple of Debod', at: [-28.4, 2.6, 8], find: 'Templo de Debod, Madrid' }],
+  places: [{ name: 'Royal Palace', is: 'No palace in western Europe is larger', at: [-6, 3.4, 26.4], find: 'Palacio Real de Madrid' }, { name: 'Puerta de Alcalá', is: 'A city gate from 1778, made for King Charles III', at: [13.5, 5.8, 26.6] }, { name: 'Cibeles Palace', is: 'Built as a palace for the post in 1919, today the city hall', at: [45, 6.4, 5], find: 'Palacio de Cibeles, Madrid' }, { name: 'Crystal Palace', is: 'A palace of glass from 1887, in the old garden of the royal family', at: [30, 4.2, 27.6], find: 'Palacio de Cristal, Parque del Retiro, Madrid' }, { name: 'Metrópolis Building', is: 'A corner house from 1911, with a winged victory on its dome', at: [28.4, 9.3, 10.8], find: 'Edificio Metrópolis, Madrid' }, { name: 'Puerta de Europa', is: 'Two towers from 1996 that lean towards each other by 15 degrees', at: [48.2, 13, -10] }, { name: 'Temple of Debod', is: 'A temple from Egypt, more than 2,100 years old, a gift from 1968', at: [-28.4, 2.6, 8], find: 'Templo de Debod, Madrid' }],
   landmarks(kit) {
     const { THREE, add, std, box, solid, parkMat, scene, onMode, rnd, inside } = kit, up = new THREE.Vector3(0, 1, 0), sets = [], V = (...a) => new THREE.Vector3(...a);
     const paint = (day, night, glow = 0) => { const m = std({}); onMode((mode) => { const n = mode === 'night'; m.color.set(n ? night : day); m.emissive.set(n ? night : '#000000'); m.emissiveIntensity = glow; }); return m; }; // floodlit at night

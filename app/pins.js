@@ -1,5 +1,5 @@
 // Small pins over the famous places of a city. A tap on a pin, or the mouse over it, shows the name; the name is the link, which opens the place on Google Maps in a new tab. Nothing is asked from Google before that.
-//   places: [{ name: 'Tokyo Tower', at: [x, y, z], far, find }]   at: just above its top; far: drawn in the backdrop; find: what to search for, when the name and the city are not enough
+//   places: [{ name: 'Tokyo Tower', is, at: [x, y, z], far, find }]   is: what it is, for the person who walks past (sights.js); at: just above its top; far: drawn in the backdrop; find: what to search for, when the name and the city are not enough
 import { Vector3 } from 'three';
 export const mapLink = (place, city) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: 1, query: place.find ?? `${place.name}, ${city}` })}`;
 export function pins(host, theme, cam, eye, onPoint) {      // host: the box around the city; eye: the camera of the backdrop; onPoint: the mouse or the keyboard is on a pin

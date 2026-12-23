@@ -197,6 +197,19 @@ export default {
     tree(k, x, y, z, s = 1) { palm(k, x, y, z, (1.25 + k.rnd() * 0.3) * s, k.rnd() * TAU, undefined, k.rnd() < 0.7); k.box(x, y, z, 0.18, 0.06, 0.18, k.pick(['#e0479a', '#ffc45c', '#4fa65a', '#4fa65a'])); },
   },
   block: { size: [-42, 57, -35, 35.5], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Royal palm', null, null, 'A royal poinciana in flower'],
+    meadow: [null, 'A park at the end of the beach|A path in curves, sea oats, palms, soft pink lamps', 'Two volleyball nets on sand|Palms and parasols around'],
+    house: ['Pastel bungalow|A flat-roofed bungalow with sun ledges and a stepped front, or a Mediterranean one with roof tiles', 'A wooden cottage of the first settlers|Raised on short posts, porch rails, a silver iron roof, bright shutters', 'A villa in the Mediterranean style|Arches, barrel tiles, a small tower, bougainvillea'],
+    garden: [null, 'The domino square|Tables under a tiled roof, a mosaic floor, bougainvillea', 'A tropical garden|A green water basin, big leaves, orchids, a coral stone path'],
+    shop: ['Art Deco hotel|Three bays, sun ledges like eyebrows, a tall middle with the sign, and neon lines at night', 'A motel of the 1950s|Two decks of rooms around a pool, a leaning sign tower with a star', 'A coffee window under a striped awning|A painted side wall, rooms with louvered doors above'],
+    pond: [null, 'A mangrove shore|Trees on arched roots, a wooden walk over the water, a white heron'],
+    office: ['Collins Avenue hotel|A 1940s beach hotel: stepped shoulders, long pilasters and a finned crown', 'A beach hotel of the 1950s|A white slab with a wall of round holes, a swooping porch, blue balconies', 'An office with a planted grid|Deep white frames against the sun, green spilling out of every second one'],
+    round: ['Bayfront condo|A slim condo of sea-green glass with white balconies all around, bending gently as it rises', 'A sea-side condo like the front of a ship|Round glass ends, long white decks, a pool on the roof'],
+    twin: ['Brickell twins|Two glass slabs with white frames and a bright stripe, on a podium with a pool and palms', 'Two glass towers whose floors turn a little on every level|With deep balconies, over a tropical garden'],
+    cocoon: ['Sail tower|Straight on one side and full like a sail on the other, with balconies along the curve', 'A white tower with a frame that waves up the front|Balconies behind it, a tall lit porch'],
+    sky: ['Stacked glass tower|The tallest one, a stack of glass boxes that sit a little out of line'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Freedom Tower', title: 'A door to a new life', text: 'The Freedom Tower was built in 1925 for a newspaper. In the 1960s people who had fled from Cuba got their papers and saw a doctor here. It looks a little like the Giralda in Seville.', link: 'https://en.wikipedia.org/wiki/Freedom_Tower_(Miami)' },
     { kind: 'gem', sign: 'Julia Tuttle', title: 'The mother of Miami', text: 'Julia Tuttle is the only woman who founded a great American city. The first train reached Miami in April 1896, and the city began that same year.', link: 'https://en.wikipedia.org/wiki/Julia_Tuttle' },
@@ -211,7 +224,7 @@ export default {
     { kind: 'shop', sign: 'Key lime pie', title: 'The pie of Florida', text: 'Small sour limes, sweet condensed milk and a crumbly crust. Key lime pie has been the official pie of Florida since 2006. Where it was invented is still argued about.', link: 'https://en.wikipedia.org/wiki/Key_lime_pie' },
     { kind: 'lantern', sign: 'Little Haiti', title: 'Once Lemon City', text: 'This quarter used to be called Lemon City. Then families from Haiti made it their own, and built a market in the colourful style of the houses at home.', link: 'https://en.wikipedia.org/wiki/Little_Haiti' },
   ],
-  places: [{ name: 'Freedom Tower', at: [-27.6, 15.8, -5.6] }, { name: 'One Thousand Museum', at: [-27.8, 16.7, 7] }, { name: 'Miami Tower', at: [27.6, 17.7, -8.6] }, { name: 'Cape Florida Lighthouse', at: [46, 8.9, 26], find: 'Cape Florida Lighthouse, Key Biscayne' }, { name: 'South Beach', at: [0, 1.1, 22], find: 'South Beach, Miami Beach' }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Freedom Tower', is: 'Here people who had fled from Cuba got their papers in the 1960s', at: [-27.6, 15.8, -5.6] }, { name: 'One Thousand Museum', is: 'A tower by Zaha Hadid from 2019, it wears its bones on the outside', at: [-27.8, 16.7, 7] }, { name: 'Miami Tower', is: 'Tower from 1987 that changes the colour of its lights on holidays', at: [27.6, 17.7, -8.6] }, { name: 'Cape Florida Lighthouse', is: 'Lighthouse from 1825, 29 metres high', at: [46, 8.9, 26], find: 'Cape Florida Lighthouse, Key Biscayne' }, { name: 'South Beach', is: 'The part of town at the beach, full of Art Deco houses', at: [0, 1.1, 22], find: 'South Beach, Miami Beach' }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, block, beam, beacon, rounded, solid, glow, parkMat, landMat, onMode, rnd } = kit;
     const dome = (x, y, z, r, h, col, n = 16) => rounded(x, y, z, h, r, r, (t) => Math.sqrt(Math.max(0, 1 - t * t * 0.98)), col, -1, 5, n);

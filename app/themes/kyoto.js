@@ -217,6 +217,19 @@ const kyoto = {
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); parasol(k, x + 0.3, y, z, '#c8352b', undefined, 0.22); }, (k, x, y, z) => { for (const [a, r] of [[-0.35, 0.14], [0, 0.18], [0.35, 0.12]]) k.rounded(x + a, y, z, r * 1.2, r, r, (t) => Math.sqrt(1 - t * t * 0.92), '#5f8f4a', undefined, 3, 9); }, (k, x, y, z) => bamboo(k, x, y, z, 0.9, 0.4, 9, 1.2)],
   },
   block: { size: [-37, 37, -21, 33] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Maple tree', null, null, 'A weeping cherry'],
+    meadow: [null, 'The river bank|Water with stepping stones, one of them a turtle, cherry trees and benches'],
+    house: ['Machiya house|Lattice front, low plaster upper floor, two tile roofs', 'A quiet garden house|Earth walls, paper windows, a wide low roof, a bamboo fence and a pine', 'A new narrow house in quiet brown|Upright slats, one long eave, a maple in a slit of garden'],
+    garden: [null, 'A dry garden|Raked sand like water, stones in moss, an earth wall behind', 'A bamboo grove with a path between low fences'],
+    shop: ['Teahouse|Wooden floors with balconies, lanterns and a hanging sign', 'An old storehouse|Thick white walls over black boards, small shutters, a heavy tiled roof', 'A public bath|A curved gable over the door, blue curtain, a tall chimney'],
+    pond: [null, 'A stroll garden|A pond with an arched stone bridge, a lantern, a pine and clipped bushes'],
+    office: ['Timber tower|Posts all the way up, a tile skirt every few floors', 'Flats as the city rules ask|Brown tiles, deep eaves, balconies behind slats', 'An inn of wood and paper windows|Every floor with its own eave, a garden on the top floor'],
+    round: ['Brick bank|Red brick bank, stone bands, slate mansard roof, like the old banks on Sanjo street', 'A school of the 1930s|Scratched brick, tall round-headed windows, a clock tower with a copper roof'],
+    twin: ['Lattice hotel|Hotel of two wings behind timber lattice, a glass hall between them', 'Two blocks of a research campus|A frame of timber and grey glass, stairs in a glass hall between them'],
+    cocoon: ['Station block|Glass and steel cubes with a terrace of steps, after the station quarter', 'A big hotel that hides its height|Stone foot, three set-back parts, each with its own tiled eave'],
+    sky: ['Terrace flats|Apartments stepping back floor by floor, silver tile roofs and roof gardens'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Kinkaku-ji', title: 'The golden house that burned', text: 'In 1950 a young monk set the Golden Pavilion on fire, and it burned to the ground. The one that stands today is from 1955. Its two upper floors are covered in pure gold leaf.', link: 'https://en.wikipedia.org/wiki/Kinkaku-ji' },
     { kind: 'lantern', sign: 'Fushimi Inari', title: 'Ten thousand gates', text: 'About 10,000 orange gates stand at Fushimi Inari, each one given by a Japanese business. The stone foxes you meet are the messengers of Inari, who looks after rice and trade.', link: 'https://en.wikipedia.org/wiki/Fushimi_Inari-taisha' },
@@ -231,7 +244,7 @@ const kyoto = {
     { kind: 'shop', sign: 'Nishiki Market', title: 'The kitchen of Kyoto', text: 'People call Nishiki Market the kitchen of Kyoto. About 130 shops stand along 400 metres, and fish was sold here as early as 782.', link: 'https://en.wikipedia.org/wiki/Nishiki_Market' },
     { kind: 'gem', sign: 'Ryōan-ji', title: 'The stone you cannot see', text: 'Fifteen stones lie in the garden of Ryōan-ji. Sit down on the veranda and count them: at least one is always hidden behind another.', link: 'https://en.wikipedia.org/wiki/Ry%C5%8Dan-ji' },
   ],
-  places: [{ name: 'Kyoto Tower', at: [27.6, 21.9, -8] }, { name: 'To-ji Temple', at: [-27.6, 15.9, 4.5] }, { name: 'Kinkaku-ji', at: [26.7, 6.1, 2.6] }, { name: 'Fushimi Inari Shrine', at: [-27.8, 5.1, -8.5], find: 'Fushimi Inari Taisha, Kyoto' }, { name: 'Togetsukyo Bridge', at: [21, 1.7, 24.5] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Kyoto Tower', is: 'White tower from 1964, 131 metres high, made to look like a candle', at: [27.6, 21.9, -8] }, { name: 'To-ji Temple', is: 'Founded in 796, with the tallest wooden tower in Japan, 54.8 metres', at: [-27.6, 15.9, 4.5] }, { name: 'Kinkaku-ji', is: 'The Golden Pavilion, its two upper floors are covered in gold leaf', at: [26.7, 6.1, 2.6] }, { name: 'Fushimi Inari Shrine', is: 'About 10,000 orange gates lead up the hill of the god of rice and trade', at: [-27.8, 5.1, -8.5], find: 'Fushimi Inari Taisha, Kyoto' }, { name: 'Togetsukyo Bridge', is: 'Bridge in Arashiyama, known for cherry blossoms and autumn leaves', at: [21, 1.7, 24.5] }],   // each gets a small pin that opens Google Maps
   landmarks(k) {
     const { THREE, add, slab, std, box, block, beam, beacon, parkMat, onMode, rnd } = k, river = k.water(new THREE.MeshBasicMaterial(), { flow: [1.1, 0], scale: 1.6 });
     add(slab(8.4, 11.5, 3.6, 0.05), parkMat, -27.6, 0, 4.5); add(slab(8.6, 11, 3, 0.05), parkMat, 27.6, 0, 5); onMode((mode, c) => river.color.set(c.river));

@@ -239,6 +239,19 @@ const delhi = {
     tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.16) k.quietTree(x, y, z, 0.8 * s); else tree(k, x, y, z, 0.2 * s, (0.9 + r * 0.4) * s, 'round', r < 0.28 ? '#e2603c' : r < 0.65 ? '#4a7f45' : '#5f9850', undefined, 0.42); },
   },
   block: { size: [-37, 62, -34, 37] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Amaltas tree', null, 'An old pipal tree on its round brick seat'],
+    meadow: ['Amaltas trees along a red path|With yellow flowers, and room for cricket', 'A plant nursery under flame trees|With a tea stall'],
+    house: ['Haveli and bungalow|Painted plaster, a carved arch and a jharokha bay', 'White garden bungalow of New Delhi|A deep verandah on round columns', 'Small family house|An outside stair, and washing on the terrace'],
+    garden: ['Charbagh|Four beds between water channels, cypresses at the corners', 'The park of a housing colony|Swings, a slide, a hedge and a neem tree'],
+    shop: ['Bazaar and colonnade|An open shop, iron balconies, a tall sign', 'Connaught Place|White arcades of tall columns with offices above', 'Builder floors of South Delhi|Parking below, one flat on each floor'],
+    pond: ['The old stone tanks such as Hauz Khas|Steps down to the water and a chhatri on the bank', 'A lake in a deer park|Reeds and rocks, an arched bridge and willows'],
+    office: ['Offices and flats|Flats of a housing society: two wings with balconies and arched tops', 'Government and bank offices of the 1970s|Raw concrete with deep sun shades', 'Nehru Place and Jasola|Blue glass held by corner piers of pink sandstone, a stepped top'],
+    round: ['Tiered round offices|Round offices of Barakhamba Road, drums of buff sandstone that step back', 'Two wings of red sandstone with a glass hall between them under one great white pergola'],
+    twin: ['Curved twin offices|Two curved office slabs back to back on one round podium', 'A housing society of Dwarka|Cream towers with round tops, a pool and palms between them'],
+    cocoon: ['Jaali tower|A bowed glass tower between two sandstone walls, with stone lattice (jaali) and garden floors', 'A new glass office of Gurugram|Three boxes that slide over each other'],
+    sky: ['Garden high-rise|The new high-rise homes: three joined towers, garden floors and a lit lantern'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Red Fort', title: 'The throne that was taken', text: 'Shah Jahan had the Red Fort built from 1639. A Persian king took its Peacock Throne away in 1739. In August 1947 the flag of free India went up over the gate.', link: 'https://en.wikipedia.org/wiki/Red_Fort' },
     { kind: 'gem', sign: 'Iron Pillar', title: '1,600 years and hardly any rust', text: 'This pillar of iron is about 1,600 years old, weighs six tons, and hardly rusts. The phosphorus in the iron made a thin skin that protects it.', link: 'https://en.wikipedia.org/wiki/Iron_pillar_of_Delhi' },
@@ -253,7 +266,7 @@ const delhi = {
     { kind: 'lantern', sign: 'Nizamuddin', title: 'Songs in the night', text: 'People sing at the grave of the saint Nizamuddin every evening. Thursdays are the fullest. The poet Amir Khusrau, who loved his master, lies next to him.', link: 'https://en.wikipedia.org/wiki/Nizamuddin_Dargah' },
     { kind: 'plaque', sign: 'India Gate', title: '13,313 names', text: 'India Gate remembers more than 74,000 soldiers of the Indian Army who died from 1914 to 1921. 13,313 names are cut into its stone.', link: 'https://en.wikipedia.org/wiki/India_Gate' },
   ],
-  places: [{ name: 'India Gate', at: [48, 7.7, 6] }, { name: 'Red Fort', at: [48, 6, -24.1] }, { name: "Humayun's Tomb", at: [14, 6.2, 27.6] }, { name: 'Lotus Temple', at: [-16.6, 4, 27.8] }, { name: 'Jama Masjid', at: [-29.7, 9, 3] }, { name: 'Qutub Minar', at: [27.8, 17.3, -9.6] }, { name: 'Lodhi Garden', at: [27.8, 5.2, 5.4] }],
+  places: [{ name: 'India Gate', is: 'An arch for more than 74,000 soldiers who died from 1914 to 1921', at: [48, 7.7, 6] }, { name: 'Red Fort', is: 'The fort of Shah Jahan, where the flag of free India went up in 1947', at: [48, 6, -24.1] }, { name: "Humayun's Tomb", is: 'The first great garden tomb of India, it showed the way to the Taj Mahal', at: [14, 6.2, 27.6] }, { name: 'Lotus Temple', is: 'A house of prayer like a flower, open to people of every religion', at: [-16.6, 4, 27.8] }, { name: 'Jama Masjid', is: 'Great mosque of Shah Jahan from 1656, with room for 25,000 people', at: [-29.7, 9, 3] }, { name: 'Qutub Minar', is: 'Tower of brick, begun in 1199, 73 metres high', at: [27.8, 17.3, -9.6] }, { name: 'Lodhi Garden', is: 'A park around the tombs of kings from the 15th and 16th century', at: [27.8, 5.2, 5.4] }],
   landmarks(k) {
     const { THREE, add, slab, std, box, block, beam, solid, glow, rnd, pick, parkMat, onMode, scene } = k, Y = -1.14, lake = k.water(new THREE.MeshBasicMaterial(), { scale: 1.8 }), grass = std({}); onMode((mode, c) => { lake.color.set(c.lake); grass.color.set(c.ground); });
     add(slab(130, 100, 6, 0.06), grass, 12, -1.2, 0);

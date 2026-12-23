@@ -234,6 +234,19 @@ const lagos = {
     birds: '#ffffff',
   },
   block: { size: [-46, 62, -42, 35], land: [] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Flame tree'],
+    meadow: ['An island park around a winding path', 'A football pitch under palms and umbrella trees'],
+    house: ['Lekki duplex|A tall porch on columns, hipped roofs, a garden wall with a gate', 'The Brazilian Quarter|Pastel walls, stucco around arched windows, a curved gable', 'A modern Ikoyi villa|A floating roof, breeze blocks, wood, a pool'],
+    garden: ['A palm garden with a round shelter', 'A roadside plant nursery|Young trees and flowers in pots, a net for shade'],
+    shop: ['Yaba shops and flats|Shops, flats with balconies, a stair behind breeze blocks, a water tank', 'A sobrado on Lagos Island|Arches, iron balconies, a stucco parapet with urns', 'Near Balogun market|Open galleries full of ankara cloth, parasols in front'],
+    pond: ['A square like Tinubu|A fountain, tall palms, flower beds', 'A corner of the lagoon|A wooden path, reeds, lilies, a canoe'],
+    office: ['Sunscreen offices, 1960s|Tropical modernism of the 1960s: deep sunscreens, a mosaic wall, a folded roof', 'A bank on the Marina|Round corners, white sun shelves, a stone lift tower', 'Flats in Ikoyi|Deep balconies that change sides, wooden screens, plants'],
+    round: ['Folded screen tower|Offices in Ikoyi that swell like a sail, behind folded metal screens', 'Round offices|Ribs that open like a palm at the top, a helicopter pad'],
+    twin: ['Lagoon twin towers|Flats by the lagoon: balconies that swing out, a pool on the podium', 'Concrete flats of the 1970s|Stepped wings, coloured balconies, bridges to the lifts'],
+    cocoon: ['Woven tower|A glass tower behind woven bands, over and under, like aso oke cloth', 'A garden tower|Round terraces that turn a little on every floor'],
+    sky: ['Atlantic tower|Eko Atlantic: two curved blades of glass, gardens in the gap between them', 'A tower in steps|White fins, garden terraces, a crown of open ribs'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Eko', title: 'Two names, one city', text: 'In Yoruba the city is called Eko. The name Lagos comes from the Portuguese word for lakes. It was the capital of Nigeria until 1991, and it is still the biggest city of the country.', link: 'https://en.wikipedia.org/wiki/Lagos' },
     { kind: 'gem', sign: 'Makoko', title: 'A quarter on stilts', text: 'Many houses of Makoko stand on stilts in the lagoon, and people go by canoe. Most families here are Egun and live from fishing.', link: 'https://en.wikipedia.org/wiki/Makoko' },
@@ -248,7 +261,7 @@ const lagos = {
     { kind: 'shop', sign: 'Suya', title: 'Smoke in the evening', text: 'In the evening meat on sticks is grilled along the street. The spice has chilli, ginger and ground peanut in it. Suya comes from the north of Nigeria.', link: 'https://en.wikipedia.org/wiki/Suya' },
     { kind: 'gem', sign: 'Nike Art Gallery', title: 'Four floors of art', text: 'The artist Nike Davies-Okundaye opened this house in 2009. Its collection has about 25,000 works, the largest in West Africa.', link: 'https://en.wikipedia.org/wiki/Nike_Art_Gallery' },
   ],
-  places: [{ name: 'Lekki-Ikoyi Link Bridge', at: [43, 11.2, 6.6] }, { name: 'National Theatre', at: [27.9, 3.5, 11.6] }, { name: 'John Randle Centre', at: [30.2, 2.8, 2.1] }, { name: 'Cathedral Church of Christ', at: [27.6, 6.3, -4] }, { name: 'Lagos Central Mosque', at: [-28, 5, 1.6] }, { name: 'Third Mainland Bridge', at: [44.4, 1.6, -22.3] }, { name: 'Lekki Conservation Centre', at: [47.5, 4.4, 26] }],
+  places: [{ name: 'Lekki-Ikoyi Link Bridge', is: 'The first bridge on ropes in Nigeria, open since 2013', at: [43, 11.2, 6.6] }, { name: 'National Theatre', is: 'Theatre from 1976, shaped like a military hat', at: [27.9, 3.5, 11.6] }, { name: 'John Randle Centre', is: 'Museum of Yoruba culture, on the place of the first public pool in Nigeria', at: [30.2, 2.8, 2.1] }, { name: 'Cathedral Church of Christ', is: 'Cathedral, begun in 1924 and finished in 1946', at: [27.6, 6.3, -4] }, { name: 'Lagos Central Mosque', is: 'Mosque from 1988 with a golden dome and four minarets', at: [-28, 5, 1.6] }, { name: 'Third Mainland Bridge', is: '11.8 kilometres over the lagoon, once the longest bridge in Africa', at: [44.4, 1.6, -22.3] }, { name: 'Lekki Conservation Centre', is: 'A forest with monkeys, and a long bridge that swings high in the trees', at: [47.5, 4.4, 26] }],
   landmarks(kit) {
     const { THREE, add, slab, rnd, pick, parkMat, landMat, onMode, scene, sail, greenTree, std } = kit, put = (x, y, z, s, turn) => at(kit, x, y, z, -1, s, turn), L = lagos.models, V = lagos.more, G = std({ color: '#d4d8d2' }), K0 = put(0, 0, 0), BOX = [BLUE, TEAL, WH, RED, '#e0a93a', '#3f7f5f'], ROAD = std({ color: ASH });
     const pave = (w, d, x, z, m = G, r = 0.8, y = 0.025) => add(slab(w, d, r, 0.03), m, x, y, z), isle = (w, d, x, z, r = 3) => { add(slab(w, d, r, 1.2), landMat, x, -1.2, z); add(slab(w - 0.8, d - 0.8, r - 0.4, 0.04), parkMat, x, 0, z); }, stand = (f, x, z, s, h, W = 1.06) => f(put(x, 0.03, z, s), 0, 0, 0, W, h, -1);

@@ -228,6 +228,19 @@ export default {
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); k.bench(x + 0.25, y, z); }, (k, x, y, z) => { stall(k, x, y, z, RED, 0.5, ['#e07a4a', WHITE, '#f0ba3a']); }, (k, x, y, z) => { each(5, (q) => k.box(x - 0.44 + q * 0.22, y, z + 0.32, 0.05, 0.13, 0.05, '#4a555c')); k.quietTree(x, y, z - 0.05, 1.1); }],
   },
   block: { size: [-47, 64, -22, 40], land: [] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['California lilac'],
+    meadow: ['A sloping lawn|A curved path, palms, picnic blankets', 'A grove in Golden Gate Park|Blue gums, redwoods, cypress, ferns'],
+    house: ['Victorian row houses|Two narrow Victorians side by side', 'Stucco houses of the 1930s', 'Italianates of the 1870s'],
+    garden: ['A stairway park|Risers with a tile picture of waves, agaves, lilac', 'A playground|A slide, swings, cypress shade'],
+    shop: ['Corner store flats|Edwardian flats over a store, with a round corner turret', 'A cinema of the 1930s|A tall sign, a lit canopy, zigzag plaster', 'Chinatown|Brick, open galleries, a green tiled roof with turned up corners'],
+    pond: ['The tea garden|A steep round bridge, pines, a stone lantern, a roofed gate', 'A lake in Golden Gate Park|A stone bridge to an islet, rowing boats'],
+    office: ['Downtown bay offices|An office block of the 1920s: arches, bays of glazed tile, a loggia and a deep cornice', 'South of Market|A brick warehouse with new glass floors on its roof', 'A bank block of the 1960s|Polished stone folded into sharp bays'],
+    round: ['Twisting bay tower|White bays that turn a little on every floor', 'An apartment tower of Nob Hill|Columns of bays, a garden, a copper roof'],
+    twin: ['Curved glass twins|Two oval home towers with white balconies', 'Two dark towers held by crosses of white steel against earthquakes'],
+    cocoon: ['Folded glass tower|Glass folded like paper, with white steel along the folds', 'A glass tower with a garden on every step'],
+    sky: ['Terracotta skyscraper|A stepped skyscraper of the 1920s in pale terracotta, its ribs end in small spires'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Golden Gate', title: 'Almost black and yellow', text: 'The navy wanted the bridge in black and yellow stripes. The architect Irving Morrow chose orange. A net under the workers saved 19 men, who called themselves the Halfway to Hell Club.', link: 'https://en.wikipedia.org/wiki/Golden_Gate_Bridge' },
     { kind: 'gem', sign: 'Cable cars', title: 'Saved by the women of the city', text: 'In 1947 the cable cars were to be closed. Friedel Klussmann and other women fought for them and won. They have climbed the hills since 1873, and no others in the world are still run by hand.', link: 'https://en.wikipedia.org/wiki/San_Francisco_cable_car_system' },
@@ -242,7 +255,7 @@ export default {
     { kind: 'gem', sign: 'Chinatown', title: 'The oldest in North America', text: 'People from China have lived here since the early 1850s, and no Chinatown in North America is older. The Dragon Gate at its entrance is from 1970.', link: 'https://en.wikipedia.org/wiki/Chinatown,_San_Francisco' },
     { kind: 'gem', sign: 'Pier 39', title: 'They came to stay', text: 'In September 1989 the first sea lions lay down on the boat docks. In 2009 there were about 1,700.', link: 'https://en.wikipedia.org/wiki/Pier_39' },
   ],
-  places: [{ name: 'Golden Gate Bridge', at: [55.25, 11.6, -9] }, { name: 'Transamerica Pyramid', at: [-27.8, 21.4, -1.6] }, { name: 'Coit Tower', at: [-28, 10.9, 10] }, { name: 'Ferry Building', at: [-38.4, 9.6, 18.6], find: 'Ferry Building, San Francisco' }, { name: 'Palace of Fine Arts', at: [42, 7.4, -4.6], find: 'Palace of Fine Arts, San Francisco' }, { name: 'Lombard Street', at: [27.5, 4.2, 6], find: 'Lombard Street, San Francisco' }, { name: 'Alcatraz Island', at: [-11.4, 2.7, 31.3] }],
+  places: [{ name: 'Golden Gate Bridge', is: 'Bridge from 1937, for 27 years no bridge had a longer span', at: [55.25, 11.6, -9] }, { name: 'Transamerica Pyramid', is: '260 metres from 1972, so thin at the top that light reaches the street', at: [-27.8, 21.4, -1.6] }, { name: 'Coit Tower', is: 'Tower from 1933, a gift of Lillie Coit to make the city more beautiful', at: [-28, 10.9, 10] }, { name: 'Ferry Building', is: 'The harbour house from 1898, with a clock tower of 75 metres', at: [-38.4, 9.6, 18.6], find: 'Ferry Building, San Francisco' }, { name: 'Palace of Fine Arts', is: 'Built for a world fair in 1915, and built once more from 1964', at: [42, 7.4, -4.6], find: 'Palace of Fine Arts, San Francisco' }, { name: 'Lombard Street', is: 'Eight sharp turns, because the hill was too steep for cars', at: [27.5, 4.2, 6], find: 'Lombard Street, San Francisco' }, { name: 'Alcatraz Island', is: 'The prison island, three men dug their way out with spoons in 1962', at: [-11.4, 2.7, 31.3] }],
   landmarks(raw) {
     const kit = turned(raw, 0, 0), { THREE, add, slab, std, scene, box, block, beam, glow, solid, rnd, parkMat, onMode, inside } = kit, sand = std({}), gold = std({}), cliff = std({ flatShading: true }); onMode((mode, c) => { sand.color.set(c.sand); gold.color.set(c.gold); cliff.color.set(c.cliff); });
     const clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ease = (v) => { const t = clamp(v); return t * t * (3 - 2 * t); };

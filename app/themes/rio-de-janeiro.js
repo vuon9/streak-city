@@ -225,6 +225,19 @@ const rio = {
     birds: '#f4f8fa',
   },
   block: { size: [-46, 62, -41, 35], land: ['left', 'back'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Amendoeira'],
+    meadow: ['The park of Flamengo|A lawn in waves of two greens, flowering trees, a path by the bay', 'A day at the sand|Nets, parasols, coconut palms, the red cycle path along the beach'],
+    house: ['Santa Teresa villa|A villa of Santa Teresa, about 1900: arched windows, shutters, a gabled bay, a porch', 'A colonial pair under one roof|White walls, frames in strong colours', 'A home on the hillside|Bright rooms on top of each other, a roof terrace, a blue water tank'],
+    garden: ['A pracinha|Wave paving, sea almonds, chess tables, flowers', 'A sand court for beach volleyball'],
+    shop: ['Botequim|Tiled walls, folding doors, tables outside, two floors of flats above', 'A confeitaria, about 1900|A carved front, tall mirrors, a glass canopy', 'A juice bar below a small modern building with pierced blocks'],
+    pond: ['The pond of the Botanical Garden|Giant water lilies under imperial palms', 'A French square of the Glória|A round basin, clipped hedges, white urns'],
+    office: ['Copacabana flats|Flats of Copacabana, 1950s: wall to wall, long window bands, a marquise over the shops, a roof garden', 'Art Deco flats of the Lido, 1930s|Round corners, bands, a tall stair window, a stepped top', 'Flats in the woods of Laranjeiras, about 1950|On columns, a front of pierced blocks, sunscreens and loggias'],
+    round: ['Round beach tower|A ring of balconies on every floor, white ribs', 'New homes at the beach|Balconies that swing like waves, green glass, a pool on the roof'],
+    twin: ['Centro twin offices|Two office towers of the Centro, stone frames around blue glass, a glass hall between them', 'Two towers of homes in Barra|Long terraces that change sides, a lagoon pool, palms'],
+    cocoon: ['Hanging garden offices|Offices of the 1970s: a white grid of sunshades with open blocks cut out, gardens hang in them', 'New offices of the old port|Folded glass on slanted legs, a slot of light through the middle'],
+    sky: ['Ribbed bay tower|A slender tower above the bay: pale concrete ribs, dark glass, a crown in steps'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Christ the Redeemer', title: 'Arms wide open', text: 'The statue has stood on its mountain since 1931. It is 30 metres high and covered in small pieces of soapstone. In 2014 lightning broke off a part of one finger.', link: 'https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)' },
     { kind: 'gem', sign: 'Sugarloaf', title: 'Named after sugar', text: 'In the old days sugar was shipped in the shape of a cone. This rock of 396 metres looks just like one. A cable car has gone up since 1912, the first in Brazil.', link: 'https://en.wikipedia.org/wiki/Sugarloaf_Mountain' },
@@ -239,7 +252,7 @@ const rio = {
     { kind: 'plaque', sign: 'January River', title: 'A river that is a bay', text: 'Sailors from Portugal came into this bay on 1 January 1502 and called it Rio de Janeiro, the January River. In 1808 the royal court of Portugal moved here.', link: 'https://en.wikipedia.org/wiki/Rio_de_Janeiro' },
     { kind: 'lantern', sign: 'Copacabana', title: 'Walking on waves', text: 'The black and white waves of the pavement run along the beach for four kilometres. On New Year\'s Eve people come here dressed in white.', link: 'https://en.wikipedia.org/wiki/Copacabana,_Rio_de_Janeiro' },
   ],
-  places: [{ name: 'Cristo Redentor', at: [-4.8, 22.6, -29.2] }, { name: 'Pão de Açúcar', at: [52, 14.2, -14] }, { name: 'Copacabana', at: [0, 0.9, 19.5], find: 'Praia de Copacabana, Rio de Janeiro' }, { name: 'Arcos da Lapa', at: [27.6, 3.4, -7] }, { name: 'Museu do Amanhã', at: [39, 3.2, 10] }, { name: 'Maracanã', at: [-28, 2, 10], find: 'Estádio do Maracanã, Rio de Janeiro' }, { name: 'MAC Niterói', at: [48, 4.6, 25], find: 'Museu de Arte Contemporânea de Niterói' }],
+  places: [{ name: 'Cristo Redentor', is: 'The statue of Christ from 1931, 30 metres high, on a mountain of 700 metres', at: [-4.8, 22.6, -29.2] }, { name: 'Pão de Açúcar', is: 'The Sugarloaf, 396 metres high, with a cable car since 1912', at: [52, 14.2, -14] }, { name: 'Copacabana', is: 'Four kilometres of beach, with waves of black and white stone beside it', at: [0, 0.9, 19.5], find: 'Praia de Copacabana, Rio de Janeiro' }, { name: 'Arcos da Lapa', is: '42 arches from 1750 that brought water, now a small tram runs on top', at: [27.6, 3.4, -7] }, { name: 'Museu do Amanhã', is: 'The Museum of Tomorrow, by Santiago Calatrava, open since 2015', at: [39, 3.2, 10] }, { name: 'Maracanã', is: 'The great stadium, almost 200,000 people came for one match in 1950', at: [-28, 2, 10], find: 'Estádio do Maracanã, Rio de Janeiro' }, { name: 'MAC Niterói', is: 'A museum like a flying saucer, by Oscar Niemeyer, from 1996', at: [48, 4.6, 25], find: 'Museu de Arte Contemporânea de Niterói' }],
   landmarks(kit) {
     const { THREE, add, slab, rnd, pick, parkMat, onMode, scene, sail, greenTree } = kit, put = (x, y, z, s, turn) => at(kit, x, y, z, -1, s, turn), wet = (key, o) => { const m = kit.water(new THREE.MeshBasicMaterial(), o); onMode((mode, c) => m.color.set(c[key])); return m; };
     const paving = new THREE.MeshLambertMaterial({ color: '#dcdedb' }), pave = (w, d, x, y, z, m = paving, r = 0.8) => add(slab(w, d, r, 0.03), m, x, y, z), flat = (pts, mat, y, h = 0.03) => { const s = new THREE.Shape(); pts.forEach(([x, z], q) => s[q ? 'lineTo' : 'moveTo'](x, -z)); return add(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-PI / 2), mat, 0, y, 0); };

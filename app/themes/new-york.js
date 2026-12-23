@@ -176,6 +176,19 @@ export default {
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); k.bench(x + 0.25, y, z); }, (k, x, y, z) => { k.flowers(x - 0.2, y, z, 0.5, 0.34); tree(k, x + 0.35, y, z, 0.22, 1.1, 'round', '#86a852'); }, (k, x, y, z) => { parasol(k, x - 0.2, y, z, '#2d62b8', undefined, 0.22); parasol(k, x + 0.28, y, z + 0.05, '#f4f1e6', undefined, 0.22); }],
   },
   block: { size: [-42, 50, -43, 27], land: [] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Street pear tree', null, 'A plane tree', 'Autumn leaves'],
+    meadow: [null, 'A ball field in the park|A sandy diamond with white bases, a small stand, tall elms'],
+    house: ['Brownstone|Joined to its neighbours, with a stoop and a cornice', 'Two narrow brick houses of the 1830s|White door frames, shutters, chimneys, small dormers, an iron fence', 'A wooden house of the outer boroughs|Pale boards, a front porch, a pointed roof, a back yard tree'],
+    garden: [null, 'A community garden on an empty lot|Raised beds, a painted wall, a shed, a bench', 'A street basketball court behind a high fence'],
+    shop: ['Walk-up|Shop front, fire escape, water tank', 'A cast iron loft|Rows of columns and tall windows, a heavy cornice, an iron stair down the front', 'The corner store|Flowers and fruit under a long awning, brick flats with bay windows above'],
+    pond: [null, 'The big park|A lake between rocks, a low white bow bridge, elms and willows'],
+    office: ['Setback tower|Setback tower, stepped like a wedding cake', 'White brick flats of the 1960s|Long balconies, corner windows, a canopy over the door', 'An old printing house|Brown brick, very large windows, a roof garden with string lights and a water tank'],
+    round: ['Flatiron|A wedge like the Flatiron Building', 'A grand apartment house of the 1920s|Limestone foot, warm brick, terraces near the top, chimneys and a tank house'],
+    twin: ['Twin-top flats|A park-side apartment house with two temple tops', 'Two riverside glass blocks that lean apart as they rise|Joined by a bridge with a pool'],
+    cocoon: ['Art Deco crown|Brick shaft, steel crown with sunburst windows, needle', 'A dark steel and glass office of the 1950s on open columns|Over a square with a pool and trees'],
+    sky: ['Glass supertall|A glass tower whose corners fold into eight tall triangles'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Lady Liberty', title: 'Built with small change', text: 'The statue was a present from France and came in 214 crates. New York had no money for the base, until 120,000 people sent in what they had, mostly less than a dollar each.', link: 'https://en.wikipedia.org/wiki/Statue_of_Liberty' },
     { kind: 'gem', sign: 'Brooklyn Bridge', title: 'The woman who finished it', text: 'When the chief engineer fell ill, his wife Emily Roebling took over much of his work. The bridge opened on 24 May 1883. A year later 21 elephants walked across it.', link: 'https://en.wikipedia.org/wiki/Brooklyn_Bridge' },
@@ -190,7 +203,7 @@ export default {
     { kind: 'shop', sign: 'Bagel', title: 'First boiled, then baked', text: 'Jewish families from Poland brought the bagel to New York. It is boiled before it is baked, which makes it chewy. For decades one union of bakers made nearly all of them.', link: 'https://en.wikipedia.org/wiki/Bagel' },
     { kind: 'lantern', sign: 'Harlem', title: 'The sound of Harlem', text: 'In the 1920s Harlem was full of new music, books and art by Black Americans. Langston Hughes wrote here, and Duke Ellington played.', link: 'https://en.wikipedia.org/wiki/Harlem_Renaissance' },
   ],
-  places: [{ name: 'Statue of Liberty', at: [-27.6, 16.4, 5] }, { name: 'Empire State Building', at: [27.8, 25.1, -8] }, { name: 'Brooklyn Bridge', at: [5.2, 10.9, -21.8] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Statue of Liberty', is: 'A gift from France from 1886, with its base 93 metres high', at: [-27.6, 16.4, 5] }, { name: 'Empire State Building', is: '102 floors from 1931, for almost 40 years the tallest in the world', at: [27.8, 25.1, -8] }, { name: 'Brooklyn Bridge', is: 'Bridge from 1883, for 20 years the longest of its kind', at: [5.2, 10.9, -21.8] }],   // each gets a small pin that opens Google Maps
   landmarks({ sail, THREE, add, slab, std, scene, box, block, beam, beacon, rnd, parkMat, onMode }) {
     add(slab(8.4, 12, 3.6, 0.05), parkMat, -27.6, 0, 5); add(slab(9, 11, 3, 0.05), parkMat, 27.8, 0, -8); add(slab(15, 13, 5, 1.1), parkMat, 41.5, -1.2, -35.5);
     // Statue of Liberty

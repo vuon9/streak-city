@@ -272,6 +272,19 @@ export default {
     quay: [(k, x, y, z) => { for (const s of [-0.3, 0.3]) k.bench(x + s, y, z + 0.1); blooms(k, x, y, z - 0.2, 1, 0.2, ROSE); }, (k, x, y, z) => { for (const s of PM) parts.parasol(k, x + s * 0.36, y, z, s > 0 ? '#2f7fb0' : '#c8453a'); }, (k, x, y, z) => stall(k, x, y, z, '#3a9a7a', undefined, 0.5, ['#f0c23c', '#e0a83a', '#d8574a'])],
   },
   block: { size: [-66, 43, -24, 36], land: ['back', 'right'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Royal poinciana', 'A stone seat under a fig', 'Three date palms and Arabian jasmine'],
+    meadow: ['A palm walk along the Nile', 'Clover by a canal'],
+    house: ['House with a mashrabiya|An old Cairo house with a big mashrabiya and a wind catcher', 'A red brick house in a concrete frame', 'A villa of Zamalek|Jasmine at the gate'],
+    garden: ['Al-Azhar Park', 'A street football pitch under the trees'],
+    shop: ['Khedivial downtown block|Shops, tall French windows, iron balconies, a domed corner', 'Heliopolis, around 1910|Arcade, horseshoe arches, a small tower', 'Brick flats with one painted front|Every balcony in its own colour'],
+    pond: ['A lotus pond with papyrus|Blue lotus and a wooden pergola', 'The Fish Garden of Zamalek|A hill of grottos over still water'],
+    office: ['Balcony flats|Flats of the 1970s', 'An office of the 1960s behind a white grid of sun shades', 'An office of New Cairo|Limestone, star screens, a high garden'],
+    round: ['Round Nile hotel|A round hotel on the Nile, balconies all around, a restaurant on top', 'A hotel with a curved front like a full sail'],
+    twin: ['Corniche towers|Two towers of limestone with a bow of glass and a curved top', 'Flats of the Maadi Corniche with round corner balconies'],
+    cocoon: ['Papyrus tower|A glass tower in a bundle of stone ribs that open at the top, like papyrus', 'Tall facets of glass and stone|A crown cut at a slant'],
+    sky: ['Petal crown tower|A tower of the new business district, each step with a crown of petals'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'The Great Pyramid', title: '3,700 years the tallest', text: 'The Great Pyramid is about 4,600 years old and made of some 2.3 million blocks. For more than 3,700 years nothing that people built was taller.', link: 'https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza' },
     { kind: 'lantern', sign: 'The Sphinx', title: 'A promise in a dream', text: 'Between its paws stands a stone with a story. The Sphinx came to a prince in a dream and asked him to clear away the sand. And no, Napoleon did not shoot off the nose: it was chiselled off long before him.', link: 'https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza' },
@@ -286,7 +299,7 @@ export default {
     { kind: 'gem', sign: 'Tutankhamun', title: 'The king who was a child', text: 'Tutankhamun became king when he was eight or nine, and died at about 18. In 1922 Howard Carter found his tomb with 5,398 things in it. The golden mask is now in the new museum in Giza.', link: 'https://en.wikipedia.org/wiki/Tutankhamun' },
     { kind: 'plaque', sign: 'Nilometer', title: 'Reading the river', text: 'On the island of Roda stands a building for measuring the Nile, from 861. It showed how high the flood was, and that helped to decide the taxes.', link: 'https://en.wikipedia.org/wiki/Nilometer' },
   ],
-  places: [{ name: 'Pyramids of Giza', at: [-46, 7.4, -11], find: 'Giza Pyramid Complex' }, { name: 'Great Sphinx of Giza', at: [-47.2, 1.8, 4.8] }, { name: 'Cairo Tower', at: [-29, 20, 29.5] }, { name: 'Mosque of Muhammad Ali', at: [35.6, 8.5, -8] }, { name: 'Mosque of Ibn Tulun', at: [25.5, 2.8, 9] }, { name: 'Egyptian Museum', at: [-28, 2.8, 5], find: 'The Egyptian Museum in Cairo' }, { name: 'Bab Zuweila', at: [38.6, 6.2, 8], find: 'Bab Zuweila, Cairo' }],
+  places: [{ name: 'Pyramids of Giza', is: 'Tombs of kings, the great one is about 4,600 years old', at: [-46, 7.4, -11], find: 'Giza Pyramid Complex' }, { name: 'Great Sphinx of Giza', is: 'A lion of stone with the head of a man, beside the pyramids', at: [-47.2, 1.8, 4.8] }, { name: 'Cairo Tower', is: 'Tower from 1961, 187 metres high, like a lotus', at: [-29, 20, 29.5] }, { name: 'Mosque of Muhammad Ali', is: 'The Alabaster Mosque up in the Citadel, with two thin minarets of 80 metres', at: [35.6, 8.5, -8] }, { name: 'Mosque of Ibn Tulun', is: 'Finished in 879, its minaret has a stair on the outside', at: [25.5, 2.8, 9] }, { name: 'Egyptian Museum', is: 'The museum from 1902, with more than 170,000 old treasures', at: [-28, 2.8, 5], find: 'The Egyptian Museum in Cairo' }, { name: 'Bab Zuweila', is: 'Gate of the old city from 1092, with two minarets on its towers', at: [38.6, 6.2, 8], find: 'Bab Zuweila, Cairo' }],
   landmarks(kit) {
     const { THREE, add, slab, std, sail, onMode, parkMat, rnd, pick, inside } = kit, { at, done } = site(kit), sand = std({}), road = std({}); onMode((mode, c) => { sand.color.set(c.sand); road.color.set(c.road); });
     const lay = (m, x, z, w, d, y, r = 2, h = 0.05) => add(slab(w, d, r, h), m, x, y, z), mound = (m, x, z, a, h, b, y) => { const o = add(new THREE.SphereGeometry(1, 24, 8, 0, TAU, 0, 1.57), m, x, y, z); o.scale.set(a, h, b); };

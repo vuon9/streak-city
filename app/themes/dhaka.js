@@ -87,6 +87,19 @@ export default {
   street: { left: true, blocks: { car: 1.6, taxi: 0.3, bus: 0.6, cyclo: 9, tuktuk: 3.2, scooter: 2, van: 0.4 }, ring: { car: 5, bus: 4, tallbus: 2, tuktuk: 4 }, people: { person: 14, parasol: 1 }, paint: { cyclo: ['#d8342f', '#1f8a5a', '#2a6fc0', '#e8559a', '#f0b52c'], tuktuk: ['#2f8f4f', '#28804a', '#379a58'], taxi: ['#f3c21c', '#f3c21c'], bus: ['#c9302c', '#2a7fc0', '#2f9a62', '#eef0ea'], tallbus: ['#c9302c'], scooter: ['#d7342c', '#2a6fb5', '#3a454d', '#eceff1', '#1f8a7a'] } },
   roads: [{ w: 1.7, path: [[-11.6, -18.2], [-14.6, -16.7], [-15.6, -14]] }, { w: 1.4, path: [[21.4, -30.5], [23.1, -31.8], [23.3, -34.1]] }],
   block: { size: [-36, 57.6, -34, 33], land: ['left', 'right'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Krishnachura tree', null, 'The old banyan of Ramna Park on its brick stage'],
+    meadow: ['A maidan|An open field with a cricket pitch and krishnachura trees around it', 'A walk in Suhrawardy Udyan under purple jarul and golden sonalu trees'],
+    house: ['Family house|A small brick house with a room and pots on the roof', 'A tin-roofed house with a veranda', 'An old plastered house with arches'],
+    garden: ['A badminton court under lamps', 'A tea stall under a big tree', 'A plant nursery with clay pots'],
+    shop: ['Bazaar building|Two old town houses with shutters and iron balconies', 'A concrete bazaar building with steel rods left on the roof for the next floor'],
+    pond: ['A village style pukur with brick steps and water lilies', 'Dhanmondi lake|A brick walk, a footbridge and paddle boats'],
+    office: ['Brick flats'],
+    round: ['Curved bank office|A bank office with a bowed front and a lift tower behind', 'A corner office of Banani|Brick bands around pale floors and a round glass stair tower on the corner'],
+    twin: ['Skybridge offices|Two glass offices of Tejgaon with sliding sun shades and bridges high between them', 'New flats of Mirpur and Bashundhara|Brick towers with green balconies around a garden on one base'],
+    cocoon: ['Terrace tower|A green office tower: five glass lifts, each turned a little from the last, with a terrace between them', 'A new tower of Tejgaon|White frames that move left and right of a brick spine, with a garden on every step'],
+    sky: ['City centre tower|The tallest offices of Motijheel: a bowed glass front between two stone slabs'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Parliament', title: 'A house made of light', text: 'The architect Louis Kahn let the sunlight in through great circles and triangles. Water lies around the building on three sides. It was finished in 1982.', link: 'https://en.wikipedia.org/wiki/Jatiya_Sangsad_Bhaban' },
     { kind: 'gem', sign: 'Rickshaw art', title: 'Paintings on three wheels', text: 'Since the 1950s artists have painted film stars, animals and dreams on the rickshaws. UNESCO put the rickshaws of Dhaka and their paintings on its heritage list in 2023.', link: 'https://en.wikipedia.org/wiki/Rickshaw_art_in_Bangladesh' },
@@ -101,7 +114,7 @@ export default {
     { kind: 'lantern', sign: 'Shakrain', title: 'War of the kites', text: 'In the middle of January the roofs of old Dhaka are full of people with kites, who try to cut each other\'s strings. At night fireworks take over the sky.', link: 'https://en.wikipedia.org/wiki/Shakrain' },
     { kind: 'gem', sign: 'Muhammad Yunus', title: '27 dollars', text: 'In 1976 Muhammad Yunus lent 27 dollars of his own to 42 women in a village. From that idea grew the Grameen Bank, and the Nobel Peace Prize of 2006.', link: 'https://en.wikipedia.org/wiki/Muhammad_Yunus' },
   ],
-  places: [{ name: 'National Parliament House', at: [45.6, 9.4, -6], find: 'Jatiya Sangsad Bhaban, Dhaka' }, { name: 'Ahsan Manzil', at: [45.5, 8.2, 11.2] }, { name: 'Lalbagh Fort', at: [-28.1, 6.1, 2.4] }, { name: 'Curzon Hall', at: [27.6, 6.5, -7.4] }, { name: 'Star Mosque', at: [27.3, 4.7, 7.6], find: 'Star Mosque (Tara Masjid), Dhaka' }, { name: 'Hatirjheel', at: [5, 5.6, -24.4] }, { name: 'Sadarghat', at: [3.6, 3, 24.8], find: 'Sadarghat Launch Terminal, Dhaka' }],
+  places: [{ name: 'National Parliament House', is: 'The parliament by Louis Kahn, where light falls through circles and triangles', at: [45.6, 9.4, -6], find: 'Jatiya Sangsad Bhaban, Dhaka' }, { name: 'Ahsan Manzil', is: 'The pink palace of the Nawabs of Dhaka', at: [45.5, 8.2, 11.2] }, { name: 'Lalbagh Fort', is: 'A fort begun in 1678 and never finished', at: [-28.1, 6.1, 2.4] }, { name: 'Curzon Hall', is: 'University hall, in 1948 students stood up for the Bengali language here', at: [27.6, 6.5, -7.4] }, { name: 'Star Mosque', is: 'Small mosque covered in blue stars made of broken china', at: [27.3, 4.7, 7.6], find: 'Star Mosque (Tara Masjid), Dhaka' }, { name: 'Hatirjheel', is: 'The Lake of the Elephant, open to everybody since 2013', at: [5, 5.6, -24.4] }, { name: 'Sadarghat', is: 'The river harbour, hundreds of boats leave here for the south', at: [3.6, 3, 24.8], find: 'Sadarghat Launch Terminal, Dhaka' }],
   landmarks(kit) {
     const turn = (...a) => turned(kit, ...a), face = (...a) => side(kit, ...a);
     const { THREE, add, slab, std, box, block, beam, beacon, solid, glow, rnd, greenTree, quietTree, parkMat, onMode, inside } = kit;

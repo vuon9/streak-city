@@ -220,7 +220,7 @@ function layYear(days, merge) {
     const x = ox + (k % 7 - 3 + (len - 1) / 2) * CELL, n = d.n === null ? null : days.slice(i, i + len).reduce((a, e) => a + e.n, 0), h = n ? heightFor(n) : 0, W = len * CELL - 0.14;
     const site = { x, z, h, w: len * CELL - 0.06, m: d.m, from: d, to: days[i + len - 1], len, n }; for (let q = 0; q < len; q++) sites.push(site);
     if (n === null) { box(x, y, z, 0.86, 0.05, 0.86, '#aab6c2', i); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(x + a * 0.38, y, z + b * 0.38, 0.05, 0.32, 0.05, '#4f8fd8', i); }
-    else { tintMonth = n ? d.m : -1; build(n === 0 && len > 1 ? 'meadow' : modelFor(n).id, x, y, z, W, h, i); tintMonth = -1; }
+    else { tintMonth = n ? d.m : -1; Object.assign(site, { model: n === 0 && len > 1 ? 'meadow' : modelFor(n).id, turn: i }); build(site.model, x, y, z, W, h, i); tintMonth = -1; }
     i += len;
   }
   // the corners of a block that belong to no day are green too
@@ -547,5 +547,5 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     gone = true; run(false); flags.remove(); cancelAnimationFrame(once); quiet.abort(); size.disconnect(); seenBy.disconnect(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, photo, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
+  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], theme: T, backEye: eye.position.toArray(), rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, photo, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
 }

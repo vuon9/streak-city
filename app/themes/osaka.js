@@ -194,6 +194,19 @@ export default {
     tree: (k, x, y, z, s = 1) => tree(k, x, y, z, 0.17 * s, (0.95 + k.rnd() * 0.15) * s, 'tall', k.pick(['#e9c34a', '#a9bf52', '#7fb565']), undefined, 0.36),
     side(k, x, y, a, b) { const n = 4, at = (q) => a + ((b - a) * q) / n; for (let q = 0; q <= n; q++) k.box(x, y, at(q), 0.03, 0.78, 0.03, '#5f7380'); for (let q = 0; q < n; q++) { k.beam([x, y + 0.76, at(q)], [x, y + 0.7, (at(q) + at(q + 1)) / 2], 0.012, '#3d4a55'); k.beam([x, y + 0.7, (at(q) + at(q + 1)) / 2], [x, y + 0.76, at(q + 1)], 0.012, '#3d4a55'); for (const t of [0.25, 0.5, 0.75]) lit(k, x, y + 0.6, at(q) + (at(q + 1) - at(q)) * t, 0.065, 0.09, 0.065, '#ff8a70'); } },
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Ginkgo tree', null, 'A cherry tree|Petals on the grass'],
+    meadow: [null, 'A plum orchard and lawn below the castle|Picnic sheets on the grass'],
+    house: ['Street food shop|A food stall with an octopus on the roof, or a tiled shop with lanterns', 'A row of three old wooden houses under one long tiled roof|Flower pots at every door', 'A pencil house of three floors in grey metal|Washing on the roof terrace'],
+    garden: [null, 'A rose garden|Beds in rows, white arches with roses, a path in the middle', 'A playground|Swings, a climbing hill with slides, a sand pit'],
+    shop: ['Dotonbori shop|A loud shop: roof board, big sea creature, hanging signs', 'The mouth of a covered shopping street|Shops left and right, a round glass roof, a big blank clock', 'A standing bar on the corner with blocks of rooms piled on top|Red lanterns, crates outside'],
+    pond: [null, 'A corner of the castle moat|High stone walls, dark water, pines and cherry trees'],
+    office: ['Big sign tower|A plain slab that is mostly one giant sign, with a few window bands', 'A merchant office of the 1930s|Brown tiles, a round corner, arches below and a green copper edge', 'A very thin office|An open zigzag stair on one side, a column of small signs on the other'],
+    round: ['Gate tower|A round office tower with a city expressway running through it', 'Tower flats|White balcony grids, dark glass corners, a place for helicopters on top'],
+    twin: ['Floating garden|Two glass towers that carry one garden deck with a round opening', 'Two river-side offices with upright white blades|A stepped garden between them'],
+    cocoon: ['Brick base tower|After Nakanoshima Festival Tower: open columns, a brick lower part with round corners, a truss floor, a tall ribbed tower', 'Blue glass held by huge white crosses|Lines of blue light along the edges'],
+    sky: ['Stepped giant|Three glass blocks stepping back, a garden on each step'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Osaka Castle', title: 'The castle of Hideyoshi', text: 'Toyotomi Hideyoshi began the castle in 1583. Lightning burned down the main tower in 1665, and it took until 1931 before a new one stood here, made of concrete.', link: 'https://en.wikipedia.org/wiki/Osaka_Castle' },
     { kind: 'shop', sign: 'Takoyaki', title: 'Little octopus balls', text: 'A street seller called Tomekichi Endo made the first takoyaki in Osaka in 1935: round balls of batter with a piece of octopus inside.', link: 'https://en.wikipedia.org/wiki/Takoyaki' },
@@ -208,7 +221,7 @@ export default {
     { kind: 'lantern', sign: 'Kuidaore', title: 'Eat until you drop', text: 'People in Osaka have a word for how much they love food: kuidaore, to eat until you fall over. They love to laugh as well, and the city is the home of manzai comedy.', link: 'https://en.wikipedia.org/wiki/Osaka' },
     { kind: 'gem', sign: 'Tower of the Sun', title: 'The summer of the moon rock', text: 'Expo \'70 was the first world\'s fair in Asia, and 64 million people came. They queued to see a rock from the moon. The Tower of the Sun still stands in the park.', link: 'https://en.wikipedia.org/wiki/Expo_%2770' },
   ],
-  places: [{ name: 'Osaka Castle', at: [27.8, 16.1, -8] }, { name: 'Tsutenkaku', at: [-27.6, 17.5, 5] }, { name: 'Tempozan Ferris Wheel', at: [-28, 11.9, -9] }, { name: 'Dotonbori', at: [1.5, 1.1, 17.1] }, { name: 'Minato Bridge', at: [30.8, 5.8, 16.9] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Osaka Castle', is: 'The castle of Toyotomi Hideyoshi, the tower of today is from 1931', at: [27.8, 16.1, -8] }, { name: 'Tsutenkaku', is: 'Inside sits Billiken, rub the soles of his feet and make a wish', at: [-27.6, 17.5, 5] }, { name: 'Tempozan Ferris Wheel', is: 'A wheel of 112 metres, its lights tell the weather', at: [-28, 11.9, -9] }, { name: 'Dotonbori', is: 'Canal from 1615, today a street of food and giant bright signs', at: [1.5, 1.1, 17.1] }, { name: 'Minato Bridge', is: 'Bridge from 1974 with two decks, 983 metres long', at: [30.8, 5.8, 16.9] }],   // each gets a small pin that opens Google Maps
   landmarks({ water, sail, THREE, add, slab, std, box, block, beam, solid, rounded, beacon, canvas, rnd, pick, parkMat, onMode }) {
     const glowMat = () => new THREE.MeshBasicMaterial(), tint = (key) => { const m = glowMat(); onMode((mode, c) => m.color.set(c[key])); return m; };
     const canal = water(tint('canal'), { flow: [0.5, 0], scale: 2.6 }), led = tint('led'), wheelLed = tint('wheel');

@@ -163,6 +163,19 @@ const theme = {
       for (let q = 0; q < n; q++) for (const [d, h] of [[-0.15, 1.58], [0.15, 1.58], [-0.1, 1.38], [0.1, 1.38]]) { const m = (at(q) + at(q + 1)) / 2; k.beam([x + d, y + h, at(q)], [x + d, y + h - 0.09, m], 0.012, '#454d55'); k.beam([x + d, y + h - 0.09, m], [x + d, y + h, at(q + 1)], 0.012, '#454d55'); } },
     quay: [(k, x, y, z) => { k.bench(x, y, z); }, (k, x, y, z) => parasol(k, x, y, z, '#5fa8d8', undefined, 0.24), (k, x, y, z) => { hedge(k, x, y, z, 0.9, 0.24); k.quietTree(x, y, z, 1); }],
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Cherry tree'],
+    meadow: [null, 'A sports ground behind a net|Or a small one with only trees around it'],
+    house: ['House', 'A narrow new house|Garage below, white cube above', 'An old wooden house with a tiled roof and pot plants at the door'],
+    garden: [null, 'A pocket playground|A slide, swings and a sandpit', 'A small neighbourhood shrine under big trees'],
+    shop: ['Sign building|A thin building where every floor hangs out its own sign', 'A corner shop that never closes|With flats above', 'A tiled pencil building with an open stair and a noren curtain'],
+    pond: [null, 'A Japanese garden|A pond, an arched bridge, a stone lantern and pines'],
+    office: ['Capsule tower|Stacked capsules, one round window each, after the Nakagin tower', 'A block of flats|A balcony on every floor and bedding out to air', 'A glass office with a green roof and a screen over the door'],
+    round: ['Ginza showroom|A round glass showroom with white floors and a sign drum on the roof, after San-ai in Ginza', 'A tower of flats by the bay|Balconies on the corners and a helicopter deck'],
+    twin: ['Twin city hall|The metropolitan government building, granite with dark window strips', 'Two glass towers over a station mall with a roof garden'],
+    cocoon: ['Cocoon', 'A Marunouchi office|A stone street front of the old height, and a stepped glass tower above'],
+    sky: ['Hills tower|Soft-cornered glass that swells a little and closes in four petals, after the Mori JP Tower'],
+  },
   secrets: [                                                 // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Edo', title: 'A city with a new name', text: 'For centuries this city was called Edo, and early in the 18th century more than a million people lived here. In 1868 it became Tōkyō, the eastern capital.', link: 'https://en.wikipedia.org/wiki/Tokyo' },
     { kind: 'lantern', sign: 'Sensō-ji', title: 'Found in a fishing net', text: 'The legend says that in 628 two brothers who were fishing in the Sumida River found a statue of Kannon. Sensō-ji, the oldest temple in Tokyo, was built for it.', link: 'https://en.wikipedia.org/wiki/Sens%C5%8D-ji' },
@@ -177,7 +190,7 @@ const theme = {
     { kind: 'gem', sign: 'Kokugikan', title: 'The hall of sumo', text: 'Three of the great sumo tournaments of the year are fought at the Kokugikan in Ryōgoku, in January, May and September. More than 11,000 people can watch.', link: 'https://en.wikipedia.org/wiki/Ry%C5%8Dgoku_Kokugikan' },
     { kind: 'lantern', sign: 'Tamaya! Kagiya!', title: 'What to shout at fireworks', text: 'When fireworks open over the Sumida River in summer, people call out "Tamaya!" and "Kagiya!".', link: 'https://en.wikipedia.org/wiki/Sumidagawa_Fireworks_Festival' },
   ],
-  places: [{ name: 'Tokyo Tower', at: [-27.6, 14.8, 5] }, { name: 'Tokyo Skytree', at: [27.6, 25.8, -8] }, { name: 'Rainbow Bridge', at: [30.8, 6.2, 16.9] }, { name: 'Mount Fuji', at: [10, 47, -520], far: true, find: 'Mount Fuji' }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Tokyo Tower', is: 'Radio and TV tower from 1958, 333 metres high', at: [-27.6, 14.8, 5] }, { name: 'Tokyo Skytree', is: 'TV tower with a view, 634 metres high', at: [27.6, 25.8, -8] }, { name: 'Rainbow Bridge', is: 'Bridge over the bay from 1993, lit in red, white and green at night', at: [30.8, 6.2, 16.9] }, { name: 'Mount Fuji', is: 'The holy volcano, 3,776 metres high and about 100 kilometres away', at: [10, 47, -520], far: true, find: 'Mount Fuji' }],   // each gets a small pin that opens Google Maps
   landmarks({ THREE, add, slab, std, box, block, beam, beacon, parkMat, onMode }) {
     add(slab(15, 11, 5, 1.1), parkMat, 47, -1.2, 27); add(slab(8.4, 12, 3.6, 0.05), parkMat, -27.6, 0, 5); add(slab(8.4, 11, 3.6, 0.05), parkMat, 27.6, 0, -8);
     // Tokyo Tower

@@ -194,6 +194,19 @@ const theme = {
     side(kit, x, y, z0, z1, m) { use(kit); if (m % 2) { box(x, y, z0 + 1.3, 0.05, 0.13, 0.05, '#e0b93a'); box(x, y + 0.13, z0 + 1.3, 0.035, 0.035, 0.035, '#5f7078'); } else times(5, (q) => { const z = z1 - 0.5 - q * 0.13; box(x, y, z, 0.05, 0.09, 0.02, IRON); beam([x - 0.09, y + 0.1, z], [x + 0.09, y + 0.12, z], 0.022, '#2f7fb8'); }); }, // a fire hydrant or a row of blue bicycles
     quay: [() => bench(0, 0, 0), () => { for (const [a, b] of [[-0.12, 0], [0.02, 0], [-0.05, 0.1]]) box(a, b, 0, 0.13, 0.09, 0.2, b ? '#d9b048' : '#8f9a5a'); both((s) => lathe(0.32, 0, s * 0.12, [[0.045, 0], [0.035, 0.09], [0.055, 0.12], [0, 0.14]], IRON, 0, 7)); }].map(model), // benches, lobster traps and bollards
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Magnolia', null, 'A red maple in October'],
+    meadow: ['The Common|Brick paths under old elms, and a pool', 'The mall of Commonwealth Avenue|A straight walk between magnolias'],
+    house: ['Triple-decker|Three flats on top of each other, with a bay and white porches', 'A Beacon Hill row house|Black shutters, a white door, an iron fence', 'A Victorian house with a slate mansard|A porch and a garden'],
+    garden: ['A hidden garden of Beacon Hill behind brick walls', 'Garden plots in the Fens|Beans on poles, sunflowers, a shed'],
+    shop: ['Bow-front row house|A Back Bay town house: a shop in the brownstone foot, a round brick bow', 'The old waterfront|Shops between granite posts, brick above', 'A university square|Copper bays, striped brick, a corner turret'],
+    pond: ['A lagoon with a swan boat', 'The Emerald Necklace|A slow stream under a stone arch'],
+    office: ['Brick warehouse loft|A Fort Point wool warehouse, now studios with a deck on the roof', 'Concrete offices of the 1960s|The upper floors step out', 'A Back Bay apartment house|Two stacks of bays, a copper cornice'],
+    round: ['Granite drum|Offices of the 1980s: a granite drum with a glass lantern', 'New flats at the Seaport|Soft corners, white floors that swing out'],
+    twin: ['Harbor towers|Concrete flats at the harbour, balconies turn round the corners like a pinwheel', 'Flats by the Common|Brick with stacked bays, glass with terraces'],
+    cocoon: ['Finned glass tower|A soft three-sided glass tower, white fins jump from floor to floor', 'Round glass between stone shoulders|An open steel dome on top'],
+    sky: ['Faceted skyscraper|Glass cut into tall kites that lean in and out, a slanting crown'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Tea Party', title: 'Tea with salt water', text: 'On 16 December 1773 angry men dressed as Mohawk warriors threw about 340 chests of tea into the harbour. They did not want to pay a tax without having a say.', link: 'https://en.wikipedia.org/wiki/Boston_Tea_Party' },
     { kind: 'plaque', sign: 'Molasses', title: 'The sweet flood', text: 'In January 1919 a great tank burst, and a wave of syrup up to eight metres high ran through the North End. 21 people died. For decades it smelled sweet there on hot days.', link: 'https://en.wikipedia.org/wiki/Great_Molasses_Flood' },
@@ -208,7 +221,7 @@ const theme = {
     { kind: 'plaque', sign: 'African Meeting House', title: 'Where freedom was planned', text: 'This church on Beacon Hill was built in 1806 and is the oldest Black church building in the country. In 1832 a society against slavery was founded here.', link: 'https://en.wikipedia.org/wiki/African_Meeting_House' },
     { kind: 'gem', sign: 'Citgo sign', title: 'A sign that people love', text: 'The great sign for petrol was to be taken down in 1983. The people of Boston protested, and it was repaired and lit again.', link: 'https://en.wikipedia.org/wiki/Citgo_sign' },
   ],
-  places: [{ name: 'Zakim Bridge', at: [-7.4, 7.2, 27.5], find: 'Leonard P. Zakim Bunker Hill Memorial Bridge, Boston' }, { name: 'Bunker Hill Monument', at: [-27, 8.6, 28.6] }, { name: 'USS Constitution', at: [-20.4, 5, 36] }, { name: 'Faneuil Hall', at: [-28, 4.4, 7.6] }, { name: 'Massachusetts State House', at: [28, 6, 9.5] }, { name: 'Fenway Park', at: [50, 2.6, -10] }, { name: 'MIT Great Dome', at: [51.2, 5.2, 12.7] }],
+  places: [{ name: 'Zakim Bridge', is: 'Wide bridge over the Charles River from 2003, with ten lanes', at: [-7.4, 7.2, 27.5], find: 'Leonard P. Zakim Bunker Hill Memorial Bridge, Boston' }, { name: 'Bunker Hill Monument', is: 'Tall stone of granite, 67 metres, for a battle in 1775, 294 steps lead up', at: [-27, 8.6, 28.6] }, { name: 'USS Constitution', is: 'The oldest warship in service that still floats, from 1797', at: [-20.4, 5, 36] }, { name: 'Faneuil Hall', is: 'Market and meeting hall from 1742, with a grasshopper on the roof that shows the wind', at: [-28, 4.4, 7.6] }, { name: 'Massachusetts State House', is: 'The seat of the state since 1798, its golden dome was once covered in copper', at: [28, 6, 9.5] }, { name: 'Fenway Park', is: 'The home of the Red Sox since 1912, the oldest ballpark of the league', at: [50, 2.6, -10] }, { name: 'MIT Great Dome', is: 'The dome of a famous university, in 1999 students dressed it up as R2-D2', at: [51.2, 5.2, 12.7] }],
   landmarks(kit) {
     const { THREE, add, std, parkMat, scene, onMode, rnd } = kit, up = new THREE.Vector3(0, 1, 0), sets = [], V = (...a) => new THREE.Vector3(...a); use(kit);
     const paint = (day, night, glow = 0) => { const m = std({}); onMode((mode) => { const n = mode === 'night'; m.color.set(n ? night : day); m.emissive.set(n ? night : '#000000'); m.emissiveIntensity = glow; }); return m; }; // floodlit stone at night

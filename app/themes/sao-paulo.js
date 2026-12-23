@@ -247,6 +247,19 @@ const saoPaulo = {
     quay: [(k, x, y, z) => { palm(k, x - 0.3, y, z, 1.15); k.bench(x + 0.2, y, z); }, (k, x, y, z) => blooms(k, x, y, z, 0.9, 0.34, LILAC, 12)],
   },
   block: { size: [-37, 62, -32, 37] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Yellow ipê'],
+    meadow: ['A neighbourhood football pitch', 'A linear park with the red cycle path of the city'],
+    house: ['Sobrado|Two sobrados under one clay roof, a garage and a gate, a blue water tank', 'A painted house of Vila Madalena with a bougainvillea', 'A modernist house of the 1950s with a butterfly roof'],
+    garden: ['A pracinha|Black and white paving, an ipê in a round bed', 'A playground', 'A garden like those of Burle Marx|Flowing beds of one colour each'],
+    shop: ['Padaria|The padaria on the corner, flats with rounded balconies above', 'An old house of Brás or Bixiga|About 1910, with a cantina', 'A shopping gallery of the 1960s'],
+    pond: ['The park lake with a footbridge and fountains', 'A modernist water garden with lily pads and a wavy canopy'],
+    office: ['Block of flats|The everyday block of flats, 1970s, with a fence and a gatehouse', 'Higienópolis, 1950s|Flats on columns, tiles, wooden sunscreens, a curved roof', 'A neoclassical block of the 1990s with a mansard roof'],
+    round: ['Curved modernist flats|1950s flats that bend like a bow, on columns over a garden', 'Homes of the 2010s|A terrace around every floor'],
+    twin: ['Condomínio towers|A gated condomínio of the 2000s with a pool and palms', 'New offices with hanging gardens between them'],
+    cocoon: ['Concrete office tower|A bank of the 1970s in raw concrete, ribs that spread at the foot', 'A green tower of the 2020s|Concrete trays with trees'],
+    sky: ['Avenue antenna tower|Offices on the ridge avenue under a broadcast mast', 'A slender glass tower with terraces and a slanted crown'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'MASP', title: 'A museum in the air', text: 'Lina Bo Bardi lifted the museum high above the street. In 1968 no building in the world had a wider space without columns: 74 metres.', link: 'https://en.wikipedia.org/wiki/S%C3%A3o_Paulo_Museum_of_Art' },
     { kind: 'plaque', sign: 'Liberdade', title: 'A dark place, a new start', text: 'Until 1891 this was the field of the gallows, where enslaved people were put to death. From 1912 on, families from Japan settled here and gave the quarter a new life.', link: 'https://en.wikipedia.org/wiki/Liberdade_(district_of_S%C3%A3o_Paulo)' },
@@ -261,7 +274,7 @@ const saoPaulo = {
     { kind: 'gem', sign: 'Ayrton Senna', title: 'The boy from Santana', text: 'Ayrton Senna was born in the north of the city. He won the world championship three times, and in 1991 his home race too. About three million people came to say goodbye to him.', link: 'https://en.wikipedia.org/wiki/Ayrton_Senna' },
     { kind: 'gem', sign: 'Minhocão', title: 'A motorway for walking', text: 'Cars use this raised road by day. In the evening and at the weekend it closes, and people walk, run and cycle between the houses.', link: 'https://en.wikipedia.org/wiki/Minhoc%C3%A3o_(S%C3%A3o_Paulo)' },
   ],
-  places: [{ name: 'MASP', at: [27.6, 4.6, 8] }, { name: 'Edifício Copan', at: [27.6, 13, -6.5] }, { name: 'Farol Santander', at: [16.4, 21.4, -26.9] }, { name: 'Catedral da Sé', at: [-27.7, 9.8, 0] }, { name: 'Ponte Estaiada', at: [47.5, 12.6, -13.9], find: 'Ponte Octávio Frias de Oliveira, São Paulo' }, { name: 'Parque Ibirapuera', at: [43, 1.8, 9.5], find: 'Oca, Parque Ibirapuera, São Paulo' }, { name: 'Museu do Ipiranga', at: [4, 2.6, 23] }],
+  places: [{ name: 'MASP', is: 'A museum that hangs above the street, 74 metres without a column', at: [27.6, 4.6, 8] }, { name: 'Edifício Copan', is: 'A wave of concrete with 1,160 flats, by Oscar Niemeyer', at: [27.6, 13, -6.5] }, { name: 'Farol Santander', is: 'Made with the Empire State Building in mind, until 1960 the tallest in South America', at: [16.4, 21.4, -26.9] }, { name: 'Catedral da Sé', is: 'Cathedral begun in 1913, its two towers are 92 metres high', at: [-27.7, 9.8, 0] }, { name: 'Ponte Estaiada', is: 'Bridge from 2008, two curved roads hang on one tower like an X', at: [47.5, 12.6, -13.9], find: 'Ponte Octávio Frias de Oliveira, São Paulo' }, { name: 'Parque Ibirapuera', is: 'The park the city gave itself in 1954, when it turned 400', at: [43, 1.8, 9.5], find: 'Oca, Parque Ibirapuera, São Paulo' }, { name: 'Museu do Ipiranga', is: 'Museum from 1895, near the place where Brazil became free', at: [4, 2.6, 23] }],
   landmarks(kit) {
     const { THREE, add, slab, rnd, pick, parkMat, onMode, scene, inside } = kit, put = (x, y, z, s, turn) => at(kit, x, y, z, -1, s, turn), wet = (key, o) => { const m = kit.water(new THREE.MeshBasicMaterial(), o); onMode((mode, c) => m.color.set(c[key])); return m; }, lake = wet('lake', { scale: 1.8 }), river = wet('river', { flow: [0.1, 0.5], scale: 1.2 });
     const ground = (pts, mat, y, h = 0.04) => { const s = new THREE.Shape(); pts.forEach(([x, z], q) => s[q ? 'lineTo' : 'moveTo'](x, -z)); return add(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), mat, 0, y, 0); }, ribbon = (F, N, w) => { const L = [], R = []; for (let q = 0; q <= N; q++) { const [x, z] = F(q / N), [a, b] = F(q / N + 0.001), l = hypot(a - x, b - z); L.push([x - ((b - z) / l) * w, z + ((a - x) / l) * w]); R.unshift([x + ((b - z) / l) * w, z - ((a - x) / l) * w]); } return [...L, ...R]; };

@@ -197,6 +197,19 @@ const theme = {
     tree: (k, x, y, z, s = 1) => (k.rnd() < 0.3 ? jacaranda : laurel)(k, x, y, z, 0.95 * s * (0.9 + k.rnd() * 0.2)),
     side(k, x, y, z0, z1, m) { const n = 3; for (let q = 0; q <= n; q++) k.box(x, y, z0 + ((z1 - z0) * q) / n, 0.03, 1.15, 0.03, '#8b8f92'); times(n, (q) => { const a = z0 + ((z1 - z0) * q) / n, b = a + (z1 - z0) / n; if ((q + m) % 3) picado(k, [x, y + 1.1, a], [x, y + 1.1, b], 9, q); else for (const o of [1.02, 1.12]) k.beam([x, y + o, a], [x, y + o - 0.02, b], 0.012, '#3d4348'); }); },
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Bougainvillea'],
+    meadow: ['A walk under jacarandas', 'A field with marigolds|Agave and cactus'],
+    house: ['Casa de colonia|A painted house: flat roof, water tank, iron gate', 'A house of coloured walls|Water and one tree', 'An old house of Coyoacán around a patio'],
+    garden: ['A neighbourhood square with its bandstand', 'A garden of cactus and agave on black lava'],
+    shop: ['Corner building|A cut corner with the shop door, homes above', 'An 18th century palace in red volcanic stone', 'A mansion of Roma, 1905|Arched windows, mansard, turret'],
+    pond: ['A floating garden with willows and a boat', 'The lake of Chapultepec under old ahuehuetes'],
+    office: ['Condesa deco flats|Flats of Condesa, 1930s: a round corner and a stepped head', 'Flats of the 1950s|Columns, coloured panels, a stone mosaic', 'New flats|Bare concrete, wooden screens, trees on the roof'],
+    round: ['Round office tower|A round office tower of the 1970s with white ribs', 'Homes in Polanco|Balconies in waves'],
+    twin: ['Santa Fe twin towers|Glass in white frames, coloured walls, bridges', 'Slim towers of flats that step back like the deco houses'],
+    cocoon: ['Reforma glass tower|A glass prism with steel diamonds against earthquakes, gardens in the sky', 'Pale stone|Every part with a sloping foot, as the old city built'],
+    sky: ['Curved glass tower|Glass that bends like a sail under an open crown'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'lantern', sign: 'The eagle', title: 'A city shown by an eagle', text: 'A legend says that a god showed the Mexica where to live: where an eagle sits on a cactus and eats a snake. That was on an island in a lake. Around 1325 they founded Tenochtitlan there.', link: 'https://en.wikipedia.org/wiki/Mexico_City' },
     { kind: 'plaque', sign: 'Templo Mayor', title: 'Found by electricians', text: 'In February 1978 workers of the electricity company hit a huge round stone with a goddess on it, more than three metres wide. Below the city lay the great temple, built seven times over itself.', link: 'https://en.wikipedia.org/wiki/Templo_Mayor' },
@@ -211,7 +224,7 @@ const theme = {
     { kind: 'plaque', sign: 'The Angel', title: 'Fourteen more steps', text: 'The Angel of Independence has stood on its column since 1910. The city sinks around it, so 14 steps had to be added. In the earthquake of 1957 the angel fell and broke, and was put back.', link: 'https://en.wikipedia.org/wiki/Angel_of_Independence' },
     { kind: 'gem', sign: 'Lucha libre', title: 'Never without the mask', text: 'For the wrestlers of lucha libre the mask is everything. El Santo wore his silver one even after he retired, and he was buried in it. Since 2018 the sport is heritage of the city.', link: 'https://en.wikipedia.org/wiki/Lucha_libre' },
   ],
-  places: [{ name: 'Angel of Independence', at: [5, 10.4, 22.6] }, { name: 'Palacio de Bellas Artes', at: [-14, 5, 30] }, { name: 'Metropolitan Cathedral', at: [43, 7.4, 3] }, { name: 'Torre Latinoamericana', at: [28.5, 21.4, -6] }, { name: 'Chapultepec Castle', at: [-35, 6.6, 27] }, { name: 'UNAM Central Library', at: [-28.6, 6.4, 8] }, { name: 'Xochimilco', at: [40, 1.4, 27], find: 'Embarcadero Nativitas, Xochimilco', find: 'Embarcadero Nativitas, Xochimilco' }],
+  places: [{ name: 'Angel of Independence', is: 'A golden angel on a column from 1910, she fell once, in an earthquake', at: [5, 10.4, 22.6] }, { name: 'Palacio de Bellas Artes', is: 'The palace of the arts, it has sunk about four metres into the ground', at: [-14, 5, 30] }, { name: 'Metropolitan Cathedral', is: 'Built from 1573 to 1813, with stones from a temple of the Aztecs', at: [43, 7.4, 3] }, { name: 'Torre Latinoamericana', is: 'Tower from 1956 that has stood through two great earthquakes', at: [28.5, 21.4, -6] }, { name: 'Chapultepec Castle', is: 'The castle where Emperor Maximilian lived, now the museum of history', at: [-35, 6.6, 27] }, { name: 'UNAM Central Library', is: 'A library from 1956, its pictures are made of coloured stones, not of paint', at: [-28.6, 6.4, 8] }, { name: 'Xochimilco', is: 'Canals left from the old lake, with colourful boats', at: [40, 1.4, 27], find: 'Embarcadero Nativitas, Xochimilco', find: 'Embarcadero Nativitas, Xochimilco' }],
   landmarks(kit) {
     const { THREE, add, std, box, parkMat, scene, onMode, rnd, inside } = kit, sets = [], V = (...a) => new THREE.Vector3(...a), up = V(0, 1, 0);
     const paint = (day, night, glow = 0) => { const m = std({ side: THREE.DoubleSide }); onMode((mode) => { const n = mode === 'night'; m.color.set(n ? night : day); m.emissive.set(n ? night : '#000000'); m.emissiveIntensity = glow; }); return m; }; // floodlit at night

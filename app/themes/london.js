@@ -177,6 +177,19 @@ const theme = {
     side(k, x, y, z0, z1, m) { if (m % 3 === 0) phoneBox(k, x, y, z0 + 1.3); else postBox(k, x, y, z0 + 1.3); times(3, (q) => k.box(x, y, z1 - 0.2 - q * 0.3, 0.035, 0.15, 0.035, IRON)); },
     quay: [(k, x, y, z) => k.bench(x, y, z), (k, x, y, z) => { phoneBox(k, x - 0.2, y, z, undefined, 1.3); parasol(k, x + 0.3, y, z, WHITE, undefined, 0.22); }],
   },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Plane tree', 'Street cherries over bluebells and daffodils'],
+    meadow: ['A Royal Park|An avenue of planes that leads past a bandstand', 'A village green|A cricket pitch and a white pavilion'],
+    house: ['Terraced house|A Victorian terrace house: stock brick, a white bay, slate roof and chimney pots', 'A stucco town house|White or pastel, a porch on two columns, an iron balcony', 'A mews house|Old stables on a cobbled lane, wide coloured doors and tubs of flowers'],
+    garden: ['A garden square|Plane trees, a round bed, iron railings all around', 'A playground|A climbing tower with a slide, swings and a painted floor'],
+    shop: ['High street shop|A shop parade: painted shop front, brick flats above, a stone gable', 'The corner pub|Glazed tiles, gold lines, flower baskets and a hanging sign', 'Two Georgian houses|Brown brick, sash windows that get smaller, fanlights and railings'],
+    pond: ['A lake in a Royal Park|A willow, rowing boats and striped deck chairs', 'A canal with a narrowboat|A lock gate and a brick towpath'],
+    office: ['Mansion block|Red brick with stone bands, bays, iron balconies and Dutch gables', 'Council flats of the 1960s|A concrete frame, bright panels, and a lift tower with bridges', 'A riverside warehouse turned into lofts|Arched windows, loading doors, a hoist'],
+    round: ['Brick tower|A new brick tower: deep brick frame, balconies in the corners, a roof garden behind the open top', 'Round flats on the river|Rings of balconies, white fins, a smaller drum and a turbine on top'],
+    twin: ['Riverside towers|Slim riverside flats with bronze fins and stepped tops over a shared garden', 'Docklands offices of pale steel|Cut corners, stepped heads, a glass hall between them'],
+    cocoon: ['Curved glass tower|A curved glass tower that swells in the middle, with thin white floors and two sky gardens', 'The high-tech office|Steel frame on show, stair towers of metal pipes outside, glass lifts, cranes on the roof'],
+    sky: ['City skyscraper|A skyscraper of the City: glass sheets that fold and end at different heights, a lit gallery on top', 'A riverside tower held by a net of white steel diamonds|A garden floor half way and a glowing head'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'lantern', sign: 'Tower of London', title: 'Six ravens', text: 'At least six ravens must live at the Tower, or the kingdom will fall, people say. In 1252 there was also a polar bear, who fished in the Thames on a chain.', link: 'https://en.wikipedia.org/wiki/Tower_of_London' },
     { kind: 'gem', sign: 'Big Ben', title: 'A clock set with pennies', text: 'Big Ben is the bell, not the tower. The clock is kept right with old pennies on its pendulum: one penny changes it by 0.4 seconds a day.', link: 'https://en.wikipedia.org/wiki/Big_Ben' },
@@ -191,7 +204,7 @@ const theme = {
     { kind: 'gem', sign: 'Tower Bridge', title: 'The bus that jumped', text: 'In December 1952 the bridge began to open while a bus was still on it. The driver, Albert Gunter, stepped on it and jumped across the gap.', link: 'https://en.wikipedia.org/wiki/Tower_Bridge' },
     { kind: 'gem', sign: 'The Knowledge', title: 'All the streets by heart', text: 'Before they may drive a black cab, drivers have to learn the streets and the buildings of London by heart. The test is called the Knowledge.', link: 'https://en.wikipedia.org/wiki/Hackney_carriage' },
   ],
-  places: [{ name: 'Big Ben', at: [-14.2, 10, 23.6] }, { name: 'Tower Bridge', at: [37.5, 7.6, 5.2] }, { name: 'London Eye', at: [28.6, 10.9, 27] }, { name: "St Paul's Cathedral", at: [27.9, 9.8, -5.3] }, { name: 'The Shard', at: [54.7, 23.6, -12] }, { name: 'The Gherkin', at: [27.9, 13.9, -14.2], find: '30 St Mary Axe (The Gherkin), London' }, { name: 'Tower of London', at: [27.9, 4, 11.2] }],
+  places: [{ name: 'Big Ben', is: 'The clock tower of parliament from 1859, Big Ben is the bell inside', at: [-14.2, 10, 23.6] }, { name: 'Tower Bridge', is: 'Bridge from 1894 that opens for ships about a thousand times a year', at: [37.5, 7.6, 5.2] }, { name: 'London Eye', is: 'A wheel of 135 metres from 2000, one turn takes half an hour', at: [28.6, 10.9, 27] }, { name: "St Paul's Cathedral", is: 'The church that Christopher Wren built after the Great Fire of 1666', at: [27.9, 9.8, -5.3] }, { name: 'The Shard', is: 'The tallest building in the United Kingdom, 310 metres, like a piece of glass', at: [54.7, 23.6, -12] }, { name: 'The Gherkin', is: 'Tower from 2003 with the shape and the name of a small cucumber', at: [27.9, 13.9, -14.2], find: '30 St Mary Axe (The Gherkin), London' }, { name: 'Tower of London', is: 'Castle of William the Conqueror, once a mint and a zoo, with the Crown Jewels', at: [27.9, 4, 11.2] }],
   landmarks(kit) {
     const { THREE, add, std, box, parkMat, scene, onMode, rnd, solid } = kit, up = new THREE.Vector3(0, 1, 0), sets = [], V = (...a) => new THREE.Vector3(...a);
     const paint = (day, night, glow = 0) => { const m = std({}); onMode((mode) => { const n = mode === 'night'; m.color.set(n ? night : day); m.emissive.set(n ? night : '#000000'); m.emissiveIntensity = glow; }); return m; }; // floodlit stone at night

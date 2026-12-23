@@ -223,6 +223,19 @@ export default {
     ],
   },
   block: { size: [-42, 60, -26, 41], land: ['left', 'back'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Red maple', null, 'A red oak and a white spruce'],
+    meadow: ['High Park in spring|Cherry trees on a slope', 'A neighbourhood park|With a tennis court when there is room'],
+    house: ['Bay-and-gable houses', 'A house of 1910 with a deep porch', 'A new house of dark brick and cedar'],
+    garden: ['A splash pad among maples', 'A garden by the harbour, planted like music|A spiral path through grasses and flowers, a birch grove'],
+    shop: ['Main street shops|Two Victorian shop houses with arched windows', 'Kensington Market|A painted Victorian house with a shop built out in front', 'A new mid-rise on an avenue'],
+    pond: ['A creek in a wooded ravine|With a footbridge', 'The outdoor rink|White ice behind boards, a warming hut, strings of light'],
+    office: ['Slab flats|A slab of flats of the 1960s on a lawn, with coloured balconies', 'A brick warehouse of King Street|Now lofts', 'Concrete offices of the 1970s'],
+    round: ['Wavy condominium|Glass flats whose white balconies ripple from floor to floor', 'A round glass tower under a wide white roof with holes'],
+    twin: ['Gold glass towers|Two towers of folded golden glass', 'Two bowed home towers by the railway lands|Joined high up by a red bridge'],
+    cocoon: ['Sail tower|A sail of glass, one side curls over', 'A tower in red granite whose steps end in deep notches'],
+    sky: ['White bank tower|A white bank tower with two masts'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'CN Tower', title: 'The tallest for 32 years', text: 'From 1975 to 2007 nothing on land stood higher than this tower, with its 553 metres. On its roof you can walk around the edge, without holding on.', link: 'https://en.wikipedia.org/wiki/CN_Tower' },
     { kind: 'lantern', sign: 'Tkaronto', title: 'Trees in the water', text: 'The name comes from the Mohawk word tkaronto: where there are trees standing in the water. Today about half of the people here were born in another country.', link: 'https://en.wikipedia.org/wiki/Toronto' },
@@ -237,7 +250,7 @@ export default {
     { kind: 'plaque', sign: 'Toronto Islands', title: 'The storm that made an island', text: 'In April 1858 a storm cut the land in two, and the islands were born. In 1914 Babe Ruth hit his first home run as a professional here.', link: 'https://en.wikipedia.org/wiki/Toronto_Islands' },
     { kind: 'plaque', sign: 'Distillery', title: 'Whisky and red brick', text: 'The distillery of Gooderham and Worts was founded in 1832. No other place in North America has so many factory houses from the time of Queen Victoria.', link: 'https://en.wikipedia.org/wiki/Distillery_District' },
   ],
-  places: [{ name: 'CN Tower', at: [-27.4, 25.9, 1.2] }, { name: 'Rogers Centre', at: [-31.8, 4.6, 10] }, { name: 'Toronto City Hall', at: [30.2, 9.3, -3] }, { name: 'Casa Loma', at: [31.6, 9.6, -20.6] }, { name: 'Royal Ontario Museum', at: [40.6, 7.5, -20.4] }, { name: 'Gooderham Building', at: [41.3, 5.1, 9.4], find: 'Gooderham Building, Toronto' }, { name: 'Toronto Islands', at: [19, 3.6, 33.6] }],
+  places: [{ name: 'CN Tower', is: '553 metres, for more than 30 years nothing on land stood higher', at: [-27.4, 25.9, 1.2] }, { name: 'Rogers Centre', is: 'Stadium from 1989, the first with a motor that opens the whole roof', at: [-31.8, 4.6, 10] }, { name: 'Toronto City Hall', is: 'Two curved towers from 1965 around a hall like a saucer', at: [30.2, 9.3, -3] }, { name: 'Casa Loma', is: 'A castle with 98 rooms, its owner had to move out in 1923', at: [31.6, 9.6, -20.6] }, { name: 'Royal Ontario Museum', is: 'A museum from 1914, a crystal by Daniel Libeskind grows out of it', at: [40.6, 7.5, -20.4] }, { name: 'Gooderham Building', is: 'A house from 1892 as narrow as a slice of cake', at: [41.3, 5.1, 9.4], find: 'Gooderham Building, Toronto' }, { name: 'Toronto Islands', is: 'Once part of the land, a storm cut them off in 1858', at: [19, 3.6, 33.6] }],
   landmarks(raw) {
     const kit = turned(raw, 0, 0), { THREE, add, slab, std, box, beam, solid, glow, rnd, parkMat, onMode, inside } = kit, sand = std({}), shaft = std({}); onMode((mode, c) => { sand.color.set(c.sand); shaft.color.set(c.shaft); shaft.emissive.set(mode === 'night' ? '#e0343c' : '#000'); });
     const ease = (v) => { const t = min(1, max(0, v)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, grove = (x, z, y, size, red) => (red ? kit.quietTree : kit.greenTree)(x, y, z, size);

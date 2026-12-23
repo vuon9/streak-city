@@ -80,6 +80,19 @@ export default {
   roads: [{ w: 1.7, path: [[25, -1], [21, -1]] }, { w: 1.7, path: [[17, 17.6], [17, 14]] }],
   ends: [[51, 9]],
   block: { size: [-37, 62, -37, 37.5], land: ['left', 'back'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Buch tree', null, 'A peepul on its square platform of stone|The par'],
+    meadow: ['The lawn of a college under rain trees|With bicycles at a rack', 'The tekdi|A grassy hill in the city'],
+    house: ['Wada|Four tiled wings around a court', 'A stone bungalow of Koregaon Park', 'A family bungalow of the eighties in Kothrud'],
+    garden: ['An old banyan|Like in the Empress Garden', 'A joggers\' park'],
+    shop: ['Peth shop house|A house of the peths: timber galleries over the shops, a carved bay', 'The arcades of the Camp|Arches over the pavement, shutters, a gable', 'A sari shop on Laxmi Road|Folds of silk in a glass front, big boards'],
+    pond: ['The lotus pond of Saras Baug', 'A Japanese corner'],
+    office: ['Housing society|The flats of a society: round balconies over the parking, tanks and solar heaters on the roof', 'An IT block of Hinjewadi|Folded glass that grows wider towards the top', 'A college in black basalt|With a stair tower'],
+    round: ['Magarpatta tower|A drum of glass between two walls of stone, with gardens cut into it', 'Homes in a tower of five petals|Every floor turned a little'],
+    twin: ['Riverside twins|Two towers with floors like waves, joined by a garden bridge', 'Two towers of flats in brick red and white|With tall frames and terraces'],
+    cocoon: ['Hinjewadi glass tower|Two leaves of glass around a slot full of gardens', 'Four glass boxes set on top of each other|With a garden on every step'],
+    sky: ['Baner high-rise|A slim tower of white ribs with three garden floors'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Shaniwar Wada', title: 'Spikes against elephants', text: 'The Peshwas ruled from this fort from 1732. The great gate has 72 spikes, to stop elephants in a war. Legend says that on nights with a full moon a murdered prince still calls for help.', link: 'https://en.wikipedia.org/wiki/Shaniwar_Wada' },
     { kind: 'plaque', sign: 'Aga Khan Palace', title: 'Built to feed people', text: 'The palace was built in 1892 so that hungry villagers had work. Gandhi was a prisoner here from 1942 to 1944, and his wife Kasturba died here.', link: 'https://en.wikipedia.org/wiki/Aga_Khan_Palace' },
@@ -94,7 +107,7 @@ export default {
     { kind: 'gem', sign: 'Film Institute', title: 'The tree of wisdom', text: 'The film school of India has been in the old Prabhat studios since the 1960s. Students talk with film makers at the Wisdom Tree.', link: 'https://en.wikipedia.org/wiki/Film_and_Television_Institute_of_India' },
     { kind: 'lantern', sign: 'Ganesh festival', title: 'From the house to the street', text: 'In 1894 Lokmanya Tilak, who lived in Pune, took the worship of Ganesha out of the houses and into the streets, with music and processions.', link: 'https://en.wikipedia.org/wiki/Lokmanya_Tilak' },
   ],
-  places: [{ name: 'Shaniwar Wada', at: [51, 7, 15.6] }, { name: 'Aga Khan Palace', at: [51, 8.6, -10.6] }, { name: 'Sinhagad Fort', at: [16, 12.5, -24.5] }, { name: 'Savitribai Phule Pune University', at: [49, 12.4, -26.6] }, { name: 'Parvati Hill', at: [-30.7, 11.4, -0.1] }, { name: 'Shinde Chhatri', at: [-25.6, 8.4, 32.8] }, { name: 'Pune-Okayama Friendship Garden', at: [1.6, 1.5, 33.9], find: 'Pune Okayama Friendship Garden, Sinhagad Road, Pune' }],
+  places: [{ name: 'Shaniwar Wada', is: 'The fort of the Peshwas from 1732, its gate has spikes against elephants', at: [51, 7, 15.6] }, { name: 'Aga Khan Palace', is: 'Palace from 1892, Gandhi was a prisoner here from 1942 to 1944', at: [51, 8.6, -10.6] }, { name: 'Sinhagad Fort', is: 'The fort of the lion, taken in one night in 1670', at: [16, 12.5, -24.5] }, { name: 'Savitribai Phule Pune University', is: 'The university, in the old summer house of the governor of Bombay', at: [49, 12.4, -26.6] }, { name: 'Parvati Hill', is: 'A hill with a temple from 1749, about a hundred steps lead up', at: [-30.7, 11.4, -0.1] }, { name: 'Shinde Chhatri', is: 'Memorial for the army leader Mahadji Shinde, from 1794', at: [-25.6, 8.4, 32.8] }, { name: 'Pune-Okayama Friendship Garden', is: 'A garden like the old Koraku-en in Okayama, Japan', at: [1.6, 1.5, 33.9], find: 'Pune Okayama Friendship Garden, Sinhagad Road, Pune' }],
   models: {
     house: on((k, W, h) => {   // a wada of the old peths: four tiled wings around a court
       const c = k.pick(LIME), e = h * 0.66, g = e * 0.5, P = front(0.42), t = k.pick([TIMBER, TIMBER, '#5f7f72', '#93583c']); k.box(0, 0, 0, 1.06, 0.05, 1.06, STONE);

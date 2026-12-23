@@ -231,6 +231,19 @@ export default {
     ],
   },
   block: { size: [-54, 52, -23, 35], land: [] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Rhododendron', null, 'Douglas firs|Ferns, a fallen log'],
+    meadow: ['A round green hill by the lake|With kites', 'The bluff above the sound|Tall grass, madronas and firs, logs to sit on'],
+    house: ['Craftsman bungalow'],
+    garden: ['A glen of rhododendrons under cedars', 'A neighbourhood vegetable garden|Raised beds, a shed, sunflowers'],
+    shop: ['Brick corner block|Big steel windows, a cornice of stepped brick', 'New timber flats over shops|Coloured panels, bays, a deck on the roof'],
+    pond: ['The Japanese garden|A pond with stepping planks, a snow lantern, pines and a red maple', 'A lake shore|A wooden pier, rowing boats, reeds'],
+    office: ['Lake Union offices|Offices by Lake Union: a frame of dark brick below, a glass box pushed aside on top, terraces with trees', 'Brick flats of the 1920s around a court with a fountain', 'Offices of heavy timber under a wide roof of solar panels'],
+    round: ['Round hotel tower|A round tower of the 1970s with rings of curved bays', 'A tower shaped like a leaf|White blades at both ends'],
+    twin: ['Slim glass twins|Two slim towers of flats, each split by a dark slot, over a garden deck', 'Offices of shifted glass blocks|Joined by a bridge'],
+    cocoon: ['Stepped stone tower|A tower of the 1980s: granite corners, curved glass in the middle of every side, steps that shine', 'Glass that falls in steps from a slim top to a broad foot'],
+    sky: ['Folded glass tower|A glass tower whose corners are folded in and out, white steel along the folds'],
+  },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Space Needle', title: 'It began on a napkin', text: 'Edward Carlson drew the idea for the tower on a napkin: a balloon on a rope. It was built in less than a year for the world\'s fair of 1962 and is 184 metres high.', link: 'https://en.wikipedia.org/wiki/Space_Needle' },
     { kind: 'gem', sign: 'Pike Place', title: 'Flying fish', text: 'In this market from 1907 the fish sellers throw the salmon to each other. In 1971 the people of Seattle voted to save it. Rachel, the pig of bronze, collects coins for people in need.', link: 'https://en.wikipedia.org/wiki/Pike_Place_Market' },
@@ -245,7 +258,7 @@ export default {
     { kind: 'shop', sign: 'Starbucks', title: 'A name out of Moby-Dick', text: 'Three friends opened their coffee shop near the market in 1971. The name is that of a sailor in the novel Moby-Dick.', link: 'https://en.wikipedia.org/wiki/Starbucks' },
     { kind: 'gem', sign: 'Mount Rainier', title: 'The mountain Tahoma', text: 'On clear days a white volcano stands over the city, 4,391 metres high. It has 26 great glaciers. Its older name is Tahoma.', link: 'https://en.wikipedia.org/wiki/Mount_Rainier' },
   ],
-  places: [{ name: 'Space Needle', at: [-27.6, 23.2, 1] }, { name: 'Museum of Pop Culture', at: [-29.4, 4.6, 11], find: 'Museum of Pop Culture, Seattle' }, { name: 'Pike Place Market', at: [28.2, 5, 11] }, { name: 'Seattle Great Wheel', at: [44, 9, 20] }, { name: 'Smith Tower', at: [40, 15.4, -1] }, { name: 'Gas Works Park', at: [-49.5, 5, -1] }, { name: 'Fremont Bridge', at: [-38.8, 3, -13], find: 'Fremont Bridge, Seattle' }],
+  places: [{ name: 'Space Needle', is: '184 metres high, built for the world fair of 1962 in less than a year', at: [-27.6, 23.2, 1] }, { name: 'Museum of Pop Culture', is: 'By Frank Gehry, people say it looks like a smashed guitar', at: [-29.4, 4.6, 11], find: 'Museum of Pop Culture, Seattle' }, { name: 'Pike Place Market', is: 'Market from 1907, where the fish sellers throw the salmon', at: [28.2, 5, 11] }, { name: 'Seattle Great Wheel', is: 'A wheel at the water from 2012, 53 metres high', at: [44, 9, 20] }, { name: 'Smith Tower', is: 'Tower from 1914, until 1962 the tallest on the west coast', at: [40, 15.4, -1] }, { name: 'Gas Works Park', is: 'A factory that once made gas from coal, a park since 1975', at: [-49.5, 5, -1] }, { name: 'Fremont Bridge', is: 'Bridge from 1917 that opens for boats about 35 times a day', at: [-38.8, 3, -13], find: 'Fremont Bridge, Seattle' }],
   landmarks(raw) {
     const kit = turned(raw, 0, 0), { THREE, add, slab, std, box, beam, solid, glow, rnd, parkMat, onMode, inside } = kit, spin = (f, n, a0 = 0) => each(n, (j) => f(a0 + (j / n) * TAU, j)), ease = (v) => { const t = min(1, max(0, v)); return t * t * (3 - 2 * t); };
     const relief = (x0, x1, z0, z1, H, n = 1.4) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, round((x1 - x0) * n), round((z1 - z0) * n)).rotateX(-PI / 2), p = g.attributes.position; each(p.count, (j) => p.setY(j, H(p.getX(j) + (x0 + x1) / 2, p.getZ(j) + (z0 + z1) / 2))); g.computeVertexNormals(); add(g, parkMat, (x0 + x1) / 2, 0, (z0 + z1) / 2).castShadow = true; };

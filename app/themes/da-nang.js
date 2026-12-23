@@ -252,6 +252,19 @@ export default {
     tree: (k, x, y, z, s = 1) => (k.rnd() < 0.6 ? coconut(k, x, y, z, (0.85 + k.rnd() * 0.25) * s) : tree(k, x, y, z, 0.18 * s, 0.85 * s, 'flat', '#4f9a55', undefined, 0.45)),
   },
   block: { size: [-37, 55.5, -36, 34], land: ['left'] },
+  tells: {     // what each model and its other versions are, for the person who walks past
+    tree: ['Coconut palm', null, 'A sea almond|Its branches in flat layers', 'A hammock between two palms'],
+    meadow: [null, 'A park by the sea|Palms along a sandy path, basket boats at rest'],
+    house: ['Seaside house|A low house with a bright sheet-metal awning, a roof terrace and a steel water tank', 'A fisher\'s house|Pale blue walls, a tin roof, a round basket boat and nets in the yard', 'A new white villa|Two shifted boxes, a wall of pierced blocks, a small pool'],
+    garden: [null, 'A stone carver\'s yard|Marble lions\' blocks, balls and lanterns between plants', 'A volleyball field on the sand'],
+    shop: ['Mini hotel|A narrow hotel with a balcony on every floor, a painted side wall and a sun roof on top', 'A seafood restaurant|An open hall with a tiled roof, tanks in front, a terrace above', 'A surf cafe in a narrow house|Round balconies, a mural of waves, a deck on the roof'],
+    pond: [null, 'A resort pool|Soft round shapes, white loungers and parasols, palms'],
+    office: ['Beach resort|A white seafront slab with long balconies that step back, and a pool deck on the roof', 'A hotel near the beach|Bays of blue glass that step left and right, a pool on the roof', 'Holiday flats|Slim white frames, plants hanging down, wooden doors'],
+    round: ['Garden hotel|A slim concrete beach hotel with a green strip up its front and planted terraces', 'A beach hotel in terraces|Every few floors step back, with palms and plunge pools on the steps'],
+    twin: ['Riverside twins|A pair of curved glass slabs on a shopping podium by the river, one taller than the other', 'Two slim towers of sea glass|Their tops cut like sails that face each other'],
+    cocoon: ['Coral balconies|A seafront apartment tower with wavy white balconies like coral, bronze shutters and a roof pool', 'A white hotel tower|Fins from top to bottom, two open floors with palms'],
+    sky: ['Sky bar tower|The tallest one, sea-blue glass in three steps with sky gardens, light lines and a sky bar at the top'],
+  },
   secrets: [                                                 // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Dragon Bridge', title: 'The dragon that breathes fire', text: 'Every Saturday and Sunday at 9 in the evening, the 666 metre long Dragon Bridge breathes fire, and then water. It opened on 29 March 2013.', link: 'https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)' },
     { kind: 'gem', sign: 'Han River Bridge', title: 'The bridge people paid for together', text: 'People of Da Nang gave money for this bridge, which opened on 29 March 2000. It turns to let ships pass, the only bridge working in Vietnam that does.', link: 'https://en.wikipedia.org/wiki/Han_River_Bridge' },
@@ -266,7 +279,7 @@ export default {
     { kind: 'lantern', sign: 'Basket boat', title: 'A boat like a basket', text: 'Fishermen weave these round boats from bamboo and make them watertight with resin or tar. One story says that they were invented to avoid a tax on boats, but nobody is sure.', link: 'https://saigoneer.com/saigon-culture/20609-thung-chai-basket-boats-a-key-part-of-everyday-life-in-coastal-vietnam' },
     { kind: 'plaque', sign: 'Tourane', title: 'The name on old maps', text: 'On old French maps you will not find Da Nang. Under French rule, from 1889, the city was called Tourane.', link: 'https://en.wikipedia.org/wiki/Da_Nang' },
   ],
-  places: [{ name: 'Dragon Bridge', at: [35, 12.8, -23.6] }, { name: 'Lady Buddha', at: [-27.6, 14.6, 7], find: 'Lady Buddha, Linh Ung Pagoda, Son Tra, Da Nang' }, { name: 'Administrative Center', at: [-27.6, 15.9, -4], find: 'Da Nang Administrative Center' }, { name: 'Tran Thi Ly Bridge', at: [35, 6, 19.5] }, { name: 'Marble Mountains', at: [29.4, 7.6, -8.6] }, { name: 'Da Nang Cathedral', at: [47, 8.4, 27], find: 'Da Nang Cathedral' }, { name: 'My Khe Beach', at: [0, 0.9, 23] }],   // each gets a small pin that opens Google Maps
+  places: [{ name: 'Dragon Bridge', is: '666 metres long, it breathes fire and water at the weekend', at: [35, 12.8, -23.6] }, { name: 'Lady Buddha', is: '67 metres tall, she looks out to sea and protects those who fish', at: [-27.6, 14.6, 7], find: 'Lady Buddha, Linh Ung Pagoda, Son Tra, Da Nang' }, { name: 'Administrative Center', is: 'The city hall from 2014, 34 floors in the shape of a lighthouse', at: [-27.6, 15.9, -4], find: 'Da Nang Administrative Center' }, { name: 'Tran Thi Ly Bridge', is: 'Bridge from 2013 that looks like a sail, 145 metres high', at: [35, 6, 19.5] }, { name: 'Marble Mountains', is: 'Five hills named after metal, water, wood, fire and earth', at: [29.4, 7.6, -8.6] }, { name: 'Da Nang Cathedral', is: 'Built in 1923, called the Rooster Church after the bird on its top', at: [47, 8.4, 27], find: 'Da Nang Cathedral' }, { name: 'My Khe Beach', is: 'The long sandy beach of the city, from Son Tra to the Marble Mountains', at: [0, 0.9, 23] }],   // each gets a small pin that opens Google Maps
   landmarks(kit) {
     const { THREE, add, slab, std, box, block, beam, beacon, rounded, solid, scene, parkMat, waterMat, onMode, rnd } = kit, V = (...p) => new THREE.Vector3(...p);
     const cyl = (m, x, y, z, a, b, h, s = 24) => { const o = add(new THREE.CylinderGeometry(a, b, h, s), m, x, y + h / 2, z); o.castShadow = true; return o; };
