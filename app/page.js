@@ -62,7 +62,7 @@ function build(grows) {
 }
 export async function open(h) {
   hooks = h; const code = import('./city.js'), wanted = /^#[a-z-]+$/.test(location.hash) ? location.hash.slice(1) : localStorage.getItem('streak:city') ?? (await import('./zones.js')).cityNearby(CITIES) ?? 'tokyo';
-  await useCity(wanted).catch(() => useCity('tokyo')); engine = await code; form(); build(true); if (login) show(login, S.yearNo);
+  await useCity(wanted).catch(() => useCity('tokyo')); engine = await code; if ($('who')) form(); build(true); if (login) show(login, S.yearNo);
 }
 
 /* ---------- the person ---------- */

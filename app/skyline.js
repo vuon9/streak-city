@@ -26,7 +26,9 @@ export function skylineSVG(days, mode, who, theme, colors = 'original', names = 
   weeks.forEach((w, i) => {
     const x = 20 + i * step, wins = tall(w.n), rows = Math.ceil(wins / 3);
     if (w.m !== seen) { labels += names === 'signs' ? `<rect x="${r(x)}" y="273" width="34" height="18" rx="5" fill="${colors === 'month' ? MONTH_COLORS[w.m] : '#fffaf0'}"/><text x="${r(x + 17)}" y="286" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${colors === 'month' && !theme.darkText.includes(w.m) ? '#fff' : '#10283c'}">${MONTHS[w.m]}</text>` : names === 'off' ? '' : `<text x="${r(x)}" y="287" style="font-size:13px"${names === 'faded' ? ' opacity=".5"' : ''}>${MONTHS[w.m]}</text>`; seen = w.m; }
+    if (!wins && T.rest) { extra += T.rest({ x, w: tw, G, c, r }); return; }
     if (!wins) { extra += `<circle cx="${r(x + tw / 2)}" cy="${G - 4}" r="4" fill="${c.plot}"/>`; return; }
+    if (T.low) { extra += T.low({ x, w: tw, n: w.n, G, c, wall: wall(w.m, i), i, r }); return; }   // a low city draws its own weeks
     const h = rows * rh + 5, y = G - h;
     walls += `<path fill="${wall(w.m, i)}" d="M${r(x)} ${G}V${r(y)}h${r(tw)}V${G}z"/>`;
     extra += `<path fill="#000" opacity=".1" d="M${r(x + tw * 0.72)} ${G}V${r(y)}h${r(tw * 0.28)}V${G}z"/>`;
@@ -40,7 +42,7 @@ export function skylineSVG(days, mode, who, theme, colors = 'original', names = 
       if (k < wins) lit += p; else dim += p;
     }
   });
-  let far = `M0 ${G}`; for (let i = 0; i < 30; i++) far += `V${G - 24 - ((i * 37) % 11) * 4}h28`; far += `V${G}z`;
+  let far = `M0 ${G}`; if (!T.low) for (let i = 0; i < 30; i++) far += `V${G - 24 - ((i * 37) % 11) * 4}h28`; far += `V${G}z`;
   const line = T.line ? train(T.line) : traffic(theme.street.paint, mode);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${total} commits in ${YEAR} drawn as a ${theme.city} skyline, one tower per week">
 <style>text{font:600 11px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:${c.label}}.t{animation:t 16s linear infinite}.b{animation:b 2.4s ease-in-out infinite}@keyframes t{from{transform:translate(-190px,261px)}to{transform:translate(${W + 20}px,261px)}}@keyframes b{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.t,.b{animation:none}.t{transform:translate(300px,261px)}}</style>

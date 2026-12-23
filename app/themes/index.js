@@ -7,6 +7,7 @@ export const CITIES = [
   { id: 'ho-chi-minh-city', city: 'Ho Chi Minh City', country: 'VN', area: 'Asia', at: [10.78, 106.7] },
   { id: 'hanoi', city: 'Hanoi', country: 'VN', area: 'Asia', at: [21.03, 105.85] },
   { id: 'da-nang', city: 'Da Nang', country: 'VN', area: 'Asia', at: [16.07, 108.22] },
+  { id: 'hue', city: 'Hue', country: 'VN', area: 'Asia', at: [16.46, 107.59], about: true },
   { id: 'ban-me-thuot', city: 'Ban Me Thuot', country: 'VN', area: 'Asia', at: [12.67, 108.04] },
   { id: 'singapore', city: 'Singapore', country: 'SG', area: 'Asia', at: [1.29, 103.85] },
   { id: 'paris', city: 'Paris', country: 'FR', area: 'Europe', at: [48.86, 2.35] },

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" class="night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About the city | Streak City</title><meta name="description" content="The places, houses, streets and colours of a city built from GitHub commits.">
+<link rel="stylesheet" href="../fonts/fonts.css"><link rel="stylesheet" href="../page.css"><link rel="icon" href="../tab-icon.png"><link rel="apple-touch-icon" href="../phone-icon-180.png">
+<style>
+*{touch-action:auto}html{scroll-padding-top:16px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body,button,.button{font-family:var(--text,"Zen Kaku Gothic New"),system-ui,sans-serif}h1,h2,h3{font-family:var(--title,"Dela Gothic One"),system-ui,sans-serif;font-weight:var(--weight,400);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:0}h1{font-size:clamp(30px,min(4.6vw,6.2svh),56px)}h2{font-size:clamp(28px,3.6vw,44px)}h3{font-size:24px}p{max-width:64ch}a{color:var(--accent)}
+#hero{position:relative;height:min(860px,88svh);min-height:480px;overflow:hidden;background:linear-gradient(var(--sky),var(--haze) 72%)}#city{position:absolute;inset:0}#city canvas{touch-action:pan-y!important}
+#hero header{position:absolute;left:max(16px,4vw);top:clamp(16px,3vw,34px);max-width:min(820px,calc(100% - 32px));pointer-events:none;transition:opacity .25s}#hero header p{margin-top:8px;max-width:none;text-wrap:balance}#hero.near header{opacity:0}#hero .pins a::after{content:none}
+#hero .float{position:absolute;inset:auto max(16px,4vw) 20px;pointer-events:none}#hero .float>*{pointer-events:auto}#back{margin-left:auto}#hero .float .button.main{min-height:52px;font-size:16px;background:var(--accent);color:var(--on-accent);box-shadow:var(--lift)}
+section{padding:clamp(44px,6vw,84px) max(16px,4vw,calc((100vw - 1240px)/2))}section:nth-of-type(even){background:var(--panel)}.lead{margin-top:14px;font-size:18px;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px;margin-top:30px}.two p{margin-top:6px}
+#places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 24px;margin-top:36px}#places article{scroll-margin-top:16px}.shot{aspect-ratio:45/32;border-radius:14px;overflow:hidden;background:linear-gradient(var(--sky),var(--haze))}.shot canvas{display:block;width:100%;height:100%;object-fit:cover;animation:come .5s}@keyframes come{from{opacity:0}}.wide{grid-column:span 2}.wide .shot{aspect-ratio:2.93}.full{grid-column:1/-1}.full .shot{aspect-ratio:2.9}.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px 32px}
+#places h3{margin-top:16px}#places small{display:block;font-size:15px;color:var(--accent);font-weight:700}#places p{margin-top:6px}#places nav{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}#places nav>*{display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--accent);background:none;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.models{margin-top:36px}.models .names{grid-template-columns:repeat(8,1fr);gap:0}.models .names.four{grid-template-columns:repeat(4,1fr)}#towers img{margin:-3% 0 -1.5%}.names b{color:var(--accent)}.names p{margin:4px auto 0;font-size:14px;line-height:1.4;max-width:24ch}
+#year{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:30px}#year div{padding:14px 16px 16px;border-radius:12px;min-height:104px}#year b{display:block;font:var(--weight,400) 24px/1.15 var(--title,"Dela Gothic One"),sans-serif}
+#end{text-align:center}#end p{margin-inline:auto}#end .button{margin-top:24px}
+@media(max-width:900px){#places,#year{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#places{grid-template-columns:minmax(0,1fr)}.wide{grid-column:auto}:is(.wide,.full) .shot{aspect-ratio:3/2}#hero .float button{padding:0 11px}#hero .float{gap:6px}#time button{font-size:0;gap:0}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.js"}}</script>
+<script>{ const hour = new Date().getHours(); document.documentElement.classList.toggle('night', hour < 6 || hour > 17); }   // by day from 6:00 to 18:00 on the visitor's clock, like the city
+if (location.hostname === 'vuon9.github.io') { const s = document.createElement('script'); s.src = '/analytics.js'; s.dataset.title = 'Streak City'; document.head.append(s); }</script>
+</head><body>
+<div id="hero"><div id="city" role="img" aria-label="A 3D model of the city"></div><header><h1 id="head"></h1><p id="intro"></p></header><div class="float"><span id="time"></span><button type="button" id="whole" hidden>Whole city</button><a class="button main" id="back" data-track="about_build"></a></div></div>
+<main></main>
+<script type="module">
+// The page about one city: about/#hue. The words come from about/<city>.js, every picture is taken from the 3D city itself.
+import { $, S, open, choice, guideTo, fly, set, still } from '../page.js';
+import { mapLink } from '../pins.js';
+const id = location.hash.slice(1), home = `../${location.search}#${id}`;
+let A; try { A = (await import(`./${id}.js`)).default; } catch { location.replace(home); await new Promise(() => {}); }   // a city without this page
+const root = document.documentElement, RAD = Math.PI / 180, two = (list) => `<div class="two${list.length > 3 ? ' four' : ''}">${list.map(([h, t]) => `<div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`;
+if (A.title) { root.style.setProperty('--title', A.title); root.style.setProperty('--text', A.text); root.style.setProperty('--weight', 700); } if (A.accent) document.head.insertAdjacentHTML('beforeend', `<style>:root{--accent:${A.accent[0]}}:root.night{--accent:${A.accent[1]}}</style>`);
+$('head').textContent = A.head; $('intro').textContent = A.intro; $('time').innerHTML = choice('time'); $('back').href = home;
+// the camera of page.js wants radians, measured from straight above
+const shot = ({ t, r, up, turn }) => ({ t, r, up: (90 - up) * RAD, turn: turn * RAD });
+const stale = new Set(), seen = new Set(); let due = false;
+// Takes the pictures near the screen, one in each frame, and again when day turns to night.
+function take() {
+  due = false; const el = [...stale].find((e) => seen.has(e)); if (!el || !S.city?.ready) return; stale.delete(el);
+  const { t, r, up, turn } = shot(A.places[el.dataset.shot].shot), w = Math.min(1600, Math.round(el.clientWidth * Math.min(2, devicePixelRatio))), flat = r * Math.sin(up);
+  el.replaceChildren(S.city.photo([t[0] + flat * Math.sin(turn), t[1] + r * Math.cos(up), t[2] + flat * Math.cos(turn)], t, w, Math.round(w * el.clientHeight / el.clientWidth))); soon();
+}
+function soon() { if (!due) { due = true; requestAnimationFrame(take); } }
+const near = new IntersectionObserver((all) => { for (const { target, isIntersecting } of all) seen[isIntersecting ? 'add' : 'delete'](target); soon(); }, { rootMargin: '400px' });
+const again = () => { for (const el of document.querySelectorAll('[data-shot]')) stale.add(el); for (const [i, el] of ['towers', 'parks'].entries()) { $(el).innerHTML = guideTo(!!i); $(el).querySelectorAll('li').forEach((li, k) => li.insertAdjacentHTML('beforeend', `<p>${A.low.models[KINDS[i][k]]}</p>`)); } soon(); }, KINDS = [['house', 'shop', 'office', 'round', 'twin', 'cocoon', 'sky', 'streak'], ['tree', 'meadow', 'garden', 'pond']];
+let built = false;
+open({
+  built() {
+    const T = S.theme, name = (p) => p.name ?? p.of, pin = (p) => T.places.find((q) => q.name === p.of); document.title = `About ${T.city} | Streak City`; $('back').textContent = S.who ? `Back to ${S.who}'s ${T.city}` : `Build my year in ${T.city}`; if (built) return; built = true;
+    document.querySelector('main').innerHTML = `<section><h2>${A.walk.title}</h2><p class="lead">${A.walk.lead}</p>${two(A.walk.notes)}</section>
+<section><h2>${T.places.length} places to know</h2><div id="places">${A.places.map((p, i) => `<article id="place-${i}"${p.full ? ' class="full"' : p.wide ? ' class="wide"' : ''}><div class="shot" data-shot="${i}" role="img" aria-label="${name(p)} in the 3D city"></div><h3>${name(p)}</h3><small>${p.local}</small><p>${p.text}</p><nav aria-label="${name(p)}"><button type="button" data-go="${i}">See it in the city</button>${pin(p) ? `<a href="${mapLink(pin(p), T.city)}" target="_blank" rel="noopener" data-track="open_map">Google Maps</a>` : ''}${p.link ? `<a href="${p.link}" target="_blank" rel="noopener">Read more</a>` : ''}</nav></article>`).join('')}</div></section>
+<section><h2>${A.low.title}</h2><p class="lead">${A.low.lead}</p>${two(A.low.notes)}<div class="models" id="towers"></div><div class="models" id="parks"></div></section>
+<section><h2>${A.moves.title}</h2>${two(A.moves.list)}</section>
+<section><h2>${A.year.title}</h2><p class="lead">${A.year.lead}</p><div id="year">${A.year.months.map((t, m) => `<div style="background:${T.monthColors[m]};color:${T.darkText.includes(m) ? '#1c1033' : '#fff'}"><b>${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]}</b>${t}</div>`).join('')}</div></section>
+<section id="end"><h2>${T.secrets.length} stories are hidden in the city</h2><p class="lead">They are about its history, its food and what its people are proud of. Walk, swim or fly to find them.</p><a class="button main" href="${home}" data-track="about_walk">Go to the city</a></section>`;
+    for (const el of document.querySelectorAll('[data-shot]')) near.observe(el);
+    const pins = document.querySelector('.pins'); pins.setAttribute('aria-label', 'Places in the city');
+  },
+  ready() { again(); }, changed(k) { if (k === 'time') again(); },
+});
+const hero = $('hero'), whole = (v) => { $('whole').hidden = v; };
+hero.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true });   // the wheel scrolls the page; with Ctrl or a pinch it zooms the city
+addEventListener('click', (e) => {
+  const a = e.target.closest('.pins a'); if (a) { e.preventDefault(); const i = A.places.findIndex((p) => p.of === a.textContent); $(`place-${i}`)?.scrollIntoView(); return; }
+  const b = e.target.closest('[data-go]'); if (b) { const s = shot(A.places[b.dataset.go].shot); hero.scrollIntoView(); setTimeout(() => fly({ ...s, r: s.r * Math.max(0.8, 0.8 / S.city.cam.aspect) }, 1600), still ? 0 : 350); whole(false); }
+});
+$('whole').onclick = () => { set('view', 'skyline'); whole(true); };
+</script></body></html>

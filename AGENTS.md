@@ -18,6 +18,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/layers.js` | Lifts the smaller of two surfaces in the same place by a hair, so they do not flicker. `tools/flicker.cjs` checks it |
 | `app/life.js` | Lamps, street trees, the quay, light on the road at night, and birds |
 | `app/roads.js` | The streets outside the months, which tie every bridge to the city. A theme sets them in `roads` |
+| `app/about/` | The page about one city, `about/#hue`, behind the "i" beside the title. `index.html` is shared, `<id>.js` has the words and where each picture is taken from; a city gets the "i" with `about: true` in `themes/index.js` |
 | `app/pins.js` | The small pins over the famous places, which open Google Maps |
 | `app/parts.js` | Building parts, trees and small things that every theme can use |
 | `app/walk.js` | The person you drag onto the city: walking, swimming, flying, riding vehicles, and what is solid |

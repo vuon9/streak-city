@@ -119,7 +119,7 @@ const HEIGHTS = {
   medium: (n) => 0.35 + 3.6 * Math.log(1 + n / 7.2),
   low: (n) => 0.35 + 1.3 * Math.log(1 + n / 2.6),
 };
-export const heightFor = (n) => HEIGHTS[height](n);
+export const heightFor = (n) => (T.heightFor ?? HEIGHTS[height])(n, height);   // a low city sets its own heights
 function mast(x, y, z, len, i) { box(x, y, z, 0.06, len, 0.06, '#d8dde0', i); beacons.push([x, y + len + 0.05, z]); }
 function rounded(x, y, z, h, rx, rz, shape, col, i, rows = 1, N = 18) {   // a round body whose radius follows shape(0..1)
   const at = (k, t) => { const a = (k / N) * 6.28319, q = shape(t); return [x + Math.cos(a) * rx * q, y + h * t, z + Math.sin(a) * rz * q]; }, u = Math.floor((rnd() * 16) / win.S) * win.S, v = Math.max(1, Math.round(h / rows / 0.21));
@@ -530,12 +530,15 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   setTimeout(() => Promise.all([renderer.compileAsync(sky, eye), renderer.compileAsync(scene, cam)]).then(() => { if (gone) return; ready = true; last = performance.now(); renderer.shadowMap.needsUpdate = true; onReady?.(); if (!on) draw(); }));
   const pose = () => [foot ? home.clone() : overhead(), ctl.target.clone(), zoom(), ctl.autoRotate], setPose = ([p, t, , turning]) => { if (foot) exit(); cam.position.copy(p); ctl.target.copy(t); ctl.autoRotate = turning; pin = null; stay(); ask(); };
   // a still of the skyline view for the README, drawn with the same choices as the page
-  const film = (...how) => fromSky(() => still3D(...how)), capture = (...how) => film(...how)[0];   // film: the same picture at several times, in seconds
-  function still3D(turn = 0, close = false, w = 1680, h = 720, times = []) {
-    const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, was = view, look = ctl.target.clone(), keepFit = [middle.y, reach]; frame.visible = false; view = 'skyline'; const g = grow.value, rising = g < RISE; grow.value = 99; if (rising) renderer.shadowMap.needsUpdate = true;
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; const upright = tall; tall = false; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); const now = [time.value, clock, blink.material.opacity];
+  const film = (turn = 0, close = false, w = 1680, h = 720, times) => fromSky(() => still3D(w, h, () => { const was = view, upright = tall; view = 'skyline'; tall = false; cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); tall = upright; view = was; }, times));   // the same picture at several times, in seconds
+  const capture = (...how) => film(...how)[0];
+  // a picture of one place, seen from p, with t in the middle
+  const photo = (p, t, w, h) => fromSky(() => still3D(w, h, () => { cam.clearViewOffset(); cam.fov = 28; cam.position.set(...p); cam.lookAt(...t); }))[0];
+  function still3D(w, h, aim, times = []) {
+    const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, look = ctl.target.clone(), keepFit = [middle.y, reach]; frame.visible = false; const g = grow.value, rising = g < RISE; grow.value = 99; if (rising) renderer.shadowMap.needsUpdate = true;
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.aspect = w / h; aim(); cam.updateProjectionMatrix(); const now = [time.value, clock, blink.material.opacity];
     const take = (t) => { if (t !== undefined) moment(t); draw(); const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, 0, 0); return out; }, all = times.length ? times.map(take) : [take()];
-    tall = upright; view = was; if (times.length) { trains(now[1]); [time.value, , blink.material.opacity] = now; }
+    if (times.length) { trains(now[1]); [time.value, , blink.material.opacity] = now; }
     [cam.aspect, cam.fov] = [keep[2], keep[3]]; cam.position.copy(keep[0]); cam.quaternion.copy(keep[1]); ctl.target.copy(look); [middle.y, reach] = keepFit; lift(); frame.visible = fr; grow.value = g; if (rising) renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(keep[4]); renderer.setSize(host.clientWidth, host.clientHeight); draw(); return all;
   }
@@ -544,5 +547,5 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     gone = true; run(false); flags.remove(); cancelAnimationFrame(once); quiet.abort(); size.disconnect(); seenBy.disconnect(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
+  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, photo, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
 }
