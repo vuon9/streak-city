@@ -384,7 +384,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   }
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, ctl = { target: new THREE.Vector3(), autoRotate: !still };   // target: the place in the middle of the picture, that zooming and turning go around
-  renderer.domElement.style.touchAction = 'pan-y'; let view = 'skyline';
+  renderer.domElement.style.touchAction = 'none'; let view = 'skyline';   // or the browser takes a slanted swipe for scrolling, and the turn stops halfway
   // the whole block fits the picture from every side: its corners and the tops of its buildings decide the distance
   const middle = new THREE.Vector3((bl + br) / 2, 3, (bb + bf) / 2), outline = [bl, br].flatMap((x) => [bb, bf].flatMap((z) => [BOTTOM, 0].map((y) => new THREE.Vector3(x, y, z))));
   scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.parent === earth.group) return; const p = o.geometry.attributes.position, v = new THREE.Vector3(); if (!p) return; for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y > 6 && cuts.every((c) => c.distanceToPoint(v) > 0)) outline.push(v.clone()); } });
@@ -411,8 +411,8 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const overhead = () => new THREE.Vector3().setFromSphericalCoords(cur.r, cur.up, cur.turn).add(ctl.target);   // where the camera in the sky belongs
   // foot: the person who walks, see walk.js. Until they leave, the camera belongs to them, and home keeps its place in the sky.
   let foot = null; const home = new THREE.Vector3();
-  function enter(w) { if (!foot) home.copy(overhead()); foot = w; coming = 0; ctl.autoRotate = false; unmark(); renderer.domElement.style.touchAction = 'none'; near(); ask(); }
-  function exit() { foot = null; cam.fov = 40; cam.near = 1; cam.position.copy(home); cam.lookAt(ctl.target); renderer.domElement.style.touchAction = 'pan-y'; lift(); near(); ask(); }
+  function enter(w) { if (!foot) home.copy(overhead()); foot = w; coming = 0; ctl.autoRotate = false; unmark(); near(); ask(); }
+  function exit() { foot = null; cam.fov = 40; cam.near = 1; cam.position.copy(home); cam.lookAt(ctl.target); lift(); near(); ask(); }
   function fromSky(fn) { if (!foot) return fn(); const w = foot; exit(); const out = fn(); enter(w); return out; }   // does something with the camera in the sky while a person walks
   const zoom = () => cur.r / reach, near = () => host.parentElement.classList.toggle('near', !!foot || zoom() < 0.6);   // the title makes way for the city
   function stay() { const v = cam.position.clone().sub(ctl.target), r = v.length(); slid = false; coming = 0; cur = { r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z), mid: cur.mid }; Object.assign(want, cur, { mid: pin ? cur.mid : 0 }); want.t.copy(ctl.target); moving = want.mid !== cur.mid; cam.lookAt(ctl.target); near(); }   // the camera was put somewhere, so it stays there
