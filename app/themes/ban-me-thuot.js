@@ -206,7 +206,6 @@ export default {
     lamp(k, x, y, z) { k.box(x, y, z, 0.035, 0.95, 0.035, '#8fa0a6'); k.beam([x, y + 0.92, z], [x, y + 1, z + 0.14], 0.03, '#8fa0a6'); lit(k, x, y + 0.97, z + 0.16, 0.07, 0.03, 0.1, '#fff3d6'); k.box(x, y + 0.6, z, 0.14, 0.16, 0.02, k.pick(['#b8432f', '#2f5f8a', '#d9a03a'])); },
     tree: (k, x, y, z, s = 1) => tree(k, x, y, z, 0.19 * s, (1.2 + k.rnd() * 0.35) * s, 'tall', k.pick(['#4a8442', '#5a9449']), undefined, 0.48),
   },
-  terrain: [['waves', 4.5]],
   block: { size: [-40, 48, -55, 27] },
   secrets: [                                                 // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Volcanoes', title: 'The land of volcanoes', text: 'South of the city, in Đắk Nông, old volcanoes such as Nâm Kar, Nâm Gle and Nâm Blang still show their craters. Nâm Blang was last active about 200,000 years ago. UNESCO made this land a Global Geopark in 2020.', link: 'https://old.daknong.gov.vn/web/dak-nong-english/67/-/view_content/85350290-the-most-stunning-volcanos-in-dak-nong-unesco-global-geopark.html' },

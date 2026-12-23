@@ -79,7 +79,6 @@ export default {
   street: { left: true, blocks: { car: 1.4, taxi: 0.2, bus: 0.4, tuktuk: 2, scooter: 8, bicycle: 0.7 }, ring: { car: 6, bus: 3, tuktuk: 5, taxi: 1 }, people: { person: 14, parasol: 1 }, paint: { tuktuk: ['#efbb22', '#f3c638', '#2c3238'], taxi: ['#f6f6f2', '#dfe4e7'], bus: ['#c93a3c', '#2f9fb5', '#4a9a5a'], car: ['#f4f4f0', '#b9c0c6', '#2d3440', '#8a2f35', '#2f66a8', '#e9e2d0'], scooter: ['#23282e', '#c8372d', '#2f66a8', '#e8eaea', '#2f9a8a', '#d59a35'] } },
   roads: [{ w: 1.7, path: [[25, -1], [21, -1]] }, { w: 1.7, path: [[17, 17.6], [17, 14]] }],
   ends: [[51, 9]],
-  terrain: [['waves', 3], ['hill', -14, 0, 9, 3]],
   block: { size: [-37, 62, -37, 37.5], land: ['left', 'back'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Shaniwar Wada', title: 'Spikes against elephants', text: 'The Peshwas ruled from this fort from 1732. The great gate has 72 spikes, to stop elephants in a war. Legend says that on nights with a full moon a murdered prince still calls for help.', link: 'https://en.wikipedia.org/wiki/Shaniwar_Wada' },

@@ -234,7 +234,6 @@ export default {
     side(k, x, y, a, b, m) { const D = m % 2 ? 1 : -1, W = '#7d6a58'; for (const t of [0.04, 0.5, 0.96]) { const z = a + (b - a) * t; k.box(x, y, z, 0.05, 1.3, 0.05, W); k.box(x + D * 0.08, y + 1.2, z, 0.36, 0.03, 0.03, W); } for (const q of [-0.06, 0.08, 0.22]) k.beam([x + D * q, y + 1.24, a], [x + D * q, y + 1.24, b], 0.01, '#4a555c'); },
     quay: [(k, x, y, z) => { k.bench(x - 0.3, y, z); k.box(x + 0.25, y, z + 0.3, 0.12, 0.12, 0.12, SANDSTONE); }, (k, x, y, z) => stall(k, x, y, z, '#4fa8d0', 0.46), (k, x, y, z) => { k.box(x, y, z + 0.2, 0.03, 0.42, 0.03, WHITE); k.box(x, y + 0.26, z + 0.22, 0.13, 0.13, 0.03, '#e4574f'); }],
   },
-  terrain: [['waves', 3.5]],
   block: { size: [-38, 66.5, -30, 35.6], land: ['left'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Opera House', title: 'A million tiles', text: 'The white shells have 1,056,006 tiles. The architect, Jørn Utzon from Denmark, left in 1966. He never came back to see his masterpiece.', link: 'https://en.wikipedia.org/wiki/Sydney_Opera_House' },

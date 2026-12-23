@@ -271,7 +271,6 @@ export default {
     skip: [-17],
     quay: [(k, x, y, z) => { for (const s of [-0.3, 0.3]) k.bench(x + s, y, z + 0.1); blooms(k, x, y, z - 0.2, 1, 0.2, ROSE); }, (k, x, y, z) => { for (const s of PM) parts.parasol(k, x + s * 0.36, y, z, s > 0 ? '#2f7fb0' : '#c8453a'); }, (k, x, y, z) => stall(k, x, y, z, '#3a9a7a', undefined, 0.5, ['#f0c23c', '#e0a83a', '#d8574a'])],
   },
-  terrain: [['waves', 2], ['hill', 12, -6, 11, 4.5]],
   block: { size: [-66, 43, -24, 36], land: ['back', 'right'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'The Great Pyramid', title: '3,700 years the tallest', text: 'The Great Pyramid is about 4,600 years old and made of some 2.3 million blocks. For more than 3,700 years nothing that people built was taller.', link: 'https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza' },

@@ -216,7 +216,6 @@ const kyoto = {
     tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.3) willow(k, x, y, z, 0.18 * s, 0.95 * s, undefined, '#9ab86a'); else if (r < 0.55) k.quietTree(x, y, z, 0.75 * s); else if (r < 0.7) tree(k, x, y, z, 0.2 * s, 0.8 * s, 'round', '#f0c3d3', undefined, 0.35); else tree(k, x, y, z, 0.17 * s, 0.85 * s, 'round', '#6d9a4a', undefined, 0.4); },
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); parasol(k, x + 0.3, y, z, '#c8352b', undefined, 0.22); }, (k, x, y, z) => { for (const [a, r] of [[-0.35, 0.14], [0, 0.18], [0.35, 0.12]]) k.rounded(x + a, y, z, r * 1.2, r, r, (t) => Math.sqrt(1 - t * t * 0.92), '#5f8f4a', undefined, 3, 9); }, (k, x, y, z) => bamboo(k, x, y, z, 0.9, 0.4, 9, 1.2)],
   },
-  terrain: [['hill', -12, -7, 12, 6], ['hill', 13, -7, 10, 4.5]],
   block: { size: [-37, 37, -21, 33] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Kinkaku-ji', title: 'The golden house that burned', text: 'In 1950 a young monk set the Golden Pavilion on fire, and it burned to the ground. The one that stands today is from 1955. Its two upper floors are covered in pure gold leaf.', link: 'https://en.wikipedia.org/wiki/Kinkaku-ji' },

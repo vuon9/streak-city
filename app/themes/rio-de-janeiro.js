@@ -224,7 +224,6 @@ const rio = {
     side(k, x, y, a, b) { const K = at(k, x, y, (a + b) / 2, -1, 1, 1); K.box(0, 0, 0, b - a, 0.012, 0.2, WH); mosaic(K, 0.016, 0, b - a, 0.2, 2, 0.16, 0.64); },
     birds: '#f4f8fa',
   },
-  terrain: [['hill', -5, -7, 9, 7.5], ['hill', 11, -4, 9, 6], ['hill', -14, 4, 8, 4]],
   block: { size: [-46, 62, -41, 35], land: ['left', 'back'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Christ the Redeemer', title: 'Arms wide open', text: 'The statue has stood on its mountain since 1931. It is 30 metres high and covered in small pieces of soapstone. In 2014 lightning broke off a part of one finger.', link: 'https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)' },

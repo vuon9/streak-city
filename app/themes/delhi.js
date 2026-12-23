@@ -238,7 +238,6 @@ const delhi = {
     lamp(k, x, y, z) { k.box(x, y, z, 0.07, 0.1, 0.07, '#2f5a4c'); k.box(x, y + 0.1, z, 0.035, 0.78, 0.035, '#2f5a4c'); k.box(x, y + 0.84, z, 0.28, 0.025, 0.025, '#2f5a4c'); for (const s of [-0.12, 0.12]) lit(k, x + s, y + 0.86, z, 0.07, 0.1, 0.07, '#fff0cf'); },
     tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.16) k.quietTree(x, y, z, 0.8 * s); else tree(k, x, y, z, 0.2 * s, (0.9 + r * 0.4) * s, 'round', r < 0.28 ? '#e2603c' : r < 0.65 ? '#4a7f45' : '#5f9850', undefined, 0.42); },
   },
-  terrain: [['waves', 2], ['ridge', [-13, -9], [-9, 8], 9, 2.5]],
   block: { size: [-37, 62, -34, 37] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Red Fort', title: 'The throne that was taken', text: 'Shah Jahan had the Red Fort built from 1639. A Persian king took its Peacock Throne away in 1739. In August 1947 the flag of free India went up over the gate.', link: 'https://en.wikipedia.org/wiki/Red_Fort' },

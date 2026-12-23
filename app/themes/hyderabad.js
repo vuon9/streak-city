@@ -89,7 +89,6 @@ const theme = {
   density: 18500,   // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 1.6, taxi: 0.4, bus: 0.4, tuktuk: 3, scooter: 5, bicycle: 0.4 }, ring: { car: 6, taxi: 2, bus: 4, tuktuk: 6 }, people: { person: 15, parasol: 1 }, paint: { tuktuk: ['#f3c11d', '#f6cd3a'], taxi: ['#f6f6f2', '#dfe4e7'], bus: ['#c8323c', '#2f8f5a', '#2f74c0'], car: ['#f4f4f0', '#b9c0c6', '#2d3440', '#7d2c33', '#2f66a8'], scooter: ['#23282e', '#c8372d', '#2f66a8', '#8a9299'] } },
   roads: [{ w: 1.4, path: [[24.4, -26.5, 1.65], [29.7, -26.4], [32.6, -24], [33, -18.6], [30, -16.9], [24, -16.7], [19, -14]] }, { w: 1.4, path: [[-16.4, -26.5, 1.65], [-20, -26], [-20.5, -23], [-19.4, -14]] }, { w: 1.6, path: [[36.6, 21], [34.9, 19.8], [34, 16.6], [28, 16], [20, 14]] }],
-  terrain: [['waves', 2.5], ['hill', -12, 3, 10, 3]],
   block: { size: [-37, 62, -34, 34], land: ['left', 'right', 'back'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'plaque', sign: 'Charminar', title: 'Thanks for the end of a plague', text: 'Four minarets, 56 metres high, stand at the heart of the old city since 1591. Most people believe that the king built it when a plague was over.', link: 'https://en.wikipedia.org/wiki/Charminar' },

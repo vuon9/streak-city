@@ -125,7 +125,6 @@ const theme = {
     },
   },
 
-  terrain: [['hill', 8, -6, 12, 6], ['hill', -9, 6, 10, 3.5]],
   block: { size: [-40, 51, -24, 34] },
   more: {
   house: [

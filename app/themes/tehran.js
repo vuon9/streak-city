@@ -258,7 +258,6 @@ export default {
     side(k, x, y, a, b) { const c = (a + b) / 2, l = b - a; for (const s of PM) k.box(x + s * 0.05, y - 0.02, c, 0.03, 0.045, l, '#c3c8c2'); k.pool([x - 0.036, y + 0.008, b], [x + 0.036, y + 0.008, b], [x + 0.036, y + 0.008, a], [x - 0.036, y + 0.008, a], '#ffffff'); },
     quay: [(k, x, y, z) => { blooms(k, x, y, z - 0.12, 1.1, 0.3, ROSE, 16); k.bench(x, y, z + 0.25); }, (k, x, y, z) => { water(k, x, y, z, 0.9, 0.24, TURQ); for (const s of [-0.58, 0.58]) cypress(k, x + s, y, z, 0.7); }],
   },
-  terrain: [['slope', 7.5]],
   block: { size: [-37, 62, -32, 37] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Azadi Tower', title: '8,000 white stones', text: 'Hossein Amanat won the contest for this tower in 1966. It is made of 8,000 blocks of white marble. Since 1979 it is called Azadi, which means freedom.', link: 'https://en.wikipedia.org/wiki/Azadi_Tower' },

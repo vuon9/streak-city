@@ -89,7 +89,6 @@ const theme = {
   },
   paint: BRICK, roofs: [SLATE, '#5c6973', '#73808a'], offices: ['#d9dcd8', '#c9b083', '#b9c8d0'],
   signs: [['PUB', BOTTLE, '#f1d27a'], ['TEA', WHITE, NAVY], ['COMMIT', '#1f3f96', '#ffffff'], ['BOOKS', '#23272c', WHITE], ['MERGE', '#c81e2b', '#ffffff'], ['CHIPS', '#7fb6d0', '#16304a'], ['PUSH', WHITE, '#c81e2b'], ['BAKERY', PINK, '#4a2030']],
-  terrain: [['waves', 2.5]],
   block: { size: [-38, 58, -22, 38] },
   line: { body: '#f3f5f7', stripe: '#d12a32' }, // the Underground: white, red and blue
   density: 5854, // people per km2, sets how crowded the pavements are

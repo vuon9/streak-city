@@ -282,7 +282,6 @@ const shenzhen = {
     side(k, x, y, a, b) { times(4, (q) => { const Z = a + ((b - a) * (q + 0.5)) / 4; k.box(x, y, Z, 0.11, 0.12, 0.42, LEAF[q % 3]); if (q % 2) k.box(x, y + 0.12, Z, 0.1, 0.05, 0.36, PINK); }); times(3, (q) => { const Z = a + (b - a) * 0.49 + q * 0.09; k.box(x, y, Z, 0.17, 0.08, 0.012, '#3a4248'); k.box(x, y + 0.08, Z, 0.13, 0.035, 0.02, BIKES[q]); }); },
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); bougain(k, x + 0.35, y, z, 0.6); }, (k, x, y, z) => { times(4, (q) => bike(k, x - 0.36 + q * 0.2, y, z + (q % 2) * 0.12, BIKES[q % 3])); }, (k, x, y, z) => { palm(k, x - 0.3, y, z, 1.35); palm(k, x + 0.25, y, z + 0.1, 1.1); hedge(k, x, y, z - 0.25, 0.8, 0.12); }],
   },
-  terrain: [['waves', 2], ['hill', 6, -6, 11, 3.5]],
   block: { size: [-36.5, 57, -36, 35.5], land: ['left', 'right', 'back'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Special zone', title: 'From 30,000 to 18 million', text: 'In 1980 about 30,000 people lived here. Then China tried out something new and opened its first special economic zone. Today Shenzhen has around 18 million people.', link: 'https://en.wikipedia.org/wiki/Shenzhen' },

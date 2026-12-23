@@ -126,7 +126,7 @@ export const guideTo = (park) => `<div class="scroll"><div><img src="${engine.li
 const legend = (park) => MODELS.filter((m) => !m.park === !park).map((m) => { const next = MODELS.slice(MODELS.indexOf(m) + 1).find((q) => q.min); return `<li><b>${m.id === 'tree' ? S.theme.quiet : S.theme.modelNames[m.id] ?? m.name}</b>${m.min === undefined ? '2+ quiet days' : m.min === 0 ? 'No commits' : !next ? `${m.min} or more` : next.min - 1 === m.min ? commits(m.min) : `${m.min} to ${next.min - 1}`}</li>`; }).join('') + (park ? '' : '<li><b>Streak</b>3+ busy days</li>');
 
 /* ---------- the camera: a shot is where it looks (t), how far away (r), how steep (up) and from which side (turn) ---------- */
-export const closeTo = (s) => ({ t: [s.x, s.y + Math.max(0.6, s.h * 0.55), s.z], r: Math.max(9, s.h * 2.3 + s.w) * Math.max(1, 1.1 / S.city.cam.aspect), up: 1.08, turn: s.x > 0 ? -0.45 : 0.45 });
+export const closeTo = (s) => ({ t: [s.x, Math.max(0.6, s.h * 0.55), s.z], r: Math.max(9, s.h * 2.3 + s.w) * Math.max(1, 1.1 / S.city.cam.aspect), up: 1.08, turn: s.x > 0 ? -0.45 : 0.45 });
 export function here() { const [p, t] = S.city.pose(), v = p.sub(t), r = v.length(); return { t: t.toArray(), r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z) }; }
 function aim({ t, r, up, turn }) { const [, , zoom] = S.city.pose(), v = S.city.cam.position.clone().setFromSphericalCoords(r, up, turn), g = v.clone().set(...t); S.city.setPose([v.add(g), g, zoom, false]); }
 let flight = 0;

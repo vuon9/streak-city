@@ -123,7 +123,6 @@ const theme = {
   },
   paint: PASTEL, roofs: TIN, offices: STONE,
   signs: [['ХЛЕБ', '#f3ecdc', '#8a4a2a'], ['ЧАЙ', '#2f6b5a', '#fff3d6'], ['КОММИТ', '#1f5fc0', '#ffffff'], ['КНИГИ', '#7a2f3f', '#ffe9c2'], ['КОФЕ', '#23323f', '#7fdcf0'], ['МЕРЖ', '#8f78c4', '#ffffff'], ['ПУШ', '#f4c62a', '#1d2328'], ['ЦВЕТЫ', '#eaf5ee', '#c03f72']],
-  terrain: [['waves', 2], ['hill', 10, -7, 12, 3.5]],
   block: { size: [-38, 58, -35, 39], land: ['left', 'back', 'right'] },
   line: { body: '#2f6fc4', stripe: '#e8eff4' }, // the new blue metro trains
   density: 5100, // people per km2, sets how crowded the pavements are

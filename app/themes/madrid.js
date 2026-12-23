@@ -160,7 +160,6 @@ const theme = {
   },
   paint: STUCCO, roofs: TILE, offices: ['#e6e4dc', '#d8dcda', '#efe8da'],
   signs: [['CHURROS', '#3f8fc0', '#ffffff'], ['CAFÉ', '#5a3a2a', '#ffe9c0'], ['COMMIT', '#b8322f', '#fff4dc'], ['LIBROS', '#f4efe3', '#2c4f80'], ['MERGE', '#2f7f58', '#ffffff'], ['JAMÓN', '#8f2f35', '#f7d98a'], ['PUSH', '#23303c', '#f7cf2e'], ['CAÑAS', '#f0b93a', '#4a2a18']],
-  terrain: [['waves', 4.5]],
   block: { size: [-45, 60, -29, 39], land: ['back', 'right', 'front'] },
   line: { body: '#f4f7f9', stripe: '#1f62b8' }, // the white and blue metro
   density: 5700, // people per km2, sets how crowded the pavements are

@@ -208,7 +208,6 @@ export default {
     tree(k, x, y, z, s = 1) { tree(k, x, y, z, 0.2 * s, (0.95 + k.rnd() * 0.15) * s, 'round', k.pick(PLANTS), undefined, 0.42); k.box(x, y, z, 0.18, 0.07, 0.16, k.pick(['#e58ab0', '#f6c9da', '#5f9f52'])); },
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); k.quietTree(x + 0.35, y, z, 0.6); }, (k, x, y, z) => palm(k, x, y, z, 1.6), (k, x, y, z) => pavilion(k, x, y, z, 0.5, 0.44, 0.5, '#3f8f6b', RED)],
   },
-  terrain: [['hill', 10, -7, 12, 6.5], ['hill', -10, -7, 10, 4]],
   block: { size: [-53, 56, -46, 34.5] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Taipei 101', title: 'A ball of 660 tons', text: 'High up in Taipei 101 hangs a steel ball that weighs 660 tons. It swings against the wind and keeps the tower calm. From 2004 the tower was the tallest in the world, until the Burj Khalifa.', link: 'https://en.wikipedia.org/wiki/Taipei_101' },

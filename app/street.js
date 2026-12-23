@@ -45,7 +45,7 @@ function onLoop(p, a, b, r, s) {
   return p;
 }
 const PLAIN = { blocks: { car: 3, bus: 0.3 }, ring: { car: 8, bus: 2 }, people: { person: 12 } };
-export function street(scene, theme, blocks, half, outer, loop, ground) {  // blocks: centres of the 12 months; half and outer: half sizes of one block and of the city; loop: the way around it all, for the train or `street.loop`
+export function street(scene, theme, blocks, half, outer, loop) {  // blocks: centres of the 12 months; half and outer: half sizes of one block and of the city; loop: the way around it all, for the train or `street.loop`
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
   const set = { ...PLAIN, ...theme.street }, paint = { car: ['#f4f4f0', '#2d3440', '#b9c0c6', '#c8372d', '#2f66a8', '#e9e2d0'], person: ['#d9483b', '#2f6db5', '#f1c12f', '#f4f1e8', '#3f9a6b', '#7a5bb0', '#e58a3a', '#38424f'], ...set.paint };
   const all = {}, put = (kind, o) => (all[kind] ??= []).push({ ...o, hop: rnd() * 6 });
@@ -65,12 +65,12 @@ export function street(scene, theme, blocks, half, outer, loop, ground) {  // bl
   const body = new THREE.MeshLambertMaterial({ vertexColors: true });
   // only the white parts take the paint, so skin, tyres and leaf hats keep their own colour
   body.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <color_vertex>', 'vColor = color; if (min(color.r, min(color.g, color.b)) > 0.99) vColor *= instanceColor;'); };
-  const lamp = new THREE.MeshBasicMaterial({ vertexColors: true }), o = new THREE.Object3D(), p = {}, NEAR = 0.3, tint = new THREE.Color();
-  o.rotation.order = 'YXZ'; const meshes = Object.entries(all).map(([kind, list]) => { const m = new THREE.InstancedMesh(shape(KINDS[kind]), [body, lamp], list.length); m.frustumCulled = false; m.receiveShadow = true; list.forEach((e, i) => m.setColorAt(i, tint.set(pick(paint[kind] ?? (WALKS.includes(kind) ? paint.person : paint.car))))); scene.add(m); return [kind, m, list]; });
-  const where = (e, t) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); return { x: e.cx + p.x, y: 0.04 + ground(e.cx + p.x, e.cz + p.z), z: e.cz + p.z, a: p.a + (e.d < 0 ? Math.PI : 0) }; };   // a: the way it drives
+  const lamp = new THREE.MeshBasicMaterial({ vertexColors: true }), o = new THREE.Object3D(), p = {}, tint = new THREE.Color();
+  const meshes = Object.entries(all).map(([kind, list]) => { const m = new THREE.InstancedMesh(shape(KINDS[kind]), [body, lamp], list.length); m.frustumCulled = false; m.receiveShadow = true; list.forEach((e, i) => m.setColorAt(i, tint.set(pick(paint[kind] ?? (WALKS.includes(kind) ? paint.person : paint.car))))); scene.add(m); return [kind, m, list]; });
+  const where = (e, t) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); return { x: e.cx + p.x, z: e.cz + p.z, a: p.a + (e.d < 0 ? Math.PI : 0) }; };   // a: the way it drives
   const rides = meshes.filter(([kind]) => !WALKS.includes(kind)).flatMap(([kind, , list]) => list.map((e) => ({ kind, at: (t) => where(e, t) })));   // for walk.js: everything a person can get on
   function move(t) {
-    for (const [kind, m, list] of meshes) { const walks = WALKS.includes(kind); list.forEach((e, i) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); const x = e.cx + p.x, z = e.cz + p.z, a = p.a + (e.d < 0 ? Math.PI : 0); o.position.set(x, ground(x, z) + (e.y ?? 0.04) + (walks ? Math.abs(Math.sin(t * 5 + e.hop)) * 0.025 : 0), z); o.rotation.y = a; if (!walks && !ground.flat) { const s = Math.sin(a) * NEAR, c = Math.cos(a) * NEAR; o.rotation.x = -Math.atan((ground(x + s, z + c) - ground(x - s, z - c)) / NEAR / 2); } o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; }
+    for (const [kind, m, list] of meshes) { const walks = WALKS.includes(kind); list.forEach((e, i) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); o.position.set(e.cx + p.x, (e.y ?? 0.04) + (walks ? Math.abs(Math.sin(t * 5 + e.hop)) * 0.025 : 0), e.cz + p.z); o.rotation.y = p.a + (e.d < 0 ? Math.PI : 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; }
   }
   return { move, rides, night: (on) => { lamp.color.setScalar(on ? 1.5 : 0.75); body.emissive.set(on ? '#2a2430' : '#000'); }, count: () => meshes.map(([k, , l]) => [k, l.length]) };
 }

@@ -6,9 +6,9 @@ const SOIL = [['#5b4636', -2.6], ['#9a7a58', -3.9], ['#74604f', -5.1], ['#4a4148
 export const planes = ([l, r, b, f]) => [[1, 0, 0, -l], [-1, 0, 0, r], [0, 0, 1, -b], [0, 0, -1, f]].map(([x, y, z, d]) => new THREE.Plane(new THREE.Vector3(x, y, z), d));
 
 // size: [left, right, back, front]. ground: the flat meshes the city stands on; a ray from above tells what lies at the edge, so rivers, beaches and islands show up in the soil too.
-export function soil(size, ground, rnd, high) {   // high: the height of the hills, see land.js
+export function soil(size, ground, rnd) {
   const [l, r, b, f] = size, ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), pos = [], col = [], wet = [], wetCol = [], blades = [];
-  const at = (x, z) => { ray.set(new THREE.Vector3(x, 3, z), down); const [hit] = ray.intersectObjects(ground, false); return { y: (hit?.point.y ?? -1.2) + high(x, z), wet: !!hit?.object.material.userData.wet, water: hit?.object.material }; };
+  const at = (x, z) => { ray.set(new THREE.Vector3(x, 3, z), down); const [hit] = ray.intersectObjects(ground, false); return { y: hit?.point.y ?? -1.2, wet: !!hit?.object.material.userData.wet, water: hit?.object.material }; };
   const wave = (s, k) => Math.sin(s * 0.21 + k * 2.1) * 0.22 + Math.sin(s * 0.57 + k * 4.7) * 0.13 + Math.sin(s * 1.43 + k) * 0.07;
   const shade = (h) => { const c = C(h), k = 0.93 + rnd() * 0.12; return c.multiplyScalar(k); };
   let water, start = 0;
