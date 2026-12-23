@@ -47,11 +47,16 @@ async function openGlobe() {
 /* ---------- the city ---------- */
 async function useCity(id) { S.theme = await loadTheme(id); S.now.city = id; try { await Promise.race([document.fonts.load(`60px ${S.theme.signFont}`, S.theme.fontSample), new Promise((r) => setTimeout(r, 3000))]); } catch {} }
 export const told = (s) => (s.n === null ? `${date(s.from)}: not built yet` : s.len > 1 ? `${date(s.from)} to ${s.to.d}: ${s.n ? `${s.len}-day streak, ${commits(s.n)}` : `${s.len} days without commits, one park`}` : `${date(s.from)}: ${commits(s.n)}`);
+// The city that leaves stays as a picture over the new one, until that is ready, and then fades.
+function leave(city, host) {
+  city.draw(); const from = host.querySelector('canvas'), was = document.createElement('canvas'); was.className = 'was'; was.width = from.width; was.height = from.height; was.getContext('2d').drawImage(from, 0, 0); host.append(was);
+  return () => { was.animate([{}, { opacity: 0, transform: 'scale(1.05)' }], { duration: 600, easing: 'ease-out' }).onfinish = () => was.remove(); };
+}
 function build(grows) {
-  const old = S.city, host = $('city'); old?.run(false); paint();
+  const old = S.city, host = $('city'); old?.run(false); for (const c of host.querySelectorAll('.was')) c.remove(); const gone = grows && old?.ready && !still && leave(old, host); paint();
   if (!$('tip')) host.insertAdjacentHTML('afterend', '<div id="tip" hidden></div>'); const tip = $('tip'); tip.hidden = true;
   const pick = (s, x, y) => { tip.hidden = !s; hooks.over?.(s); if (!s) return; tip.textContent = told(s); const half = tip.offsetWidth / 2 + 8; tip.style.left = host.offsetLeft + Math.min(Math.max(x, half), host.clientWidth - half) + 'px'; tip.style.top = host.offsetTop + Math.max(y, 60) + 'px'; };
-  const pose = old?.pose(), spot = old?.street.foot?.spot(); S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { old?.dispose(); root.classList.add('live'); if (grows) S.city.rise(); hooks.ready?.(); });
+  const pose = old?.pose(), spot = old?.street.foot?.spot(); S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { old?.dispose(); root.classList.add('live'); if (grows) S.city.rise(); if (gone) gone(); hooks.ready?.(); });
   S.city.setMode(S.now.time); S.city.setColors(S.now.colors); S.city.setNames(S.now.names); S.city.setView(S.now.view); if (pose) S.city.setPose(pose);
   document.title = `${S.who ? `${S.who}'s ${S.yearNo}` : 'A year of commits'}, built in ${S.theme.city} | Streak City`; hooks.built?.(spot);
 }

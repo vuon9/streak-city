@@ -405,20 +405,23 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
 
   // Every control changes `want`, and each frame brings the camera a share of the way there. The share depends on the time that passed, so the city moves evenly however often the mouse reports.
   const SOFT = 60, want = { r: 1, up: 1, turn: 0, t: new THREE.Vector3(), mid: 0 }; let cur = { ...want }, moving = false, pin = null;   // SOFT: milliseconds; pin: the picked place, and up to which zoom it stays the centre; mid: 1 puts the target in the exact middle of the picture, 0 a little below it, so the sky shows
+  let coming = 0;                                          // 1 when a new city turns into place, 0 once it is there
+  const overhead = () => new THREE.Vector3().setFromSphericalCoords(cur.r, cur.up, cur.turn).add(ctl.target);   // where the camera in the sky belongs
   // foot: the person who walks, see walk.js. Until they leave, the camera belongs to them, and home keeps its place in the sky.
   let foot = null; const home = new THREE.Vector3();
-  function enter(w) { if (!foot) home.copy(cam.position); foot = w; ctl.autoRotate = false; unmark(); renderer.domElement.style.touchAction = 'none'; near(); ask(); }
+  function enter(w) { if (!foot) home.copy(overhead()); foot = w; coming = 0; ctl.autoRotate = false; unmark(); renderer.domElement.style.touchAction = 'none'; near(); ask(); }
   function exit() { foot = null; cam.fov = 40; cam.near = 1; cam.position.copy(home); cam.lookAt(ctl.target); renderer.domElement.style.touchAction = 'pan-y'; lift(); near(); ask(); }
   function fromSky(fn) { if (!foot) return fn(); const w = foot; exit(); const out = fn(); enter(w); return out; }   // does something with the camera in the sky while a person walks
   const zoom = () => cur.r / reach, near = () => host.parentElement.classList.toggle('near', !!foot || zoom() < 0.6);   // the title makes way for the city
-  function stay() { const v = cam.position.clone().sub(ctl.target), r = v.length(); slid = false; cur = { r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z), mid: cur.mid }; Object.assign(want, cur, { mid: pin ? cur.mid : 0 }); want.t.copy(ctl.target); moving = want.mid !== cur.mid; cam.lookAt(ctl.target); near(); }   // the camera was put somewhere, so it stays there
+  function stay() { const v = cam.position.clone().sub(ctl.target), r = v.length(); slid = false; coming = 0; cur = { r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z), mid: cur.mid }; Object.assign(want, cur, { mid: pin ? cur.mid : 0 }); want.t.copy(ctl.target); moving = want.mid !== cur.mid; cam.lookAt(ctl.target); near(); }   // the camera was put somewhere, so it stays there
   function move(dt) {
-    if (ctl.autoRotate) want.turn = cur.turn += dt * 0.000026; else if (!moving) return;
+    if (ctl.autoRotate) want.turn = cur.turn += dt * 0.000026; else if (!moving && !coming) return;
     const k = still ? 1 : 1 - Math.exp(-dt / SOFT), r = cur.r * (want.r / cur.r) ** k, far = want.r - cur.r;
     ctl.target.lerp(want.t, Math.abs(far) > 1e-6 ? (r - cur.r) / far : k);   // in step with the distance, so the place under the mouse stays under the mouse
     const mid = cur.mid; cur.r = r; for (const i of ['up', 'turn', 'mid']) cur[i] += (want[i] - cur[i]) * k;
     if (Math.abs(want.r / cur.r - 1) + Math.abs(want.up - cur.up) + Math.abs(want.turn - cur.turn) + Math.abs(want.mid - cur.mid) + ctl.target.distanceTo(want.t) / cur.r < 1e-4) { const { t, ...rest } = want; cur = rest; ctl.target.copy(t); moving = false; if (slid && !held) centre(); }
-    cam.position.setFromSphericalCoords(cur.r, cur.up, cur.turn).add(ctl.target); cam.lookAt(ctl.target); if (cur.mid !== mid) lift(); near();
+    coming = Math.max(0, coming - dt / 1500); const c = coming ** 3;
+    cam.position.setFromSphericalCoords(cur.r * (1 + 0.2 * c), cur.up, cur.turn - 0.6 * c).add(ctl.target); cam.lookAt(ctl.target); if (cur.mid !== mid) lift(); near();
   }
   // Closer goes towards `at`, the place under the mouse, and back out goes to the middle again. A picked place stays the centre instead, until the whole city shows.
   function zoomTo(z, at) {
@@ -499,8 +502,8 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     else if (renderer.getPixelRatio() > 1) { slow += (dt - slow) * 0.03; if (slow > 24) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); } }   // a slow computer gets fewer pixels, not fewer frames
     if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; ahead += (dt / 1000) * (foot?.hurry ?? 0); trains(ms / 1000 + ahead); blink.material.opacity = born < RISE ? 0 : 0.35 + 0.65 * Math.pow(Math.sin(ms / 900), 2); } else if (foot?.riding) trains(clock + (dt / 1000) * (1 + foot.hurry)); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
   }
-  function rise() { if (still) return; born = 0; grow.value = 0; blink.material.opacity = 0; }
-  function run(v) { if (v === on) return; on = v; if (v) { last = performance.now(); slow = 0; raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); if (born < RISE) { born = grow.value = 99; renderer.shadowMap.needsUpdate = true; } } }
+  function rise() { if (still) return; born = 0; grow.value = 0; blink.material.opacity = 0; coming = foot ? 0 : 1; }
+  function run(v) { if (v === on) return; on = v; if (v) { last = performance.now(); slow = 0; raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); if (born < RISE) { born = grow.value = 99; renderer.shadowMap.needsUpdate = true; } if (coming) { coming = 0; moving = true; } } }
   function lift() { const { w, h } = cam.userData; cam.setViewOffset(w, h, 0, (view === 'above' ? 12 : -AIR * h) * (1 - cur.mid) * (1 - (foot?.k ?? 0)), w, h); }
   const resize = () => { fromSky(fit); if (foot && ready) { foot.step(0); lift(); draw(); } };
   function fit() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || (cam.userData.w === w && cam.userData.h === h)) return; const first = !cam.userData.w; Object.assign(cam.userData, { w, h }); renderer.setSize(w, h); cam.aspect = w / h; lift(); if (first) setView(view); else { const z = zoom(), off = ctl.target.clone().sub(middle); place(cam.position.clone().sub(ctl.target).normalize(), z); cam.position.add(off); ctl.target.add(off); stay(); } if (ready) draw(); }   // the side it is seen from and its centre stay the same
@@ -509,7 +512,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   trains(12); grow.value = 99;
   // Shaders compile in the background; until then the last picture stays on the screen.
   setTimeout(() => Promise.all([renderer.compileAsync(sky, eye), renderer.compileAsync(scene, cam)]).then(() => { if (gone) return; ready = true; last = performance.now(); renderer.shadowMap.needsUpdate = true; onReady?.(); if (!on) draw(); }));
-  const pose = () => [(foot ? home : cam.position).clone(), ctl.target.clone(), zoom(), ctl.autoRotate], setPose = ([p, t, , turning]) => { if (foot) exit(); cam.position.copy(p); ctl.target.copy(t); ctl.autoRotate = turning; pin = null; stay(); ask(); };
+  const pose = () => [foot ? home.clone() : overhead(), ctl.target.clone(), zoom(), ctl.autoRotate], setPose = ([p, t, , turning]) => { if (foot) exit(); cam.position.copy(p); ctl.target.copy(t); ctl.autoRotate = turning; pin = null; stay(); ask(); };
   // a still of the skyline view for the README, drawn with the same choices as the page
   const capture = (...how) => fromSky(() => still3D(...how));
   function still3D(turn = 0, close = false, w = 1680, h = 720) {
