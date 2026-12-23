@@ -1,7 +1,7 @@
 // The page: the chosen person, city and look, the 3D city, the facts of the year, the camera and the README setup.
 import { sampleYear, yearFrom, today, MONTHS, MODELS, modelFor } from './data.js';
 import { cachedCommits, isLogin } from './github.js';
-import { skylineSVG } from './skyline.js';
+import { built, skylineSVG } from './skyline.js';
 import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
 const root = document.documentElement, ask = new URLSearchParams(location.search), thisYear = +today().slice(0, 4), FIRST = 2008;   // GitHub opened in 2008
@@ -86,8 +86,8 @@ export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.t
 
 /* ---------- pictures ---------- */
 function shot(tilt = 0, w = 1680) {                          // the 3D picture for the README; tilt: a few degrees more, for the sway
-  const c = S.city.capture(((TURN[S.now.side] + tilt) * Math.PI) / 180, S.now.zoom === 'closer', w, Math.round(w * 3 / 7)), g = c.getContext('2d'); g.scale(w / 1680, w / 1680); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(`${number(facts().total)} commits in ${S.year[0].iso.slice(0, 4)}`, 48, 82);
-  g.textAlign = 'right'; g.fillText(S.theme.city, 1632, 82); g.textAlign = 'left'; g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`One tower per day. ${S.who || 'A made-up year'}.`, 48, 124); return c;
+  const c = S.city.capture(((TURN[S.now.side] + tilt) * Math.PI) / 180, S.now.zoom === 'closer', w, Math.round(w * 3 / 7)), g = c.getContext('2d'); g.scale(w / 1680, w / 1680); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(built(facts().total), 48, 82);
+  g.textAlign = 'right'; g.fillText(S.theme.city, 1632, 82); g.textAlign = 'left'; g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`${S.who || 'A made-up year'}, ${S.year[0].iso.slice(0, 4)}`, 48, 124); return c;
 }
 export const picture = () => shot().toDataURL('image/webp', 0.9);
 const tilt = (k) => -4 * Math.cos((Math.PI * k) / 40);      // the sway is 80 pictures, 4 degrees to each side; the way back uses the pictures of the way there, 40 to 0

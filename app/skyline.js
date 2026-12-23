@@ -9,6 +9,7 @@ function traffic({ bus, taxi, scooter }, mode) {             // for a city witho
   const ride = (x, c) => `${wheels(x + 2, x + 11)}<path fill="${c}" d="M${x} 7l2-2.500h5l1 1.500h1.500l-.5-4.500h1.800l1.200 6h-3l-1 1h-5z"/><path fill="#e9edf0" d="M${x + 3.5} 4.500l.5-5h3l1 2.200 2.500.8-.4 1.300-3.100-.6v1.300z"/><circle cx="${x + 5.8}" cy="-2" r="1.900" fill="${c}"/>${lamp(x + 11.5, 3.5)}`;
   const s = (i) => scooter[i % scooter.length]; return ride(0, s(0)) + ride(16, s(1)) + small(34, taxi[0]) + ride(61, s(2)) + big(80, bus[0]) + ride(120, s(3)) + ride(135, s(4)) + small(154, taxi[1]);
 }
+export const built = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'commit' : 'commits'} built this city`;   // the title of the pictures
 export function skylineSVG(days, mode, who, theme, colors = 'original', names = 'street') {
   const YEAR = days[0].iso.slice(0, 4), T = theme.flat, c = T.look[mode], MONTH_COLORS = theme.monthColors, W = 840, H = 300, G = 258, r = (v) => +v.toFixed(1);
   const weeks = [];
@@ -48,5 +49,5 @@ export function skylineSVG(days, mode, who, theme, colors = 'original', names = 
 <path fill="${c.far}" d="${far}"/>
 ${T.landmarks(c, mode, G)}${walls}<path fill="${c.dim}" d="${dim}"/><path fill="${colors === 'month' && mode === 'day' ? '#20384f' : c.win}" d="${lit}"/>${extra}
 <path fill="${c.ground}" d="M0 ${G}h${W}v${H - G}H0z"/><g class="t">${line}</g>${labels}
-<text x="22" y="38" style="font-size:22px;font-weight:700;fill:${c.ink}">${total.toLocaleString('en-US')} commits in ${YEAR}</text><text x="22" y="57" style="font-size:12px;font-weight:500;fill:${c.ink}">${who}. One tower per week${exact ? `, one ${mode === 'day' ? '' : 'lit '}window per commit` : ', special tops from 50 commits'}.</text><text x="818" y="38" text-anchor="end" style="font-size:22px;font-weight:700;fill:${c.ink}">${theme.city}</text></g></svg>`;
+<text x="22" y="38" style="font-size:22px;font-weight:700;fill:${c.ink}">${built(total)}</text><text x="22" y="57" style="font-size:12px;font-weight:500;fill:${c.ink}">${who}, ${YEAR}</text><text x="818" y="38" text-anchor="end" style="font-size:22px;font-weight:700;fill:${c.ink}">${theme.city}</text></g></svg>`;
 }
