@@ -54,5 +54,12 @@ export const CITIES = [
   { id: 'cairo', city: 'Cairo', country: 'EG', area: 'Africa', at: [30.04, 31.24], about: true },
   { id: 'mexico-city', city: 'Mexico City', country: 'MX', area: 'North America', at: [19.43, -99.13], about: true },
   { id: 'lagos', city: 'Lagos', country: 'NG', area: 'Africa', at: [6.45, 3.4], about: true },
+  { id: 'hangzhou', city: 'Hangzhou', country: 'CN', area: 'Asia', at: [30.25, 120.16], about: true },
+  { id: 'chengdu', city: 'Chengdu', country: 'CN', area: 'Asia', at: [30.66, 104.07], about: true },
+  { id: 'wuhan', city: 'Wuhan', country: 'CN', area: 'Asia', at: [30.59, 114.31], about: true },
+  { id: 'xian', city: "Xi'an", country: 'CN', area: 'Asia', at: [34.26, 108.94], about: true },
+  { id: 'suzhou', city: 'Suzhou', country: 'CN', area: 'Asia', at: [31.30, 120.60], about: true },
+  { id: 'tianjin', city: 'Tianjin', country: 'CN', area: 'Asia', at: [39.12, 117.20], about: true },
+  { id: 'nagoya', city: 'Nagoya', country: 'JP', area: 'Asia', at: [35.18, 136.91], about: true },
 ];
 export const loadTheme = async (id) => (await import(`./${id}.js`)).default;
