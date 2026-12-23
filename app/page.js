@@ -6,8 +6,7 @@ import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
 const root = document.documentElement, ask = new URLSearchParams(location.search), thisYear = +today().slice(0, 4), FIRST = 2008;   // GitHub opened in 2008
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;   // opened from the home screen, where no address remembers the username
-const named = ask.get('user') ?? (app && localStorage.getItem('streak:user')) ?? '', login = isLogin(named || '') ? named : '';
+const login = isLogin(ask.get('user') ?? '') ? ask.get('user') : '';
 // The address keeps the choice: ?user=vuon9&year=2026#hanoi
 export const S = { who: '', yearNo: Math.min(thisYear, Math.max(FIRST, +ask.get('year') || thisYear)), year: sampleYear(thisYear - 1), theme: null, city: null, now: {} };
 const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, document.documentElement.classList.contains('night') ? 'night' : 'day'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'], side: ['Side', { front: 'Front', left: 'Left', right: 'Right', back: 'Back' }, 'front'], zoom: ['Zoom', { whole: 'Whole block', closer: 'Closer' }, 'whole'], motion: ['Movement', { still: 'Still', live: 'Living city', sway: 'Gentle sway' }, 'still'] };
@@ -74,7 +73,7 @@ async function show(name, y) {
   const mine = ++turn, stop = () => mine !== turn, say = (t) => { if (!stop()) for (const el of document.querySelectorAll('#status,.said')) el.textContent = t; }; window.cityLoading = true; say(`Reading ${name}'s commits from GitHub...`);
   try {
     const got = await cachedCommits(name, y, (p) => say(p.wait ? `GitHub allows 10 searches a minute. Going on in ${p.wait} seconds.` : `Read ${number(p.read)} of ${number(p.total)} commits.`), stop); if (stop()) return;
-    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); if (app) localStorage.setItem('streak:user', name); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
+    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
   } catch (e) { say(e.message); }
   if (!stop()) window.cityLoading = false;
 }
@@ -107,17 +106,18 @@ window.citySway = (k) => shot(tilt(k), 1000).toDataURL('image/webp', 0.7);
 window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who || 'A made-up year', S.theme, S.now.colors, S.now.names) });
 const asImage = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
 export const flat = (theme = S.theme) => asImage(skylineSVG(S.year, S.now.time, S.who || 'A made-up year', theme, S.now.colors, S.now.names));
-let seen, drawn = []; const land = new Intl.DisplayNames('en', { type: 'region' }), plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const land = new Intl.DisplayNames('en', { type: 'region' }), plain = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 // The same year in every city; click one to move there. A card loads its city only when it is seen. The cards stay, and a picture is drawn again only when it would look different.
-export function postcards(el) {
-  const now = [S.year, S.now.time, S.now.colors]; if (now.every((v, i) => v === drawn[i])) return; drawn = now;
-  seen?.disconnect(); seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
+const sets = new Map();
+export function postcards(el, words = '') {
+  const now = [S.year, S.now.time, S.now.colors], was = sets.get(el); if (was && now.every((v, i) => v === was.now[i])) return;
+  was?.seen.disconnect(); const seen = new IntersectionObserver((all) => all.filter((e) => e.isIntersecting).forEach(async ({ target }) => {
     seen.unobserve(target); const theme = await loadTheme(target.dataset.set.slice(5)), svg = skylineSVG(S.year, S.now.time, '', theme, S.now.colors, 'off').replace(/<text x="(22|818)".*?<\/text>/g, '').replace(/<g class="t">.*?<\/g>/, '')
       .replace('viewBox="0 0 840 300" width="840" height="300"', 'viewBox="20 -110 800 390" width="800" height="390"').replace('<rect width="840" height="300" rx="12"/>', '<path d="M0-110h840v410H0z"/>').replace('d="M0 0h840v300H0z"', 'd="M0-110h840v410H0z"');   // more sky, for the name of the city
     target.firstChild.src = asImage(svg); target.lastChild.style.color = theme.flat.look[S.now.time].ink;
-  }), { root: el.parentElement, rootMargin: '300px' });
+  }), { root: el.parentElement, rootMargin: '300px' }); sets.set(el, { now, seen });
   if (!el.firstChild) el.innerHTML = AREAS.map((area) => { const all = CITIES.filter((c) => c.area === area); return all.length ? `<section><h3>${area}</h3><div class="cards">${all.map((c) => `<button class="card" data-set="city:${c.id}" data-track="${event(c.id)}" data-find="${plain(`${c.city} ${land.of(c.country)} ${area}`)}" aria-pressed="${S.now.city === c.id}"><img alt="" width="800" height="390"><span>${c.city}</span></button>`).join('')}</div></section>` : ''; }).join('');
-  for (const c of el.querySelectorAll('.card')) seen.observe(c); find(el, $('find').value);
+  for (const c of el.querySelectorAll('.card')) seen.observe(c); find(el, words);
 }
 export function find(el, words) {                            // keeps the cards whose city, country or part of the world has the words
   for (const c of el.querySelectorAll('.card')) c.hidden = !c.dataset.find.includes(plain(words.trim())); for (const s of el.children) s.hidden = !s.querySelector('.card:not([hidden])'); $('none').hidden = [...el.children].some((s) => !s.hidden);
