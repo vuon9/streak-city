@@ -5,7 +5,7 @@ import { BOTTOM, planes, soil } from './block.js';
 import { decorate } from './life.js';
 import { layers } from './layers.js';
 import { pins } from './pins.js';
-import { drawRoads, onRoads } from './roads.js';
+import { drawRoads, heights, onRoads } from './roads.js';
 
 const CELL = 1.2, DW = 7 * CELL, DD = 6 * CELL, ROAD = 1.9, PER_COMMIT = 0.5;
 // T is the city theme in use, see themes/
@@ -322,8 +322,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   }
   kit.onRoad = onRoads(T);                                    // is there a road of `roads` at x, z, or closer than m? Nothing else stands there
   T.landmarks(kit);
-  const down = new THREE.Raycaster(), below = new THREE.Vector3(0, -1, 0), grounds = T.roads ? scene.children.filter((o) => o.isMesh && !o.isInstancedMesh) : []; scene.updateMatrixWorld();
-  drawRoads(T, { add, edges, solid: kitBase.solid, road: mat.road, land: mat.land, ground: (x, z) => { down.set(new THREE.Vector3(x, 4, z), below); return down.intersectObjects(grounds, false)[0]?.point.y ?? -9; }, onStreet: (x, z) => Math.abs(x) < (T.line ? 21.5 : 23.4) && Math.abs(z) < (T.line ? 14.5 : 16.4) });
+  drawRoads(T, { add, edges, solid: kitBase.solid, road: mat.road, land: mat.land, ground: T.roads && heights(scene, edges), onStreet: (x, z) => Math.abs(x) < (T.line ? 21.5 : 23.4) && Math.abs(z) < (T.line ? 14.5 : 16.4) });
   // loop line, at street level so it does not hide the month names; in a city without trains the road is wider and vehicles drive there
   const track = new THREE.CurvePath(), V = (x, z) => new THREE.Vector3(x, 1.25, z), [LX, LZ, R] = [22.7, 15.7, 4];
   [[V(-LX + R, LZ), V(LX - R, LZ), V(LX, LZ)], [V(LX, LZ - R), V(LX, -LZ + R), V(LX, -LZ)], [V(LX - R, -LZ), V(-LX + R, -LZ), V(-LX, -LZ)], [V(-LX, -LZ + R), V(-LX, LZ - R), V(-LX, LZ)]].forEach(([a, b, c], i, all) => { track.add(new THREE.LineCurve3(a, b)); track.add(new THREE.QuadraticBezierCurve3(b, c, all[(i + 1) % 4][0])); });
