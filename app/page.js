@@ -6,7 +6,8 @@ import { AREAS, CITIES, loadTheme } from './themes/index.js';
 export const $ = (id) => document.getElementById(id), number = (n) => n.toLocaleString('en-US'), date = (d) => `${MONTHS[d.m]} ${d.d}`, commits = (n) => `${number(n)} ${n === 1 ? 'commit' : 'commits'}`, days = (n) => `${number(n)} ${n === 1 ? 'day' : 'days'}`;
 const root = document.documentElement, ask = new URLSearchParams(location.search), thisYear = +today().slice(0, 4), FIRST = 2008;   // GitHub opened in 2008
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const login = isLogin(ask.get('user') ?? '') ? ask.get('user') : '';
+export const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;   // opened from the home screen, where no address remembers the username
+const named = ask.get('user') ?? (app && localStorage.getItem('streak:user')) ?? '', login = isLogin(named || '') ? named : '';
 // The address keeps the choice: ?user=vuon9&year=2026#hanoi
 export const S = { who: '', yearNo: Math.min(thisYear, Math.max(FIRST, +ask.get('year') || thisYear)), year: sampleYear(thisYear - 1), theme: null, city: null, now: {} };
 const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, document.documentElement.classList.contains('night') ? 'night' : 'day'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'], side: ['Side', { front: 'Front', left: 'Left', right: 'Right', back: 'Back' }, 'front'], zoom: ['Zoom', { whole: 'Whole block', closer: 'Closer' }, 'whole'], motion: ['Movement', { still: 'Still', sway: 'Gentle sway' }, 'still'] };
@@ -73,7 +74,7 @@ async function show(name, y) {
   const mine = ++turn, stop = () => mine !== turn, say = (t) => { if (!stop()) for (const el of document.querySelectorAll('#status,.said')) el.textContent = t; }; window.cityLoading = true; say(`Reading ${name}'s commits from GitHub...`);
   try {
     const got = await cachedCommits(name, y, (p) => say(p.wait ? `GitHub allows 10 searches a minute. Going on in ${p.wait} seconds.` : `Read ${number(p.read)} of ${number(p.total)} commits.`), stop); if (stop()) return;
-    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
+    Object.assign(S, { who: name, yearNo: y, year: yearFrom(got.counts, y) }); if (app) localStorage.setItem('streak:user', name); profile = null; sent = false; build(true); say(Object.keys(got.counts).length ? '' : `No public commits found for ${name} in ${y}, so the city is all trees.`); hooks.changed?.('user');
   } catch (e) { say(e.message); }
   if (!stop()) window.cityLoading = false;
 }
