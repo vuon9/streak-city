@@ -1,5 +1,6 @@
 // Public commits per day for one GitHub user, straight from GitHub's commit search. Needs no login or token.
 // Without a login GitHub allows 10 searches a minute and gives at most 1,000 commits per search, so a busy stretch is read in halves.
+// When GitHub runs out of time it answers as usual, but sets incomplete_results, and commits may be missing. Then we ask again, until the total is complete or the same as before. An empty year is asked for again too.
 import { today } from './data.js';
 const API = 'https://api.github.com/search/commits', DAY = 86400000;
 export const isLogin = (s) => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(s);
@@ -9,10 +10,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Dat
 export async function commitsPerDay(login, year, tell = () => {}, stop = () => false) {
   const counts = {}, seen = new Set(); let total = 0;
   const search = async (from, to, page) => {
-    for (let tries = 0; ; tries++) {
+    for (let tries = 0, asked = 1, before = total; ; tries++) {
       if (stop()) throw new Error('stopped');
       const q = `author:${login} author-date:${iso(from)}..${iso(to)} is:public`, r = await fetch(`${API}?q=${encodeURIComponent(q)}&sort=author-date&order=asc&per_page=100&page=${page}`).catch(() => { throw new Error('Could not reach GitHub. Check your internet connection.'); });
-      if (r.ok) return r.json();
+      if (r.ok) {
+        const d = await r.json(), n = d.total_count; if (n > 1000 || (d.incomplete_results ? n && n === before : n || total)) return d;
+        before = n; if (asked++ < 3) { await wait(2000); continue; }
+        if (d.incomplete_results) throw new Error(`GitHub could not count all commits of ${login} in time. Try again in a few minutes.`); return d;
+      }
       if (r.status === 422) throw new Error(`GitHub has no public user called ${login}.`);
       if ((r.status !== 403 && r.status !== 429) || tries > 4) throw new Error(`GitHub answered with an error (${r.status}). Try again in a few minutes.`);
       const back = Number(r.headers.get('x-ratelimit-reset')) * 1000 || Date.now() + 60000;
@@ -30,10 +35,10 @@ export async function commitsPerDay(login, year, tell = () => {}, stop = () => f
   await read(Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)); return counts;
 }
 
-// The same, but asks GitHub only once a day for each user and year. The answer stays in this browser.
+// The same, but asks GitHub only once a day for each user and year. The answer stays in this browser. A year without commits is asked for every time.
 export async function cachedCommits(login, year, tell, stop) {
   const key = `streak:${login.toLowerCase()}:${year}`; let old = null; try { old = JSON.parse(localStorage.getItem(key)); } catch {}
-  if (old?.day === today()) return old;
+  if (old?.day === today() && Object.keys(old.counts).length) return old;
   const fresh = { day: today(), counts: await commitsPerDay(login, year, tell, stop) };
   try { localStorage.setItem(key, JSON.stringify(fresh)); } catch {} return fresh;
 }
