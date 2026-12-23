@@ -10,7 +10,7 @@ export const app = navigator.standalone || matchMedia('(display-mode: standalone
 const named = ask.get('user') ?? (app && localStorage.getItem('streak:user')) ?? '', login = isLogin(named || '') ? named : '';
 // The address keeps the choice: ?user=vuon9&year=2026#hanoi
 export const S = { who: '', yearNo: Math.min(thisYear, Math.max(FIRST, +ask.get('year') || thisYear)), year: sampleYear(thisYear - 1), theme: null, city: null, now: {} };
-const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, document.documentElement.classList.contains('night') ? 'night' : 'day'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'], side: ['Side', { front: 'Front', left: 'Left', right: 'Right', back: 'Back' }, 'front'], zoom: ['Zoom', { whole: 'Whole block', closer: 'Closer' }, 'whole'], motion: ['Movement', { still: 'Still', sway: 'Gentle sway' }, 'still'] };
+const SET = { height: ['Tower height', { tall: 'Tall', medium: 'Medium', low: 'Low' }, 'medium'], windows: ['Windows', { few: 'Few', bands: 'Bands', dots: 'Dots' }, 'few'], streaks: ['Streaks', { merged: 'Merged', separate: 'Separate' }, 'merged'], time: ['Time', { day: 'Day', night: 'Night' }, document.documentElement.classList.contains('night') ? 'night' : 'day'], view: ['View', { skyline: 'Skyline', above: 'Above' }, 'skyline'], colors: ['Colours', { original: 'Original', month: 'By month' }, 'original'], names: ['Month names', { street: 'Street', faded: 'Faded', signs: 'Signs', off: 'Off' }, 'street'], side: ['Side', { front: 'Front', left: 'Left', right: 'Right', back: 'Back' }, 'front'], zoom: ['Zoom', { whole: 'Whole block', closer: 'Closer' }, 'whole'], motion: ['Movement', { still: 'Still', live: 'Living city', sway: 'Gentle sway' }, 'still'] };
 const TURN = { front: 0, left: -60, right: 45, back: 180 };   // where the README picture is taken from, in degrees around the city
 for (const [id, [, , v]] of Object.entries(SET)) S.now[id] = v;
 let hooks = {}, engine, wish, turn = 0;
@@ -86,13 +86,23 @@ export function facts() {                                    // what the year lo
 export const siteOf = (d) => S.city.sites.find((s) => s.from.iso <= d.iso && s.to.iso >= d.iso);
 
 /* ---------- pictures ---------- */
-function shot(tilt = 0, w = 1680) {                          // the 3D picture for the README; tilt: a few degrees more, for the sway
-  const c = S.city.capture(((TURN[S.now.side] + tilt) * Math.PI) / 180, S.now.zoom === 'closer', w, Math.round(w * 3 / 7)), g = c.getContext('2d'); g.scale(w / 1680, w / 1680); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(built(facts().total), 48, 82);
+const from = (tilt, w) => [((TURN[S.now.side] + tilt) * Math.PI) / 180, S.now.zoom === 'closer', w, Math.round(w * 3 / 7)];
+const shot = (tilt = 0, w = 1680) => titled(S.city.capture(...from(tilt, w)), w);   // the 3D picture for the README; tilt: a few degrees more, for the sway
+function titled(c, w) {
+  const g = c.getContext('2d'); g.scale(w / 1680, w / 1680); g.fillStyle = S.now.time === 'night' ? '#eef4ff' : '#10283c'; g.font = '48px "Dela Gothic One",sans-serif'; g.fillText(built(facts().total), 48, 82);
   g.textAlign = 'right'; g.fillText(S.theme.city, 1632, 82); g.textAlign = 'left'; g.font = '600 26px "Zen Kaku Gothic New",sans-serif'; g.fillText(`${S.who || 'A made-up year'}, ${S.year[0].iso.slice(0, 4)}`, 48, 124); return c;
 }
 export const picture = () => shot().toDataURL('image/webp', 0.9);
 const tilt = (k) => -4 * Math.cos((Math.PI * k) / 40);      // the sway is 80 pictures, 4 degrees to each side; the way back uses the pictures of the way there, 40 to 0
 window.citySet = (id, v) => { if (!SET[id]?.[1][v]) throw new Error(`There is no choice ${id}-${v}`); return set(id, v); };   // for tools/picture.cjs, like the two below
+// The living city: the camera stands still and only the city moves. The last pictures fade into the ones before the first, so the film starts again without a jump.
+const LIVE = { count: 80, fade: 10, ms: 100 };
+function live(first, end, w = 1000) {
+  const at = (k) => 20 + (k * LIVE.ms) / 1000, late = (k) => k - (LIVE.count - LIVE.fade), ks = Array.from({ length: end - first }, (_, i) => first + i);
+  const all = S.city.film(...from(0, w), ks.flatMap((k) => (late(k) > 0 ? [at(k), at(k - LIVE.count)] : [at(k)])));
+  return ks.map((k) => { const c = all.shift(), g = c.getContext('2d'); if (late(k) > 0) { g.globalAlpha = late(k) / LIVE.fade; g.drawImage(all.shift(), 0, 0); g.globalAlpha = 1; } return titled(c, w); });
+}
+window.cityLive = Object.assign(live, LIVE);
 window.citySway = (k) => shot(tilt(k), 1000).toDataURL('image/webp', 0.7);
 window.cityPictures = () => ({ sky: picture(), flat: skylineSVG(S.year, S.now.time, S.who || 'A made-up year', S.theme, S.now.colors, S.now.names) });
 const asImage = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
@@ -144,17 +154,19 @@ export async function readme() {
   for (const el of document.querySelectorAll('.profile')) {
     if (!el.firstChild) el.innerHTML = '<aside><span class="face"></span><b></b><i></i><p></p></aside><div class="paper"><small></small><div class="slot"></div><div class="lines"><s></s><s></s><s></s></div></div>';
     const q = (s) => el.querySelector(s); q('.face').innerHTML = p.user?.avatar_url ? `<img src="${esc(p.user.avatar_url)}" alt="" width="260" height="260">` : ''; q('aside b').textContent = p.user?.name || name; q('aside i').textContent = name; q('aside p').textContent = p.user?.bio ?? ''; q('small').textContent = `${name} / README.md`;
-    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README">`; if (kind !== 'flat' && S.now.motion === 'sway') sway(q('.slot'));
+    q('.slot').innerHTML = `<img src="${kind === 'flat' ? flat() : picture()}" alt="Your city as it will look in the README">`; if (kind !== 'flat' && !still) ({ sway, live: alive })[S.now.motion]?.(q('.slot'));
   }
 }
-async function sway(slot) {                                  // the preview moves like the picture on GitHub will
-  const img = slot.firstChild, all = []; for (let k = 0; k <= 40; k++) { all.push(shot(tilt(k), 1000)); await new Promise((r) => setTimeout(r)); if (!img.isConnected) return; }
+// The preview moves like the picture on GitHub will.
+const sway = (slot) => play(slot, 41, 1, (k) => [shot(tilt(k), 1000)], 120, (all) => [...all, ...all.slice(1, -1).reverse()]), alive = (slot) => play(slot, LIVE.count, 4, (k) => live(k, k + 4, 700), LIVE.ms);
+async function play(slot, count, step, draw, ms, order = (all) => all) {
+  const img = slot.firstChild, all = []; for (let k = 0; k < count; k += step) { all.push(...draw(k)); await new Promise((r) => setTimeout(r)); if (!img.isConnected) return; }
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = all[0].width; c.height = all[0].height; c.setAttribute('role', 'img'); c.setAttribute('aria-label', img.alt); img.replaceWith(c);
-  const step = (now) => { const k = Math.floor(now / 120) % 80; g.drawImage(all[k > 40 ? 80 - k : k], 0, 0); if (c.isConnected && !still) requestAnimationFrame(step); }; step(0);
+  const film = order(all), next = (now) => { g.drawImage(film[Math.floor(now / ms) % film.length], 0, 0); if (c.isConnected) requestAnimationFrame(next); }; next(0);
 }
 function setup(el, p, name) {
   const repo = `https://github.com/${name}/${name}`, file = workflow(), link = `${repo}/new/${p.repo || 'main'}?${new URLSearchParams({ filename: '.github/workflows/streak-city.yml', value: file })}`, a = (href, t, c = '', track = '') => `<a class="button ${c}" data-track="${track}" href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
-  const pictures = `<fieldset class="choice"><legend>Picture</legend><div>${[['skyline', '3D city'], ['flat', 'Flat skyline']].map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div></fieldset>${kind === 'flat' ? '' : choice('side') + choice('zoom') + choice('motion') + (S.now.motion === 'sway' ? '<p>On your profile the city turns slowly, a few degrees left and right. That picture is about 2 MB, so it loads slower than the still one.</p>' : '')}`;
+  const pictures = `<fieldset class="choice"><legend>Picture</legend><div>${[['skyline', '3D city'], ['flat', 'Flat skyline']].map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div></fieldset>${kind === 'flat' ? '' : choice('side') + choice('zoom') + choice('motion') + (S.now.motion === 'sway' ? '<p>On your profile the city turns slowly, a few degrees left and right. That picture is about 2 MB, so it loads slower than the still one.</p>' : S.now.motion === 'live' ? '<p>On your profile the water and the traffic move, and the camera stands still. That picture is about 1 MB.</p>' : '')}`;
   const act = !p.name ? `<form class="mine"><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" pattern="@?[A-Za-z0-9][A-Za-z0-9\\-]*" title="Letters, numbers and hyphens" required><button class="button main" data-track="build_city">Show my city</button></form><p class="said" role="status"></p><p>Then it takes one click here and one on GitHub.</p>`
     : p.repo === false ? `${a(`https://github.com/new?name=${name}&visibility=public`, `Create ${name}/${name} on GitHub`, 'main', 'create_profile_repo')}<p>GitHub shows the README of this repository on your profile, and you have no public one yet. Tick "Add a README" there and come back: this page notices.</p>`
     : sent === 'live' ? `<p class="done">${icon('check')}Your city is drawn. It is on your profile now.</p>${a(`https://github.com/${name}`, 'Open my profile', 'main')}`

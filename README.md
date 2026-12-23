@@ -55,10 +55,10 @@ jobs:
           picture: flat      # flat, or skyline for the 3D one
 ```
 
-The 3D picture can show another side of your city, come closer, and turn slowly, a few degrees left and right. Add one more line under `with`, with any of these choices:
+The 3D picture can show another side of your city, come closer, and move: with `motion-live` the water and the traffic move while the camera stands still, and with `motion-sway` the city turns slowly, a few degrees left and right. `motion-live` is new: until the next release it needs `vuon9/streak-city@main` instead of `@v1`. Add one more line under `with`, with any of these choices:
 
 ```yaml
-          choices: side-left zoom-closer motion-sway   # side-left, side-right or side-back
+          choices: side-left zoom-closer motion-live   # side-left, side-right or side-back
 ```
 
 `@v1` gets new cities with each [release](https://github.com/vuon9/streak-city/releases). Write `@main` instead to get them as soon as they are on the page.

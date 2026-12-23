@@ -500,6 +500,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const boats = afloat.filter((e) => e.way).map(({ o, level }) => { const high = new THREE.Box3().setFromObject(o).max.y - level; return { kind: 'boat', high, at: () => ({ x: o.position.x, y: o.position.y + level, z: o.position.z, a: o.rotation.y + Math.PI / 2 }) }; });
   const rides = [...life.rides, ...boats, ...(T.line ? [0, 3, 6, 9, 10, 13, 16, 19].map((i) => ({ kind: 'train', at: (t) => { const p = track.getPointAt(along(i, t)), g = track.getTangentAt(along(i, t)); return { x: p.x, z: p.z, a: Math.atan2(g.x, g.z) }; } })) : [])];
   function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
+  const pulse = (t) => 0.35 + 0.65 * Math.sin(t / 0.9) ** 2;   // the red lamps on the towers
   const up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
   // How far the camera is from the block. Nothing is drawn closer than that, so the picture tells surfaces apart that lie close to each other. The shadow under the block counts too.
   const room = new THREE.Box3(new THREE.Vector3(bl, BOTTOM, bb), new THREE.Vector3(br, Math.max(...outline.map((p) => p.y)) + 4, bf)), free = () => Math.max(1, 0.9 * Math.min(room.distanceToPoint(cam.position), cam.position.y - BOTTOM));
@@ -514,8 +515,9 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     raf = requestAnimationFrame(tick); if (!ready) return; const dt = Math.min(Math.max(ms - last, 0), 100); last = ms;
     if (born < RISE + 0.1) { born += dt / 1000; grow.value = born; renderer.shadowMap.needsUpdate = true; }
     else if (renderer.getPixelRatio() > 1) { slow += (dt - slow) * 0.03; if (slow > 24) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); } }   // a slow computer gets fewer pixels, not fewer frames
-    if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; ahead += (dt / 1000) * (foot?.hurry ?? 0); trains(ms / 1000 + ahead); blink.material.opacity = born < RISE ? 0 : 0.35 + 0.65 * Math.pow(Math.sin(ms / 900), 2); } else if (foot?.riding) trains(clock + (dt / 1000) * (1 + foot.hurry)); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
+    if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; ahead += (dt / 1000) * (foot?.hurry ?? 0); trains(ms / 1000 + ahead); blink.material.opacity = born < RISE ? 0 : pulse(ms / 1000); } else if (foot?.riding) trains(clock + (dt / 1000) * (1 + foot.hurry)); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
   }
+  function moment(t) { time.value = t; trains(t); blink.material.opacity = pulse(t); }   // everything that moves, where it is after t seconds
   function rise() { if (still) return; born = 0; grow.value = 0; blink.material.opacity = 0; coming = foot ? 0 : 1; }
   function run(v) { if (v === on) return; on = v; if (v) { last = performance.now(); slow = 0; raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); if (born < RISE) { born = grow.value = 99; renderer.shadowMap.needsUpdate = true; } if (coming) { coming = 0; moving = true; } } }
   function lift() { const { w, h } = cam.userData; cam.setViewOffset(w, h, 0, (view === 'above' ? 12 : (tall ? -0.04 : -AIR) * h) * (1 - cur.mid) * (1 - (foot?.k ?? 0)), w, h); }
@@ -528,18 +530,19 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   setTimeout(() => Promise.all([renderer.compileAsync(sky, eye), renderer.compileAsync(scene, cam)]).then(() => { if (gone) return; ready = true; last = performance.now(); renderer.shadowMap.needsUpdate = true; onReady?.(); if (!on) draw(); }));
   const pose = () => [foot ? home.clone() : overhead(), ctl.target.clone(), zoom(), ctl.autoRotate], setPose = ([p, t, , turning]) => { if (foot) exit(); cam.position.copy(p); ctl.target.copy(t); ctl.autoRotate = turning; pin = null; stay(); ask(); };
   // a still of the skyline view for the README, drawn with the same choices as the page
-  const capture = (...how) => fromSky(() => still3D(...how));
-  function still3D(turn = 0, close = false, w = 1680, h = 720) {
-    const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, was = view, look = ctl.target.clone(), keepFit = [middle.y, reach]; frame.visible = false; view = 'skyline'; const g = grow.value; grow.value = 99; renderer.shadowMap.needsUpdate = true;
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; const upright = tall; tall = false; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); draw(); tall = upright; view = was;
-    const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, 0, 0);
-    [cam.aspect, cam.fov] = [keep[2], keep[3]]; cam.position.copy(keep[0]); cam.quaternion.copy(keep[1]); ctl.target.copy(look); [middle.y, reach] = keepFit; lift(); frame.visible = fr; grow.value = g; renderer.shadowMap.needsUpdate = true;
-    renderer.setPixelRatio(keep[4]); renderer.setSize(host.clientWidth, host.clientHeight); draw(); return out;
+  const film = (...how) => fromSky(() => still3D(...how)), capture = (...how) => film(...how)[0];   // film: the same picture at several times, in seconds
+  function still3D(turn = 0, close = false, w = 1680, h = 720, times = []) {
+    const keep = [cam.position.clone(), cam.quaternion.clone(), cam.aspect, cam.fov, renderer.getPixelRatio()], fr = frame.visible, was = view, look = ctl.target.clone(), keepFit = [middle.y, reach]; frame.visible = false; view = 'skyline'; const g = grow.value, rising = g < RISE; grow.value = 99; if (rising) renderer.shadowMap.needsUpdate = true;
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.setViewOffset(w, h, -0.12 * w, -AIR * h, w, h); cam.aspect = w / h; const upright = tall; tall = false; place(from('skyline').applyAxisAngle(cam.up, turn), 1, 0.7, close ? sights : outline); cam.lookAt(middle); cam.updateProjectionMatrix(); const now = [time.value, clock, blink.material.opacity];
+    const take = (t) => { if (t !== undefined) moment(t); draw(); const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, 0, 0); return out; }, all = times.length ? times.map(take) : [take()];
+    tall = upright; view = was; if (times.length) { trains(now[1]); [time.value, , blink.material.opacity] = now; }
+    [cam.aspect, cam.fov] = [keep[2], keep[3]]; cam.position.copy(keep[0]); cam.quaternion.copy(keep[1]); ctl.target.copy(look); [middle.y, reach] = keepFit; lift(); frame.visible = fr; grow.value = g; if (rising) renderer.shadowMap.needsUpdate = true;
+    renderer.setPixelRatio(keep[4]); renderer.setSize(host.clientWidth, host.clientHeight); draw(); return all;
   }
   const lasting = new Set([signs, ...Object.values(WINDOWS).flatMap((w) => [w.day, w.night])]);
   function dispose() {
     gone = true; run(false); flags.remove(); cancelAnimationFrame(once); quiet.abort(); size.disconnect(); seenBy.disconnect(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
+  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
 }
