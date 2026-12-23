@@ -19,6 +19,7 @@ const problems = [], shots = [];
     const maps = await p.$$eval('.pins a', (all) => all.map((a) => a.href)); if (!maps.length || maps.some((h) => !h.startsWith('https://www.google.com/maps/search/?api=1&query='))) bad('its places have no link to Google Maps');
     await click(p, 'height:medium'); const fight = await flicker(p); if (fight.pixels > 100) { const f = `${id}-flicker.jpg`; fs.writeFileSync(path.join(out, f), Buffer.from(fight.picture.split(',')[1], 'base64')); shots.push(f); bad(`surfaces in the same place flicker (${fight.pixels} pixels, pink in ${f}), at ${fight.places.join('; ')}`); }
     await p.click('#walk'); if (!await p.evaluate(() => cityReady.street.foot)) bad('nobody can walk there');
+    for (const o of await p.evaluate(require('./roads.cjs').find)) bad(o.text);   // streets that end nowhere
     await c.close(); console.log(`${id}: 12 pictures, ${maps.length} places`);
   };
   const year = (n, y) => Array.from({ length: n }, (_, i) => ({ sha: `${y}-${i}`, commit: { author: { date: new Date(Date.UTC(y, 0, 1 + (i % 365), 12)).toISOString() } } }));

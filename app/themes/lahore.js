@@ -101,6 +101,8 @@ export default {
   ],
   places: [{ name: 'Badshahi Mosque', at: [47.5, 7.4, -5.2] }, { name: 'Lahore Fort', at: [-18.5, 3.6, 32.3] }, { name: 'Minar-e-Pakistan', at: [28.4, 15.5, -6.2] }, { name: 'Wazir Khan Mosque', at: [-28, 3.5, -0.3] }, { name: 'Shalimar Gardens', at: [10.7, 1.4, 29.6], find: 'Shalimar Gardens, Lahore, Pakistan' }, { name: 'Lahore Museum', at: [47, 4.7, 28.4] }],
   street: { left: true, blocks: { car: 1.5, bus: 0.3, tuktuk: 2.6, scooter: 9, bicycle: 1 }, ring: { car: 6, tuktuk: 5, bus: 3 }, people: { person: 15, parasol: 1 }, paint: { tuktuk: ['#2f8f5a', '#2f6fb5', '#38a06a', '#e2b23a'], bus: ['#d2362c', '#2f9a6a', '#f2f3ee'], scooter: ['#c8322b', '#2b323a', '#2a6fb5', '#c8322b'], person: ['#f4f1e8', '#8fb7d0', '#d9483b', '#3f9a6b', '#f1c12f', '#7a5bb0', '#e6dcc6', '#e06a9a', '#2f7f8a'] } },
+  roads: [{ w: 1.7, path: [[-19, 17.6], [-19, 14]] }, { w: 1.7, path: [[14, 17.6], [14, 14]] }, { w: 1.2, path: [[-35.7, 23.6], [59.7, 23.6]] }],
+  ends: [[-19, 17], [14, 17]],
   sea: false,
   models: {
     house(k, x, y, z, W, h, i) {                           // walled city house: thin brick, a carved wooden bay over an arched door, a room on the roof

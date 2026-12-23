@@ -113,6 +113,7 @@ export default {
   // no `line`: the Green Line is a busway, so its buses, rickshaws and motorbikes use the loop
   street: { left: true, blocks: { car: 1.6, taxi: 0.5, bus: 0.4, tuktuk: 1.2, scooter: 9 }, ring: { car: 5, taxi: 2, bus: 4, tuktuk: 3 }, loop: { bus: 9, car: 9, taxi: 3, tuktuk: 6, scooter: 14 }, people: { person: 12 },
     paint: { taxi: ['#f2c021', '#26292e'], bus: ['#2f9a57', '#2f9a57', '#d0342e', '#f4f5f2', '#ee86b4'], tuktuk: ['#1f8a4c', '#2a6fb5', '#f0b429', '#c8322d'], scooter: ['#c8322d', '#22272c', '#2a6fb5', '#8f979d', '#1f2429'], person: ['#f4f2ea', '#cfd8dc', '#9db8cc', '#5f8f86', '#c98fae', '#e3d3b0', '#38424f', '#d8665a'], car: ['#f6f6f2', '#dfe3e5', '#2d3440', '#a9b2b8', '#8a2f2c', '#2f5f96'] } },
+  roads: [{ w: 1.3, path: [[31, 16.2], [27, 16.3], [22, 15]], paint: '#e6cfa0' }],
   beach: true,
   models: {
     house(k, x, y, z, W, h, i) {                           // a family bungalow: flat roof with a stone lattice, a water tank, a painted gate and bougainvillea over the wall

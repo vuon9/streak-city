@@ -87,6 +87,7 @@ export default {
   line: { body: '#e6e9ea', stripe: '#c2303a' },
   density: 6900,  // people per km2
   street: { blocks: { car: 2.6, bus: 0.4, taxi: 0.35, bicycle: 1.1, van: 0.3 }, ring: { car: 9, bus: 3, taxi: 1 }, people: { person: 12 }, paint: { bus: ['#e6e9ea', '#c2303a'], taxi: ['#f4c430', '#e8f0e8', '#d23a34'], car: ['#f4f4f0', '#2d3440', '#b9c0c6', '#5a7f9a', '#2f66a8', '#8fa3a8', '#7a2f38'] } },
+  roads: [{ w: 1.5, path: [[60.2, -17.8, 2.2], [62.7, -22.1]] }, { w: 1, circle: [27.6, 35, 1.3, 1.1, 2.3] }, { w: 1.4, path: [[30.6, 33.4, 2.2], [28.7, 34.5, 2.3]] }, { w: 1.4, path: [[60, -17.6, 2.2], [55, -17.4], [45, -18], [34, -17.2], [26, -16.6], [19, -14]] }, { w: 1.1, path: [[28, 3.6], [25.7, 3.5], [24.6, 2], [24.5, -2.5], [23.8, -4.7], [21, -5.2]] }, { w: 1, circle: [39.6, 3.6, 1.3, 1.2] }],
   models: {
     // two narrow Victorians side by side
     house: own((k, W, h) => { const a = any(k); for (const s of PM) victorian(k, s * 0.265, 0, -0.12, 0.52, h * (s > 0 ? 1 : 0.95), 0.72, PAINT[(a + s * 2 + 8) % 8], s); }),

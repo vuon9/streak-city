@@ -13,11 +13,12 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field. For the variety of `more` and `kerb`, read the city nearest in kind: `bangkok.js` and `singapore.js` for the tropics, `kyoto.js` for old wooden streets, `new-york.js` for brick and glass, `los-angeles.js` and `miami.js` for palms and a beach.
 4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters), `area` (one of `AREAS`) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
 5. **Run `npm install`, then `npm run fonts`** if the city uses a new font or new characters.
-6. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture.
+6. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture, and follow every street and bridge with your eyes to both ends.
 
 ## Rules that make it good
 
 - **Landmarks are whole.** Nothing iconic may be sliced by the edge of the block. If a bridge or palace is too big, draw it smaller, turn it or move it (`resize`), or make the block larger. Only ground, water and roads may run off the edge. `npm run cut -- <id>` must list nothing else.
+- **Every street leads somewhere.** A street or bridge never just stops. Each end runs into the streets around the months, joins another street, leaves at the edge of the block, or ends in a turning circle. That goes for both ends: the pavement beside the street is not the street, and a bridge to an island needs a road there too. Footbridges and boardwalks may end on a pavement, a path or a square. Draw the links with `roads`, not by hand in `landmarks`. `npm run roads -- <id>` must find nothing.
 - **Landmarks are seen.** The usual view comes from the front right, a little above. A low landmark behind the towers is hidden: put it at the right or in front, and tall ones at the back.
 - **Towers are buildings the city really has**, clearly different from the landmarks. Never turn a symbol, a food, an animal or a landmark into a tower.
 - **A pin on every famous place.** `places` lists the landmarks people can visit, 3 to 7 for a city. Each gets a small pin that shows its name and opens it on Google Maps. A theme never holds a link or a key: the page builds the address from the name.
@@ -58,6 +59,8 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 | `line` | Colours of the loop train, tram or metro. Only for a city that has one: leave it out, here and in `flat`, and give `street.loop` the vehicles that drive there instead (see Da Nang) |
 | `density` | People per km2. It decides how many people walk |
 | `street` | `{ left, blocks, ring, people, paint }`. `left: true` drives on the left. `blocks` and `ring`: vehicles for each month and on the outer road, from car, taxi, bus, tallbus, van, scooter, bicycle, cyclo, rickshaw. `people`: person, cone (leaf hat), parasol. Never draw still cars or people |
+| `roads` | The streets outside the months, which tie every bridge to the city: `[{ w: 1.7, path: [[x, z], [x, z], ...] }, { w: 1.2, circle: [x, z, rx, rz] }]`. A path is a smooth curve through its points. Begin it on the city street, at x = ±21 or z = ±14 (x = ±22 or z = ±15 without a `line`), keep it clear of buildings, and end it under the deck of the bridge, on another road or just past the edge of the block. `circle` is a turning circle or a loop. It follows the ground by itself; a third number in a point lifts it to the deck of a high bridge (its height minus 0.1), and between two lifted points it is a bridge. It climbs at most 1 in 3, so give a high bridge a long ramp, or set `steep`. So a bridge needs no ramps of its own: start the road at the end of the deck, lifted, and `tokyo.js` shows both ends. `paint: '#d9ccb0'` makes it a footpath in that colour. Give the deck of a bridge the grey of the street |
+| `ends` | `[[x, z], ...]`: places that `npm run roads` reports although they are right, such as a dark roof, a tunnel, or a road that goes on over a bridge of pale stone. Only add one after you looked at it up close |
 | `landmarks(kit)`, `trees(kit)` | Landmarks and ground; trees in the parks |
 | `places` | The famous places that get a pin: `[{ name: 'Tokyo Tower', at: [-27.6, 14.8, 5] }]`. `at` is just above the top of the landmark, in the coordinates of `landmarks`. `far: true` is for a place drawn in `backdrop`: put `at` on its body, low enough to stay clear of the title. `find` is what Google Maps looks for; without it that is the name and the city. Use it when the name alone is not clear, with the local spelling if that is what people search for: `find: 'Chùa Sắc tứ Khải Đoan, Buôn Ma Thuột'` |
 | `secrets` | 12 short stories about the city that a walking person finds at random places: `[{ kind, sign, title, text, link }]`. `kind`: `shop` (food), `plaque` (history), `gem` (what people are proud of) or `lantern` (customs and legends). `sign` is the name on the board and must differ from the others. `text` is two or three simple sentences, and `link` is the page where you checked every fact in it. Never write one from memory. Legends are told as legends |
@@ -95,6 +98,7 @@ Only in `landmarks` and `trees`:
 - `add(geometry, material, x, y, z)`, `slab(w, d, corner, h)`, `std({ color })`, `parkMat`, `waterMat`, `landMat`, `scene`, `THREE`.
 - `onMode((mode, colours, low, top) => ...)`: runs on every change between day and night.
 - `resize(size, [x, z], [X, Z], () => { ... })`: draws what is inside at another size, with the point `[x, z]` moved to `[X, Z]`.
+- `onRoad(x, z, margin)`: true on or near a road of `roads`. Leave out scattered houses and trees there; `greenTree` and `quietTree` do it by themselves.
 - `inside(x, z, margin)`: true when a point is on the block. Use it for scattered houses, so none is cut.
 - `water(material, { flow: [x, z], scale, fall })`: makes any material move like water. `fall: 1` is a waterfall. The person who walks swims in everything drawn with it, at any height, and stands on everything else: draw every lake, pond and pool with `water` or `pool`, never as a blue plate.
 - `sail([[x, z], [x, z]], speed, () => { ... })`: a boat, drawn at 0,0 with its bow towards +x and the water at y = -1.2. It turns back before the edge by itself. `bob(mesh)` rocks something that stays.
@@ -103,6 +107,7 @@ Only in `landmarks` and `trees`:
 
 - `npm run check -- <id>` says "No problems" and you looked at all 12 pictures, day and night, skyline and above, at each height.
 - `npm run cut -- <id>` lists nothing but ground, water or roads.
+- `npm run roads -- <id>` says "every street is joined", and you looked at both ends of every street and bridge up close, from above and from the side. The tool sees only surfaces in the grey of a street, so check pale, wooden and brick bridges yourself.
 - You turned the city all the way around: every landmark stands on the ground, none floats, none is hidden from everywhere.
 - You zoomed in to the street, by day and by night: no black faces, nothing hangs in the air, and neighbouring days look different.
 - Every pin sits on its landmark, none hides behind the title, and the search text finds the right place on Google Maps.

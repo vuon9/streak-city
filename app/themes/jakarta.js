@@ -80,6 +80,7 @@ export default {
   density: 16165,                                          // people per km2 in 2024
   street: { left: true, blocks: { car: 1.8, taxi: 0.7, bus: 0.35, van: 0.7, tuktuk: 0.7, scooter: 5 }, ring: { car: 6, bus: 4, taxi: 3, van: 2, tuktuk: 2 }, people: { person: 13, parasol: 1 }, paint: { taxi: ['#4fa9de', '#4fa9de', '#f4f6f4'], bus: ['#1f63ae', '#f2f5f7', '#e8752a'], van: ['#4aa3cf', '#f2f5f7', '#c9403a'], tuktuk: ['#2f86cf', '#2f86cf', '#2f86cf', '#e9762c'], scooter: ['#1fa050', '#1fa050', '#2a3a46', '#c9403a', '#2f66a8', '#f2f5f7'], parasol: ['#5fb8e4', '#e85a8a', '#f2c53d'] } },
 
+  roads: [{ w: 1.5, path: [[21, -0.6], [33.5, -0.6]] }, { w: 1.1, circle: [33.4, 15.6, 1.4, 1.4] }],
   models: {
     tree(k, x, y, z, W, h, i) { k.lawn(x, y, z, 1.02, 1.02, i); ketapang(k, x, y, z, 0.88 + k.rnd() * 0.26, i); prism(k, x, y, z, 0.05, 0.17, 0.17, 8, '#cfd9da', i); },
     house(k, x, y, z, W, h, i) {                           // two narrow kampung homes: one under tiles, one with a roof deck, washing and a water tank

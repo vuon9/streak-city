@@ -94,6 +94,7 @@ const theme = {
   density: 5854, // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2, taxi: 1.4, tallbus: 0.8, van: 0.4, bicycle: 2 }, ring: { car: 5, taxi: 4, tallbus: 5 }, people: { person: 15 }, paint: { taxi: ['#1c2025', '#1c2025', '#2a3038'], tallbus: ['#c81e2b'] } },
 
+  roads: [{ w: 1.4, path: [[24.4, 5.3], [21, 5.3]] }, { w: 1.4, path: [[-8.6, 26.4], [-11.6, 24.7], [-12.2, 21], [-12, 14]] }, { w: 1.4, path: [[2.2, 32.4], [4.4, 34], [4.8, 38.1]] }],
   models: {
     house: terrace, shop: highStreet, office: mansion, garden: square,
     pond(k, x, y, z, W, h, i) { // a lake in a Royal Park: a willow, rowing boats and striped deck chairs

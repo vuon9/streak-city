@@ -76,6 +76,8 @@ const guangzhou = {
   density: 11940,                                         // people per km2 in the urban area, sets how crowded the pavements are
   street: { blocks: { car: 1.5, taxi: 1.2, bus: 0.6, scooter: 7, bicycle: 3 }, ring: { car: 6, taxi: 3, bus: 4 }, people: { person: 14, parasol: 3 }, paint: { taxi: ['#efc22f', '#2f7fc0', '#2f9a78'], bus: ['#2f86c4', '#3fa070', '#eef2f2'], bicycle: ['#2f8fd0', '#f1c12f', '#3fb59a'] } },
 
+  roads: [{ w: 1.5, path: [[31.8, -16.8, 0.17], [26, -16.8], [22, -16.2], [19, -14]] }, { w: 1.4, path: [[42.6, -16.8, 0.14], [46.4, -17.2]] }, { w: 1.3, circle: [50.2, -21.3, 6, 5.7] }],
+  ends: [[-35, 10]],
   models: {
     house(k, x, y, z, W, h, i) {                            // Xiguan house: grey brick on granite, a barred door, coloured glass
       const w = 0.98, brick = k.pick(BRICK), e = h * 0.64, f = z + 0.43, p = three(k); k.box(x, y, z, w, e, 0.86, brick, i); k.box(x, y, z, w + 0.02, h * 0.12, 0.885, GRANITE, i); gable(k, x, y + e, z, w * 1.02, 0.98, h - e - 0.03, k.pick(TILE), brick, i); k.box(x, y + h - 0.06, z, w, 0.06, 0.05, '#dfe2d8', i);

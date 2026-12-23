@@ -73,6 +73,7 @@ export default {
   line: { body: '#cf2f2b', stripe: '#f7f7f4' },   // a red and white streetcar
   density: 4428,  // people per km2
   street: { blocks: { car: 2.4, taxi: 0.9, bus: 0.35, bicycle: 1.2, van: 0.4 }, ring: { car: 8, taxi: 3, bus: 2 }, people: { person: 13 }, paint: { bus: ['#d23a34', '#eef0ee'], taxi: ['#f08a2c', '#f08a2c', '#2f8f5b'], car: ['#f4f4f0', '#2d3440', '#b9c0c6', '#5a6f80', '#2f5f98', '#8d9aa0', '#8a2f34'] } },
+  roads: [{ w: 1.2, path: [[44.6, -18, 3.1], [43.4, -16.4], [38, -15.4], [33, -14], [29, -12.4], [21, -12]] }, { w: 1.2, path: [[57.4, -18, 3.1], [60.1, -18]] }],
   models: {
     house: own((k, W, h) => { const c = k.pick(BRICK), t = k.pick([BUFF, '#d9c7a4']); for (const s of PM) { bayGable(k, s * 0.265, 0, -0.14, 0.53, h * 0.95, 0.72, c, t, k.pick(DOORS), s); each(5, (q) => k.box(s * (0.14 + q * 0.09), 0, 0.5, 0.012, 0.1, 0.012, DARK)); k.box(s * 0.34, 0.08, 0.5, 0.4, 0.012, 0.012, DARK); hedge(k, s * 0.36, 0, 0.44, 0.3, 0.07, 0.07); } }),
     // two Victorian shop houses with arched windows

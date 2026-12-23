@@ -53,6 +53,7 @@ export default {
   line: { body: '#f3f6f8', stripe: '#1f74c9' },            // Metro Line 1
   density: 7047,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 1.2, taxi: 0.5, bus: 0.3, scooter: 20 }, ring: { car: 5, taxi: 3, bus: 3 }, people: { person: 8, cone: 4 }, paint: { taxi: ['#1f9a5a', '#f4f4f0'], bus: ['#2f9a57', '#f0b429'], scooter: ['#d7342c', '#2a6fb5', '#f0a92b', '#eceff1', '#3a454d', '#1f9a7a'] } },
+  roads: [{ w: 1.5, path: [[10.7, -18.1, 1.66], [8.2, -17.3], [4.2, -17.2], [0.8, -14]] }, { w: 1.5, path: [[39.7, -38.4, 1.66], [48.2, -44.2]] }],
   models: {
     house(kit, x, y, z, W, h, i) {                         // two narrow tube houses, one a little lower
       const { box, rnd, pick } = kit, tall = rnd() < 0.5 ? -1 : 1, a = pick(PASTEL), b = pick(PASTEL.filter((c) => c !== a));
@@ -277,7 +278,7 @@ export default {
     // the far bank of the Saigon River and Ba Son Bridge, with its pylon leaning away from the long span
     add(slab(120, 20, 3, 0.5), bank, 0, -1.2, -47);
     { const A = new THREE.Vector3(9, 0, -17), B = new THREE.Vector3(42, 0, -40), n = new THREE.Vector3(B.z - A.z, 0, A.x - B.x).normalize(), at = (t, y, s = 0) => [A.x + (B.x - A.x) * t + n.x * s, y, A.z + (B.z - A.z) * t + n.z * s], C = '#fbfaf5', P = 0.6, deck = 1.5;
-      for (const s of [-0.8, 0, 0.8]) beam(at(0.05, deck, s), at(0.93, deck, s), 0.5, s ? '#dfe4e4' : '#7f8a92'); beam(at(-0.06, 0), at(0.05, deck), 0.9, '#7f8a92'); beam(at(0.93, deck), at(1.03, -0.7), 0.9, '#7f8a92'); for (const t of [0.12, 0.8]) for (const s of [-0.8, 0.8]) beam(at(t, -1.2, s), at(t, deck, s), 0.4, '#dfe4e4');
+      for (const s of [-0.8, -0.4, 0, 0.4, 0.8]) beam(at(0.05, deck, s), at(0.93, deck, s), 0.5, Math.abs(s) > 0.7 ? '#dfe4e4' : '#7f8a92'); for (const t of [0.12, 0.8]) for (const s of [-0.8, 0.8]) beam(at(t, -1.2, s), at(t, deck, s), 0.4, '#dfe4e4');
       const leg = (u, s) => at(P + 0.02 + 0.17 * Math.pow(u, 1.7), -1.2 + 14.2 * u, s * 1.35 * Math.sqrt(1 - u * u)); for (const s of [-1, 1]) for (let k = 0; k < 14; k++) beam(leg(k / 14, s), leg((k + 1) / 14, s), 0.62 - k * 0.018, C);
       for (const s of [-1, 1]) for (let k = 0; k < 13; k++) { beam(leg(0.42 + k * 0.042, s), at(P - 0.06 - k * 0.036, deck + 0.2, s * 0.85), 0.06, C); if (k % 2) beam(leg(0.42 + k * 0.042, s), at(P + 0.12 + k * 0.016, deck + 0.2, s * 0.85), 0.06, C); }
       beacon(...at(P + 0.19, 13.4)); }

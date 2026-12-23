@@ -83,6 +83,8 @@ const theme = {
   line: { body: '#dfe5e8', stripe: '#2faa52' },             // the green ring line of the metro
   density: 15560,                                         // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2.2, taxi: 0.9, bus: 0.7, van: 0.3, scooter: 1.6, bicycle: 0.8 }, ring: { car: 7, taxi: 3, bus: 5 }, people: { person: 14, parasol: 0.6 }, paint: { taxi: ['#e27a35', '#d3d8dc', '#f3f4f2', '#e27a35'], bus: ['#2f66b8', '#4a9f4a', '#2f66b8', '#c93a35', '#4a9f4a'], car: ['#f4f4f2', '#2d3440', '#b9c0c6', '#8d969d', '#f4f4f2', '#34507a'], bicycle: ['#3f9f5a', '#f4f4f2'] } },
+  roads: [{ w: 1.6, path: [[31.8, 17.1], [33.3, 15.7], [33.4, 12], [33.2, 7.4], [31.6, 5.4], [28, 5.2], [21, 5.2]] }, { w: 1.7, path: [[-5.5, 30.3], [-9.3, 32.2], [-10.8, 36.1]] }],
+  ends: [[46, -21]],
   block: { size: [-36, 58, -36, 36], land: ['left', 'back', 'right'] },
   models: {
     house(k, x, y, z, W, h, i) {                            // hanok: a main wing and a side wing around a small yard, a low patterned wall and a gate

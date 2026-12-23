@@ -55,6 +55,8 @@ export default {
   density: 44936,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { jeepney: 1.7, car: 1.2, taxi: 0.4, bus: 0.2, tricycle: 1.6, scooter: 3 }, ring: { jeepney: 6, car: 5, bus: 2, taxi: 1 }, people: { person: 13, parasol: 1 }, paint: { jeepney: ['#d9382f', '#2a62a8', '#1f8f66', '#f07f2e', '#7a4fb0'], tricycle: ['#2a62a8', '#d9382f', '#1f8f66', '#f2c12e'], taxi: ['#f7f7f2'], bus: ['#f0b429', '#c8352f', '#2a62a8'], van: ['#f4f4f0', '#c9ced2'], scooter: ['#d7342c', '#2a62a8', '#3a454d', '#1f9a7a'], parasol: ['#f2c53a', '#e85a8a', '#3fa0c8'] } },
 
+  roads: [{ w: 1.8, path: [[20.9, 11], [27.5, 14.8]] }, { w: 1.4, path: [[42.4, 24.2], [44.6, 23], [48, 23.4], [50.2, 25.5]] }, { w: 1.2, circle: [50.6, 27, 1.6, 1.5] }],
+  ends: [[48, 26]],
   models: {
     tree(kit, x, y, z, W, h, i) {                          // narra: a wide green crown full of small golden flowers
       const { box, solid, rnd } = kit; kit.lawn(x, y, z, 1.02, 1.02, i); box(x, y, z, 0.11, 0.42, 0.11, '#7a5540', i);

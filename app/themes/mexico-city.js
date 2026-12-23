@@ -185,6 +185,8 @@ const theme = {
   density: 6163, // people per km2
   street: { blocks: { car: 2, taxi: 1.6, bus: 0.5, van: 0.4, scooter: 0.8, bicycle: 1 }, ring: { car: 7, taxi: 5, bus: 5 }, people: { person: 15, parasol: 0.6 }, paint: { taxi: ['#e8388f', '#ee5fa5', '#ffffff'], bus: ['#c8202f', '#c8202f', '#2f66b8', '#2f9a5a'], bicycle: [ROSA, '#e9edf0'] } }, // pink and white taxis, the red Metrobús, blue trolleybuses
 
+  roads: [{ w: 1.5, path: [[21, 0], [35, 0]] }, { w: 1.1, path: [[-28.6, -18.9], [-30, -17.2], [-28.5, -14.6], [-21, -12.8]] }, { w: 1.1, path: [[35.4, 17.7], [33, 16.9], [26, 16.8], [23, 18.4], [21.9, 20.6], [21.2, 22.4], [19.6, 23.6]] }, { w: 1.4, path: [[-27.4, 22.6], [-29.2, 20.6], [-27.5, 18], [-22, 16.4], [-19, 14]] }],
+  ends: [[-29, -22], [39, -14], [23, 24]],
   models: { house: casa, shop: esquina, office: deco, round: tambor, twin: marcos, cocoon: rombos, sky: vela, garden: kiosco, pond: chinampa, meadow: paseo,
     tree: on((k) => { k.lawn(0, 0, 0, 1, 1); bougain(k, 0, 0, -0.04, 1.35 + k.rnd() * 0.3); if (k.rnd() < 0.5) k.bench(0.24, 0, 0.38); times(8, () => k.box((k.rnd() - 0.5) * 0.7, 0, (k.rnd() - 0.4) * 0.8, 0.035, 0.024, 0.035, BUGA[2])); }) },
   more: { house: [muros, patio], shop: [tezontle, porfiriana], office: [multi, nuevo], round: [olas], twin: [gemelas], cocoon: [taludes], garden: [cactos], pond: [lago], meadow: [milpa], corner: [null, tacos],

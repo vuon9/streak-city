@@ -84,6 +84,7 @@ export default {
   line: { body: '#dde2e4', stripe: '#f2a51f' },   // the suburban trains
   density: 4400,  // people per km2 of the inner urban area
   street: { left: true, blocks: { car: 2.6, bus: 0.5, taxi: 0.4, bicycle: 0.6, van: 0.4 }, ring: { car: 9, bus: 3, taxi: 2 }, people: { person: 12 }, paint: { bus: ['#4db4e2', '#e9eff2', '#2f6fb5'], taxi: ['#f6f7f5', '#e4e8ea'], car: ['#f6f6f2', '#2f3a48', '#b9c2c8', '#3f7fb5', '#7f939c', '#a83c3c', '#e4e7e8'] } },
+  roads: [{ w: 1.6, path: [[26.4, -9.9, 2.2], [25, -9.1, 2.2], [24.5, -7.6], [24.5, -5], [24, -2.4], [21, -1.4]] }, { w: 2.2, path: [[62.8, -22.3, 2.2], [66.7, -23.6]] }],
   models: {
     // three terrace houses with balconies of iron lace
     house: own((k, W, h, box) => { terraces(k, 3, 1.06, 0, -0.09, h, 0.62, any(k)); each(16, (q) => box(-0.5 + q * 0.0667, 0, 0.53, 0.014, 0.1, 0.014, '#3a4a4c')); box(0, 0.07, 0.53, 1.04, 0.014, 0.012, '#3a4a4c'); }),

@@ -17,6 +17,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles |
 | `app/layers.js` | Lifts the smaller of two surfaces in the same place by a hair, so they do not flicker. `tools/flicker.cjs` checks it |
 | `app/life.js` | Lamps, street trees, the quay, light on the road at night, and birds |
+| `app/roads.js` | The streets outside the months, which tie every bridge to the city. A theme sets them in `roads` |
 | `app/pins.js` | The small pins over the famous places, which open Google Maps |
 | `app/parts.js` | Building parts, trees and small things that every theme can use |
 | `app/walk.js` | The person you drag onto the city: walking, swimming, flying, riding vehicles, and what is solid |
@@ -35,6 +36,7 @@ npm start                   # http://localhost:4321
 npm run check               # opens every city and difficult users, pictures land in shots/
 npm run check -- da-nang    # one city, or: users
 npm run cut -- da-nang      # lists what the edge of the block slices through
+npm run roads -- da-nang      # lists streets and bridges that end nowhere
 npm run picture -- vuon9 da-nang   # the README pictures, in pictures/
 npm run three               # after using a new THREE.Something
 npm run fonts               # after new characters or a new font

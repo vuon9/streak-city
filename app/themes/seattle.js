@@ -95,6 +95,7 @@ export default {
   line: { body: '#f2f5f6', stripe: '#1f86a8' },   // the light rail, white with a wave of blue and green
   density: 3600,  // people per km2
   street: { blocks: { car: 2.5, bus: 0.6, taxi: 0.3, bicycle: 1.3, van: 0.4 }, ring: { car: 9, bus: 3, taxi: 1 }, people: { person: 12 }, paint: { bus: ['#2f8f83', '#e9b843', '#6a4f9a', '#c23b34'], taxi: ['#f2c12e', '#f2c12e', '#3f8f5b'], car: ['#f4f4f0', '#2d3844', '#aeb9bf', '#4f7488', '#2f5f7f', '#7f949a', '#46705f'] } },
+  roads: [{ w: 1.3, path: [[-32.4, -13, 0.47], [-21, -13]] }, { w: 1.3, path: [[-45.6, -13, 0.47], [-49.5, -13.5], [-54.1, -14]] }],
   models: {
     house: own((k, W, h) => { const m = any(k, 2) * 2 - 1; k.lawn(0, 0, 0, 1.06, 1.06); bungalow(k, 0, 0, -0.12, 0.98, h, 0.66, k.pick(CRAFT), m); path(k, m * 0.14, 0, 0.47, 0.14, 0.1); rhody(k, -m * 0.38, 0, 0.36, 0.1); rhody(k, -m * 0.2, 0, 0.44, 0.07); }),
     // brick workshops of the 1910s, now a cafe and lofts: big steel windows, a cornice of stepped brick

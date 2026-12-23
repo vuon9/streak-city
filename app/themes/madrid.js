@@ -165,6 +165,8 @@ const theme = {
   density: 5700, // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2, taxi: 1.2, bus: 0.6, van: 0.4, scooter: 1.2, bicycle: 0.6 }, ring: { car: 7, taxi: 4, bus: 4 }, people: { person: 15 }, paint: { taxi: ['#ffffff'], bus: ['#2a6fc0', '#1f5aa8'] } },
 
+  roads: [{ w: 1.5, path: [[21, -5.9], [34.5, -5.9]] }, { w: 1, path: [[56.5, -19.15], [60.1, -19.15]] }, { w: 1.1, path: [[-31.4, 19.4], [-32.2, 20.6], [-32.3, 23.4], [-31.9, 24.9]] }, { w: 0.9, circle: [-31.2, -18.9, 1, 0.9] }, { w: 1.3, path: [[41, 13.9], [34.5, 13.9]] }, { w: 1.4, path: [[13.3, 19.5], [13.3, 21]] }],
+  ends: [[48, -21]],
   models: {
     house: casaBaja, shop: balcones, office: toldos, round: redondo, twin: colgadas, cocoon: blanca, sky: jardines, garden: plazuela, pond: cipreses, meadow: almendros,
     tree: on((k) => { k.lawn(0, 0, 0, 1, 1); almond(k, -0.03, 0, -0.05, 1.3 + k.rnd() * 0.3); if (k.rnd() < 0.5) k.bench(0.2, 0, 0.36); times(9, () => k.box((k.rnd() - 0.5) * 0.7, 0, (k.rnd() - 0.4) * 0.8, 0.035, 0.024, 0.035, '#fdf1f3')); }),

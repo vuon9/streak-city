@@ -7,6 +7,7 @@
     "phone": "node tools/serve.cjs --phone",
     "check": "node tools/check.cjs",
     "cut": "node tools/cut.cjs",
+    "roads": "node tools/roads.cjs",
     "picture": "node tools/picture.cjs",
     "fonts": "node tools/fonts.cjs",
     "three": "node tools/three.cjs"

@@ -191,7 +191,7 @@ export default {
       for (let m = -1; m < 1; m++) for (let k = 0; k < 16; k++) { const x0 = 6.5 + m * 34 + k * 2.125, x1 = x0 + 2.125, a = y + top(k * 2.125), b = y + top((k + 1) * 2.125); for (const s of [-1, 1]) { const z = Z + s; beam([x0, y, z], [x1, y, z], 0.28, C); beam([x0, a, z], [x1, b, z], 0.24, C); beam([x0, y, z], [x0, a, z], 0.12, C); beam(k % 2 ? [x0, y, z] : [x0, a, z], k % 2 ? [x1, b, z] : [x1, y, z], 0.12, C); } beam([x0, a, Z - 1], [x0, a, Z + 1], 0.12, C); }
       for (let m = -1; m < 1; m++) for (const u of [9, 25]) { const x = 6.5 + m * 34 + u; box(x, -1.2, Z, 1.5, 3.7, 3.4, '#d2c3a4'); for (const s of [-1, 1]) beam([x, y, Z + s], [x, y + top(u) + 0.2, Z + s], 0.42, C); }
       for (const s of [-1, 1]) beam([6.5 + s * 33.9, y + top(0), Z - 1], [6.5 + s * 33.9, y + top(0), Z + 1], 0.24, C); box(6.5, y - 0.15, Z, 68, 0.2, 2.4, '#6f625a');
-      for (const [x, s] of [[-31.6, -1], [44.8, 1]]) { add(slab(8.4, 7.4, 1.6, 2.4), parkMat, x, -1.2, Z); box(x, 1.2, Z, 8.4, 1.4, 3, '#d2c3a4'); box(x, 2.6, Z, 8.6, 0.12, 2.4, '#6f625a'); } }   // the banks where it lands
+      for (const [x, w] of [[-31.7, 8.6], [46.3, 11.4]]) { add(slab(w, 7.4, 1.6, 2.4), parkMat, x, -1.2, Z); box(x, 1.2, Z, w, 1.4, 3, '#d2c3a4'); box(x, 2.6, Z, w, 0.12, 2.4, '#6f625a'); } }   // the banks where it lands, up to the edge of the block
     // the far bank of the river
     { const bank = std({}); onMode((mode, c) => bank.color.set(c.bank)); add(slab(620, 60, 14, 0.7), bank, 0, -1.2, -88); }
     // the red brick stupa of Tran Quoc Pagoda on an islet, front right

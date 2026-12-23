@@ -42,6 +42,8 @@ export default {
   line: { body: '#e9ecee', stripe: '#f0641e' },             // Osaka Loop Line
   density: 12000,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2, taxi: 1, van: 0.6, bus: 0.3, bicycle: 4 }, ring: { car: 7, taxi: 3, bus: 2 }, people: { person: 18 }, paint: { taxi: ['#23262b', '#f0b429'], bus: ['#9fd0a5', '#f2f2ee'] } },
+  roads: [{ w: 1.2, path: [[27, 14.5, 1.42], [20.9, 10.7]] }, { w: 1.2, path: [[43, 24.5, 1.42], [46.3, 26.6]], steep: 0.2 }, { w: 1.2, circle: [48.6, 28.2, 3, 2.2] }],
+  ends: [[35, 20], [47, 27]],
   models: {
     house(kit, x, y, z, W, h, i) {                         // a food stall with an octopus on the roof, or a tiled shop with lanterns
       const { block, box, solid, rnd, pick } = kit, w = 0.86 + rnd() * 0.1, d = 0.78, f = z + d / 2;
@@ -265,7 +267,7 @@ export default {
     { add(slab(15, 11, 5, 1.1), parkMat, 47, -1.2, 27); const A = [27, 14.5], B = [43, 24.5], L = Math.hypot(16, 10), C = '#d23c30', at = (t, y, s = 0) => [A[0] + 16 * t - (10 / L) * s, y, A[1] + 10 * t + (16 / L) * s], bump = (t) => Math.max(0, 1 - Math.abs(t - 0.24) / 0.2, 1 - Math.abs(t - 0.76) / 0.2), up = (t) => 2.7 + 2.9 * Math.pow(bump(t), 1.25), lo = (t) => 1.15 - 0.75 * bump(t), N = 26;
       for (const s of [-0.75, 0.75]) { for (let i = 0; i < N; i++) { const t = i / N, u = (i + 1) / N; beam(at(t, up(t), s), at(u, up(u), s), 0.2, C); beam(at(t, lo(t), s), at(u, lo(u), s), 0.2, C); beam(at(t, lo(t), s), at(t, up(t), s), 0.1, C); beam(at(i % 2 ? t : u, lo(i % 2 ? t : u), s), at(i % 2 ? u : t, up(i % 2 ? u : t), s), 0.1, C); } for (const t of [0.24, 0.76]) beam(at(t, -1.2, s), at(t, 0.6, s), 0.6, '#cfc6b2'); }
       for (let i = 0; i <= N; i += 2) beam(at(i / N, up(i / N), -0.75), at(i / N, up(i / N), 0.75), 0.1, C);
-      for (const y of [1.35, 2.2]) for (const s of [-0.4, 0, 0.4]) beam(at(0, y, s), at(1, y, s), 0.34, '#8b959d'); for (const [t, e] of [[0, -0.18], [1, 1.14]]) beam(at(t, 1.35), at(e, 0), 0.5, '#8b959d'); }
+      for (const y of [1.35, 2.2]) for (const s of [-0.4, 0, 0.4]) beam(at(0, y, s), at(1, y, s), 0.34, '#8b959d'); }
   },
   trees({ rnd, quietTree, greenTree }) {
     for (let i = 0; i < 40; i++) { const a = rnd() * 6.283, x = Math.cos(a) * 4.1, z = Math.sin(a) * 5.6; if (Math.abs(z) > 4.75 && Math.abs(x) > 0.9) (rnd() < 0.6 ? quietTree : greenTree)(27.8 + x, 0.05, -8 + z, 0.7 + rnd() * 0.4); }

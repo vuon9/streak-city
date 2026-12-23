@@ -79,6 +79,8 @@ const saoPaulo = {
   line: { body: '#eef1f2', stripe: '#f2b91d' }, // the metro, Linha 4
   density: 7530, // people per km2
   street: { blocks: { car: 3, taxi: 0.8, bus: 0.6, scooter: 3, bicycle: 1 }, ring: { car: 8, taxi: 2, bus: 6, scooter: 4, van: 2 }, people: { person: 15, parasol: 1 }, paint: { taxi: ['#f7f8f8'], bus: ['#2f9a55', '#2a5fb0', '#f0bf2c', '#d2352c', '#1f6b4a', '#58b4dc', '#8a2f45', '#ee7f2c'], bicycle: ['#f07a2a', '#2fa866', '#3f86c4'] } },   // buses have the colour of their part of the city
+  roads: [{ w: 1.3, path: [[21, 0.3], [36, 0.3], [43, 0.3], [49.5, 0.4], [50, -1.6, -0.92]] }, { w: 1.3, path: [[45, -1.6, -0.92], [45, 0.6]] }, { w: 1.2, path: [[40.1, -23.2, -0.92], [37.6, -25.8], [36, -28.5], [35.8, -33.1]] }, { w: 1.2, path: [[55, -23.2, -0.71], [56, -26], [56.2, -33.1]] }],
+  ends: [[-25, 28]],
   sea: false,
 
   models: {
@@ -323,7 +325,7 @@ const saoPaulo = {
     const tower = (x, z, h) => { const w = 1.2 + rnd() * 0.8, d = 1.1 + rnd() * 0.5, c = pick([...saoPaulo.offices, '#e6d9c6', '#d9cfc4']); kit.block(x, -1.2, z, w, h, d, c, -1); kit.box(x, h - 1.2, z, w * 0.45, 0.35, d * 0.5, PALE); if (rnd() < 0.4) kit.box(x, -1.2, z, 0.26, h + 0.1, d + 0.08, pick(TILE)); else if (rnd() < 0.5) slabs(kit, x, -1.2, z, w, h, d, round(h / 0.6), WHITE, -1, 0.06, 0.12); };
     for (let x = -35.4; x < 33; x += 2.5) for (const [z, a, b] of [[-30, 5, 6], [-27.2, 4, 4], [-24.5, 3, 3]]) { const X = x + rnd() * 0.5; if (X > 10.2 || rnd() < 0.14) continue; tower(X, z, a + rnd() * b); }
     for (const [x, z, h, a] of [[1.6, -25.4, 7.4, 6.6], [-8.6, -26.4, 8.2, 7.6], [-20.4, -25.4, 7.6, 6]]) { const k = put(x, -1.2, z); k.block(0, 0, 0, 2.6, h, 1.9, '#a9bfc9'); piers(k, 0, 0, 0, 2.56, h, 1.86, 9, WHITE, _, 0.09); k.box(0, h, 0, 2.7, 0.14, 2, WHITE); k.box(0, h, 0, 1.3, 0.6, 1.2, PALE); lattice(k, 0, h + 0.6, 0, 1, a, '#f0c24a'); }   // broadcast masts on the ridge of Avenida Paulista
-    for (let x = -35.4; x < 61; x += 1.9) for (let z = -17; z < 36; z += 2.05) { if ((abs(x) < 33.8 && z < 19) || rnd() < 0.3 || (x > 34 && z < 1 && abs(x - 47.5) < 5.4) || (x > 34.6 && z > 1.6) || (x < -11.8 && z > 20.6 && z < 34.6) || (abs(x - 4) < 10.2 && z > 19.6)) continue; const c = pick(saoPaulo.paint), X = x + rnd() * 0.3, r = rnd() < 0.75; kit.box(X, -1.2, z, 1.4, r ? 0.8 : 1.1, 1.1, c); if (r) gable(kit, X, -0.4, z, 1.6, 1.4, 0.5, pick(saoPaulo.roofs), c, -1); if (rnd() < 0.4) kit.box(X + 0.4, -0.7, z - 0.3, 0.2, 0.6, 0.2, BLUE); }
+    for (let x = -35.4; x < 61; x += 1.9) for (let z = -17; z < 36; z += 2.05) { if ((abs(x) < 33.8 && z < 19) || rnd() < 0.3 || kit.onRoad(x + 0.15, z, 0.75) || (x > 34 && z < 1 && abs(x - 47.5) < 5.4) || (x > 34.6 && z > 1.6) || (x < -11.8 && z > 20.6 && z < 34.6) || (abs(x - 4) < 10.2 && z > 19.6)) continue; const c = pick(saoPaulo.paint), X = x + rnd() * 0.3, r = rnd() < 0.75; kit.box(X, -1.2, z, 1.4, r ? 0.8 : 1.1, 1.1, c); if (r) gable(kit, X, -0.4, z, 1.6, 1.4, 0.5, pick(saoPaulo.roofs), c, -1); if (rnd() < 0.4) kit.box(X + 0.4, -0.7, z - 0.3, 0.2, 0.6, 0.2, BLUE); }
     for (const [x, z] of [[-29.6, -12.6], [-26, -14.6], [-29, -8.8]]) { kit.block(x, 0, z, 1.9, 3 + rnd() * 2, 1.4, pick(saoPaulo.offices), -1); }
   },
   trees(kit) {

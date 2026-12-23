@@ -5,6 +5,7 @@ import { BOTTOM, planes, soil } from './block.js';
 import { decorate } from './life.js';
 import { layers } from './layers.js';
 import { pins } from './pins.js';
+import { drawRoads, onRoads } from './roads.js';
 
 const CELL = 1.2, DW = 7 * CELL, DD = 6 * CELL, ROAD = 1.9, PER_COMMIT = 0.5;
 // T is the city theme in use, see themes/
@@ -319,7 +320,10 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
       o.rotation.x = Math.sin(t * 1.2 + a) * 0.045; o.rotation.z = Math.sin(t * 0.9 + a * 2) * 0.03;
     }
   }
+  kit.onRoad = onRoads(T);                                    // is there a road of `roads` at x, z, or closer than m? Nothing else stands there
   T.landmarks(kit);
+  const down = new THREE.Raycaster(), below = new THREE.Vector3(0, -1, 0), grounds = T.roads ? scene.children.filter((o) => o.isMesh && !o.isInstancedMesh) : []; scene.updateMatrixWorld();
+  drawRoads(T, { add, edges, solid: kitBase.solid, road: mat.road, land: mat.land, ground: (x, z) => { down.set(new THREE.Vector3(x, 4, z), below); return down.intersectObjects(grounds, false)[0]?.point.y ?? -9; }, onStreet: (x, z) => Math.abs(x) < (T.line ? 21.5 : 23.4) && Math.abs(z) < (T.line ? 14.5 : 16.4) });
   // loop line, at street level so it does not hide the month names; in a city without trains the road is wider and vehicles drive there
   const track = new THREE.CurvePath(), V = (x, z) => new THREE.Vector3(x, 1.25, z), [LX, LZ, R] = [22.7, 15.7, 4];
   [[V(-LX + R, LZ), V(LX - R, LZ), V(LX, LZ)], [V(LX, LZ - R), V(LX, -LZ + R), V(LX, -LZ)], [V(LX - R, -LZ), V(-LX + R, -LZ), V(-LX, -LZ)], [V(-LX, -LZ + R), V(-LX, LZ - R), V(-LX, LZ)]].forEach(([a, b, c], i, all) => { track.add(new THREE.LineCurve3(a, b)); track.add(new THREE.QuadraticBezierCurve3(b, c, all[(i + 1) % 4][0])); });
@@ -333,7 +337,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   // trees
   T.trees(kit);
   const extras = decorate(kit, T, MONTHS.map((_, m) => origin(m)), [DW / 2 + 0.15, DD / 2 + 0.15]);
-  const whole = ([x, , z, s]) => inside(x, z, 0.4 * s);
+  const whole = ([x, , z, s]) => inside(x, z, 0.4 * s) && !kit.onRoad(x, z, 0.3 * s);
   mat.pink = std({}); mat.fir = std({}); trees(scene, blossom.filter(whole), mat.pink); trees(scene, firs.filter(whole), mat.fir);
 
   // no two surfaces in the same place, or they flicker: see layers.js
@@ -538,5 +542,5 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     gone = true; run(false); flags.remove(); cancelAnimationFrame(once); quiet.abort(); size.disconnect(); seenBy.disconnect(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
+  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
 }

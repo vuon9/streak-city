@@ -90,6 +90,7 @@ const bengaluru = {
   ],
   places: [{ name: 'Vidhana Soudha', at: [45.5, 7.3, 8] }, { name: 'Bangalore Palace', at: [-26, 5.1, 4] }, { name: 'Lalbagh', at: [-1.4, 4, 28.2], find: 'Lalbagh Botanical Garden, Bengaluru' }, { name: 'Cubbon Park', at: [27.6, 3.6, 7.4] }, { name: "St Mary's Basilica", at: [-27.7, 10.3, -6.1] }, { name: 'Halasuru Someshwara Temple', at: [27.6, 6.5, -5.4] }, { name: 'Ulsoor Lake', at: [53.5, -0.9, -16] }],
   street: { left: true, blocks: { car: 1.8, taxi: 0.5, bus: 0.4, tuktuk: 2.6, scooter: 5, van: 0.2 }, ring: { car: 6, taxi: 2, bus: 4, tuktuk: 5 }, people: { person: 14, parasol: 1 }, paint: { tuktuk: ['#2f8f4e', '#2f8f4e', '#37994f', '#f0c22e'], taxi: ['#f6f6f2', '#f6f6f2', '#dfe4e7'], bus: ['#2f74c0', '#2f74c0', '#3f9a6b', '#e9eef0'], car: ['#f4f4f0', '#f4f4f0', '#b9c0c6', '#2d3440', '#8f2f2f', '#2f66a8'], scooter: ['#23282e', '#c8372d', '#2f66a8', '#8a9299', '#1f8a7a'] } },
+  ends: [[-14, 28]],
   sea: false,
 
   models: {

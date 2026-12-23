@@ -85,6 +85,7 @@ export default {
   line: { body: '#e6ecee', stripe: '#0b8a50' },            // MRT Line 6, steel trains with a green band
   density: 33600,                                         // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 1.6, taxi: 0.3, bus: 0.6, cyclo: 9, tuktuk: 3.2, scooter: 2, van: 0.4 }, ring: { car: 5, bus: 4, tallbus: 2, tuktuk: 4 }, people: { person: 14, parasol: 1 }, paint: { cyclo: ['#d8342f', '#1f8a5a', '#2a6fc0', '#e8559a', '#f0b52c'], tuktuk: ['#2f8f4f', '#28804a', '#379a58'], taxi: ['#f3c21c', '#f3c21c'], bus: ['#c9302c', '#2a7fc0', '#2f9a62', '#eef0ea'], tallbus: ['#c9302c'], scooter: ['#d7342c', '#2a6fb5', '#3a454d', '#eceff1', '#1f8a7a'] } },
+  roads: [{ w: 1.7, path: [[-11.6, -18.2], [-14.6, -16.7], [-15.6, -14]] }, { w: 1.4, path: [[21.4, -30.5], [23.1, -31.8], [23.3, -34.1]] }],
   block: { size: [-36, 57.6, -34, 33], land: ['left', 'right'] },
   secrets: [   // stories about the city, for the person who walks there
     { kind: 'gem', sign: 'Parliament', title: 'A house made of light', text: 'The architect Louis Kahn let the sunlight in through great circles and triangles. Water lies around the building on three sides. It was finished in 1982.', link: 'https://en.wikipedia.org/wiki/Jatiya_Sangsad_Bhaban' },

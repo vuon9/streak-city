@@ -10,7 +10,7 @@ export function decorate(k, theme, blocks, [hx, hz]) {      // blocks: centres o
     set.side?.(k, left, Y, cz - hz + 0.3, cz + hz - 0.3, m);
   });
   // the quay in front of the city, not in a theme with a beach there
-  if (set.quay) for (let n = 0; n <= 32; n++) { const x = -24.8 + n * 1.55, z = 16.95; if (set.skip?.some((s) => Math.abs(x - s) < 1.5)) continue; k.lawn(x, 0, z, 1.55, 0.95); if (n % 4 === 0) lamp(x, 0, z, 0, 0); else if (n % 2) set.tree(k, x, 0, z, 1.35); else set.quay[(n >> 1) % set.quay.length](k, x, 0, z); }
+  if (set.quay) for (let n = 0; n <= 32; n++) { const x = -24.8 + n * 1.55, z = 16.95; if (set.skip?.some((s) => Math.abs(x - s) < 1.5) || k.onRoad(x, z, 0.75)) continue; k.lawn(x, 0, z, 1.55, 0.95); if (n % 4 === 0) lamp(x, 0, z, 0, 0); else if (n % 2) set.tree(k, x, 0, z, 1.35); else set.quay[(n >> 1) % set.quay.length](k, x, 0, z); }
 
   // pools of light on the ground, only at night
   const glow = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: set.light ?? '#cfe2ff', map: k.canvas(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,0.5)'); r.addColorStop(0.45, 'rgba(255,255,255,0.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }) });

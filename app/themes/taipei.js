@@ -45,6 +45,7 @@ export default {
   line: { body: '#f1f3f4', stripe: '#0b6fb8' },
   density: 9048,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2, taxi: 1.2, bus: 0.4, scooter: 6, bicycle: 1 }, ring: { car: 6, taxi: 4, bus: 3, scooter: 2 }, people: { person: 15, parasol: 1.5 }, paint: { taxi: ['#f7c21f'], bus: ['#3f8fd0', '#f2f2ee', '#58b06a'], scooter: ['#f2f2ee', '#2d3440', '#4fb3a5', '#d9483b', '#8fc0dd'], bicycle: ['#f7b51f'], parasol: ['#e85a8a', '#4f7fd6', '#f4f4f0'] } },
+  roads: [{ w: 1.3, path: [[27.2, 15.6], [25.6, 13.5], [21, 12.4]], paint: '#e8d9bf' }, { w: 1.1, path: [[43, 24.4], [45.5, 26.5], [49, 27], [50.5, 28.5]], paint: '#e8d9bf' }],
   sea: false,
 
   models: {

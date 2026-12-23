@@ -182,6 +182,8 @@ export default {
   density: 12000,   // people per km2 on built-up land
   street: { blocks: { car: 2, taxi: 1.8, van: 0.8, scooter: 0.5 }, ring: { car: 6, taxi: 5, van: 2.5, bus: 3 }, people: { person: 14, parasol: 0.6 }, paint: { car: ['#f4f5f5', '#c9d0d4', '#3f4a54', '#2f5f8f', '#8f2f34', '#dfe3e4'], taxi: ['#f2c02c'], van: ['#3f9fae', '#f4f4f0', '#e8b92e'], bus: ['#c8302c', '#3f8fb8', '#e9c23c'] } },
 
+  roads: [{ w: 1.2, path: [[-24.9, 17.7], [-24.2, 15.8], [-21, 13.4]] }, { w: 1.1, path: [[-24.9, 22.4], [-25.2, 23.8], [-26.2, 25], [-27.4, 26.4]], steep: 0.3 }, { w: 1.3, path: [[50, -27, 1.45], [60.1, -27]] }, { w: 1.3, path: [[2.6, -27, 1.45], [0.2, -25.7], [-1, -23], [-1, -14]] }],
+  ends: [[3, -22], [-25, 23]],
   models: { house: timber, shop: pera, office: apartman, round: ribbed, twin: sails, cocoon: doubleSkin, sky: leaves, garden: tulipGarden, pond: sadirvan, tree: quietTree, meadow: shore },
   // other versions of the models, they take turns from day to day
   more: { house: [balat, kosk], shop: [deco, han], office: [rebuilt, plaza], round: [crystal], twin: [residence], cocoon: [terraces], garden: [playground], pond: [grovePond], tree: [teaPlane], meadow: [grove],
@@ -289,7 +291,7 @@ export default {
     // Galata Tower on its hill, narrow houses all around it
     { const X = -29, Z = 28, C = '#bfae93', Y = galata(X, Z) - 0.05; add(slab(5.6, 5.6, 2.6, 0.1), paved, X, Y - 0.02, Z); G.place(X, Y, Z, 0.155); turn(0, 0, 0, [[9.6, 0], [9, 3], [8.4, 4], [8.2, 40], [8.7, 40.4], [8.7, 41.4], [8.2, 41.8], [8.2, 48.6], [9.2, 49.6], [9.7, 50.6], [9.7, 51.2], [8.2, 51.2], [6.9, 51.2], [6.9, 55]], C, 24); for (const [y, n, w, h] of [[10, 4, 1.2, 2.4], [18, 5, 1.2, 2.4], [26, 4, 1.2, 2.4], [33, 6, 1.4, 2.6], [43, 14, 1.9, 3.4]]) ring(0, y, 0, 8.45, w, h, n, y, y + TAU); ring(0, 51.6, 0, 7.05, 1.8, 2.2, 12);
       times(24, (j) => { const a = (j / 24) * TAU, b = ((j + 1) / 24) * TAU, r = 9.5; B(cos(a) * r, 51.2, sin(a) * r, 0.25, 1.4, 0.25, '#4c5a60'); G.glow([cos(b) * 8.75, 40.5, sin(b) * 8.75], [cos(a) * 8.75, 40.5, sin(a) * 8.75], [cos(a) * 8.75, 41, sin(a) * 8.75], [cos(b) * 8.75, 41, sin(b) * 8.75], '#e9d9b4'); }); turn(0, 52.4, 0, [[9.62, 0], [9.62, 0.3], [9.4, 0.3]], '#4c5a60', 24); turn(0, 55, 0, [[8, 0], [7.8, 0.5], [0, 9.6]], '#74828d', 24); tip(0, 64.4, 0, 5); B(0, 0, 8.6, 3, 5, 1, DARK);
-      for (let j = 0; j < 15; j++) { const a = (j / 15) * TAU + 0.2, x = X + cos(a) * 4.7, z = Z + sin(a) * 4.5, h = (sin(a) > 0.3 ? 1.1 : 1.7) + rnd() * 0.6; if (sin(a) > 0.86) continue; k.resize(1.25, [x, z], [x, z], () => (j % 3 ? pera : j % 2 ? balat : deco)(k, x, (galata(x, z) - 0.25 + 1.2) / 1.25 - 1.2, z, 1.06, h, -1)); }
+      for (let j = 0; j < 15; j++) { const a = (j / 15) * TAU + 0.2, x = X + cos(a) * 4.7, z = Z + sin(a) * 4.5, h = (sin(a) > 0.3 ? 1.1 : 1.7) + rnd() * 0.6; if (sin(a) > 0.86 || k.onRoad(x, z, 0.7)) continue; k.resize(1.25, [x, z], [x, z], () => (j % 3 ? pera : j % 2 ? balat : deco)(k, x, (galata(x, z) - 0.25 + 1.2) / 1.25 - 1.2, z, 1.06, h, -1)); }
       times(9, (j) => { const a = 0.35 + (j / 8) * 2.4, x = X + cos(a) * 6.4, z = Z + sin(a) * 6; (j % 2 ? timber : balat)(k, x, galata(x, z) - 0.12, z, 1.06, 1.1 + rnd() * 0.3, -1); }); }
     // the Galata Bridge: two decks low over the Golden Horn
     { const x = -24.8, z0 = 17.6, z1 = 23, z = (z0 + z1) / 2, L = z1 - z0; box(x, -0.62, z, 1.5, 0.08, L, '#b9c0c0'); lit(k, x, -0.52, z, 1.2, 0.3, L - 1, WARM); box(x, -0.12, z, 1.9, 0.16, L + 0.6, '#cfd3d0'); box(x, 0.04, z, 1.2, 0.02, L + 0.6, '#6a7076'); both((s) => box(x + s * 0.9, 0.04, z, 0.03, 0.16, L, '#8fa4ac')); times(4, (j) => box(x, -1.2, z0 + 0.8 + j * 1.25, 1.3, 0.6, 0.16, '#8f999a')); }
@@ -317,7 +319,7 @@ export default {
     G.done();
 
     // Levent and Maslak on the hills behind the old town, houses on the slopes
-    const homes = [[53, -31], [6, -27]], hill = (m, x, z, s, W, h) => { k.resize(s, [x, z], [x, z], () => m(k, x, (europe(x, z) - 0.3 + 1.2) / s - 1.2, z, W, h / s, -1)); homes.push([x, z], [x + 1, z], [x - 1, z]); };
+    const homes = [[53, -31], [6, -27]], hill = (m, x, z, s, W, h) => { if (k.onRoad(x, z, 0.7)) return; k.resize(s, [x, z], [x, z], () => m(k, x, (europe(x, z) - 0.3 + 1.2) / s - 1.2, z, W, h / s, -1)); homes.push([x, z], [x + 1, z], [x - 1, z]); };
     [[doubleSkin, -25, -30, 1.5, 10], [ribbed, -30.6, -28.6, 1.06, 7.4], [sails, -19, -30.6, 1.6, 8.6], [crystal, -13.6, -29, 1.1, 7.4], [residence, -32.6, -32.4, 1.5, 7.6], [plaza, -21.8, -27.4, 1.06, 5], [plaza, -8.6, -30.8, 1.06, 5.6], [terraces, -3, -29.4, 1.7, 7]].forEach(([m, x, z, W, h]) => hill(m, x, z, 1.7, W, h));
     for (let r = 0; r < 3; r++) for (let j = 0; j < 24; j++) { const x = -34.6 + j * 1.85 + r * 0.7, z = -19.6 - r * 1.9 - rnd() * 0.3; if (rnd() < 0.24 || x > 9 || (r > 1 && x < -15 && x > -30)) continue; hill([timber, balat, apartman, pera, kosk][floor(rnd() * 5)], x, z, 1.2, 1.06, 1.5 + rnd() * 1.1); }
     times(5, (j) => { const x = 47.4 + j * 2.4, z = -23.6 - (j % 2) * 1.2; (j % 2 ? kosk : timber)(k, x, asia(x, z) - 0.15, z, 1.06, 1.3 + rnd() * 0.3, -1); homes.push([x, z]); });
@@ -330,7 +332,7 @@ export default {
   },
   trees(k) {
     const { rnd, greenTree, wild: { europe, asia, galata, homes } } = k, plant = (x, y, z, s = 1) => { const q = rnd(); if (q < 0.16) judas(k, x, y, z, undefined, s * 1.1); else if (q < 0.28) stonePine(k, x, y, z, s * 1.6); else if (q < 0.36) cypress(k, x, y, z, s * 1.8); else greenTree(x, y - 0.05, z, s * 1.1); }, free = (x, z, r) => !homes.some(([a, b]) => hypot(a - x, b - z) < r);
-    times(170, () => { const x = -36 + rnd() * 46, z = -18.8 - rnd() * 18, y = europe(x, z); if (y > 0 && free(x, z, 1.15) && abs(z + 27) + max(0, 2 - x) > 1.2) plant(x, y - 0.1, z, 0.9 + rnd() * 0.5); });
+    times(170, () => { const x = -36 + rnd() * 46, z = -18.8 - rnd() * 18, y = europe(x, z); if (y > 0 && free(x, z, 1.15) && !k.onRoad(x, z, 0.4) && abs(z + 27) + max(0, 2 - x) > 1.2) plant(x, y - 0.1, z, 0.9 + rnd() * 0.5); });
     times(75, () => { const x = 46 + rnd() * 13, z = -20 - rnd() * 17, y = asia(x, z); if (y > 0.1 && free(x, z, 1.05) && abs(z + 27) > 1.1 && z < -22.6 && hypot(x - 53.8, z + 31.6) > 2.2) plant(x, y - 0.1, z, 0.9 + rnd() * 0.5); });
     for (let j = 0; j < 60; j++) { const x = 25.2 + rnd() * 30.8, z = -15.4 + rnd() * 31.8; if ((x > 24.8 && x < 47.6 && z > 2.4 && z < 14.8) || (x > 37.6 && x < 54.8 && z < 0.8) || abs(z) < 2 || hypot(max(0, x - 50), max(0, abs(z - 0.4) - 10)) > 6) continue; plant(x, 0.04, z, 0.9 + rnd() * 0.5); }
     times(13, (j) => { plant(26 + j * 2, 0.04, 15.6, 0.9); if (j < 9) plant(55.4, 0.04, -12 + j * 3, 0.95); if (j < 10) { plant(-36.2, 0.04, -14 + j * 2, 0.9); cypress(k, -24.9 - (j % 2) * 10.7, 1.18, -13 + floor(j / 2) * 3.4, 1.9); } }); times(5, (j) => plane(k, 48.6 + (j % 2) * 2.4, 0.04, 4 + j * 2, undefined, 1.6));

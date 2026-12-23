@@ -173,6 +173,7 @@ const theme = {
   line: { body: '#e9ecec', stripe: '#c9242f' }, // the Red Line
   density: 5396, // people per km2
   street: { blocks: { car: 2.2, taxi: 1.2, van: 0.4, bus: 0.5, bicycle: 2 }, ring: { car: 6, taxi: 3, bus: 3 }, people: { person: 15 }, paint: { taxi: ['#f4f4f0', '#f4f4f0', '#22282e'], bus: ['#f1c232', '#eef1f1'] } },
+  roads: [{ w: 1.8, path: [[13, 17.1], [14.4, 15.8], [14.8, 14]] }, { w: 1.4, path: [[-13.4, 30.4], [-16, 28.6], [-19, 28.2]] }, { w: 1.2, circle: [-20.6, 28.2, 1.5, 1.1] }, { w: 1.4, path: [[31.9, 12, 0.35], [30.8, 13.2], [28.4, 14.1], [24.6, 13.9], [20.6, 12.2]] }, { w: 1.4, path: [[44.4, 12, 0.35], [45.9, 11], [46.6, 8.7], [50, 8.1], [58.1, 8.1]] }],
   models: {
     house: tripleDecker, shop: bowFront, office: loft, garden: hidden, pond: lagoon, meadow: common, round: drum, twin: harbour, cocoon: fins, sky: facets,
     tree() { lawn(0, 0, 0, 1, 1); magnolia(0, 0, 0, 1.35 + k.rnd() * 0.3); fallen(PINK); },

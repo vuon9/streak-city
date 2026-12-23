@@ -74,6 +74,7 @@ export default {
   // the loop is the tramway: double-deckers, most of them green, on the rails drawn in landmarks
   street: { left: true, blocks: { car: 1.6, taxi: 1.8, van: 0.7, tallbus: 0.7 }, ring: { car: 5, taxi: 5, van: 2, tallbus: 3 }, loop: { tallbus: 11 }, people: { person: 14, parasol: 1.5 }, paint: { taxi: ['#d0342c', '#d0342c', '#d0342c', '#3f9a5f'], tallbus: ['#1f7a50', '#1f7a50', '#2a8a5c', '#c8382e', '#f0d24a'], van: ['#f3ecd2'], bus: ['#c8382e'], scooter: ['#d0342c'], parasol: ['#f4f4f0', '#5f9fd0', '#e87aa4'] } },
 
+  roads: [{ w: 1.2, path: [[31.8, -23.4, 1.33], [30.8, -21], [30.4, -17.6], [28, -16.9], [20, -15.5]] }, { w: 1.1, path: [[49, -23.4, 1.33], [51, -21.8], [53, -20.8]] }, { w: 1.2, circle: [54.4, -20.8, 1.4, 1] }],
   models: {
     house(k, x, y, z, W, h, i) {   // two narrow tong lau side by side, one a little lower
       const a = k.rnd() < 0.5 ? 1 : 0.88; tong(k, x - 0.26, y, z, 0.51, h * a, 0.96, 2, i); tong(k, x + 0.26, y, z, 0.51, h * (a < 1 ? 1 : 0.9), 0.96, 2, i); tank(k, x - 0.3, y + h * a - 0.03, z - 0.25, 0.06, 0.09, '#dfe7ea', i); k.box(x + 0.3, y + h * 0.86, z - 0.2, 0.2, 0.12, 0.2, '#b9c6c8', i);

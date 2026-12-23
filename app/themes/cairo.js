@@ -121,6 +121,8 @@ export default {
   line: { body: '#f1f4f5', stripe: '#1f9a63' },
   density: 19400,
   street: { blocks: { car: 2.4, taxi: 1.6, van: 1.2, scooter: 1.6 }, ring: { car: 8, taxi: 6, van: 5, bus: 4, scooter: 3 }, people: { person: 15 }, paint: { taxi: ['#fbfbf8', '#fbfbf8', '#f4f5f2'], van: ['#f6f7f5', '#f6f7f5', '#5f9fd0', '#e8ebe8'], bus: ['#2f7fb8', '#d8423a', '#f2f4f4'], car: ['#f7f7f4', '#cfd5d8', '#9aa4aa', '#3a444d', '#2f5f96'], scooter: ['#c8322d', '#22272c', '#2a6fb5'], person: ['#38424f', '#5f7f9a', '#e6e2d6', '#4f8f86', '#7a5a8f', '#c86a7a', '#d9dfe2'] } },
+  roads: [{ w: 1.3, path: [[-17, 18.4], [-17, 14]] }, { w: 1.2, path: [[-17, 24.8], [-17.4, 27.8], [-19.4, 29.3], [-24, 29.3]] }, { w: 1, circle: [-25.4, 29.3, 1.3, 1.1] }],
+  ends: [[33, -8]],
   models: {
     house: L((k, W, h) => { // an old Cairo house with a big mashrabiya and a wind catcher
       const c = k.pick(STONE), w = 0.92, d = 0.78, Z = -0.1, g = h * 0.38, H = h * 0.86, e = k.pick(PM), [P, R] = two(Z, w, d), U = side(0, Z, w, d + 0.1, 0); k.box(0, 0, Z, w - 0.04, g, d - 0.02, c); for (let q = 0; q < 3; q++) k.box(0, (q * 2 + 0.6) * g / 6.4, Z, w - 0.03, g / 6.4, d - 0.01, '#c98f72');

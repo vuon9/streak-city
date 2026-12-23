@@ -76,6 +76,7 @@ const rio = {
   line: { body: '#eef2f3', stripe: '#1f9fb8' }, // the VLT tram
   density: 5175, // people per km2
   street: { blocks: { car: 2.6, taxi: 1.6, bus: 0.6, scooter: 2, bicycle: 1.4 }, ring: { car: 7, taxi: 4, bus: 5, scooter: 3, bicycle: 3 }, people: { person: 15, parasol: 1 }, paint: { taxi: ['#f9cf1c'], bus: ['#2a62b0', '#f3f5f5', '#2f9a78', '#f0bf2c', '#6fb4d8'], bicycle: ['#f07a2a', '#2fa8c8', '#f6c926'] } },
+  roads: [{ w: 1.2, path: [[32.4, -35.4, 0.33], [31.1, -34.2], [30.8, -28], [30.8, -21], [29.4, -17.2], [24, -16.6], [19, -14]] }, { w: 1.1, path: [[56, -35.4, 0.25], [62.1, -35.4]] }],
   beach: true,
 
   models: {
@@ -313,7 +314,7 @@ const rio = {
     // flats between the hills
     const spots = (x, z) => ((x + 5) / 12.6) ** 2 + ((z + 29.6) / 11) ** 2 > 1 && ((x - 19.6) / 10.4) ** 2 + ((z + 28.6) / 9) ** 2 > 1 && !(abs(x - 21) < 3 && z > -30) && !(x < -19.6 && z < -18.6) && !(x > 29 && z < -15) && ((x + 40.2) / 4.7) ** 2 + ((z - 3.4) / 5.2) ** 2 > 1 && ((x + 40) / 4.7) ** 2 + ((z + 5.4) / 5.4) ** 2 > 1 && !(x < -39 && z < -9);
     const block = (x, z, h) => { const w = 1.3 + rnd() * 0.5, d = 1.1 + rnd() * 0.3, c = pick([...rio.offices, '#e6d2b8', '#cfe0e6']); kit.block(x, -0.05, z, w, h, d, c, -1); if (rnd() < 0.5) slabs(kit, x, 0, z, w - 0.1, h, d, round(h / 0.42), WH, -1, 0.05, 0.2); kit.box(x, h, z, w * 0.5, 0.3, d * 0.5, PALE, -1); };
-    for (let x = -34.6; x < 32; x += 2.05) for (const z of [-19.6, -21.8, -38.6]) if (spots(x, z) && rnd() < 0.86) block(x + rnd() * 0.3, z, 1.8 + rnd() * 2.8); for (let x = -44.4; x < -33; x += 2) for (const z of [9.8, 12, 14.4]) if (spots(x, z) && rnd() < 0.9) block(x, z, 1.6 + rnd() * 2.2); for (let z = -12.6; z < 3; z += 2.5) for (const x of [-30.6, -28.2, -25.8]) if (rnd() < 0.8) block(x, z, 1.6 + rnd() * 3); for (const [x, z, h] of [[57, -37.6, 2.6], [59, -38, 3.4], [60, -34.8, 2.2], [58.4, -32.8, 1.8], [59.8, -36.6, 3]]) block(x, z, h);
+    for (let x = -34.6; x < 32; x += 2.05) for (const z of [-19.6, -21.8, -38.6]) if (spots(x, z) && rnd() < 0.86) block(x + rnd() * 0.3, z, 1.8 + rnd() * 2.8); for (let x = -44.4; x < -33; x += 2) for (const z of [9.8, 12, 14.4]) if (spots(x, z) && rnd() < 0.9) block(x, z, 1.6 + rnd() * 2.2); for (let z = -12.6; z < 3; z += 2.5) for (const x of [-30.6, -28.2, -25.8]) if (rnd() < 0.8) block(x, z, 1.6 + rnd() * 3); for (const [x, z, h] of [[57, -37.6, 2.6], [59, -38, 3.4], [60, -33.8, 2.2], [58, -32.8, 1.8], [56.2, -33.2, 3]]) block(x, z, h);
 
     // boats: a ferry to Niterói, sailing boats, a fishing boat
     const boat = (path, v, c) => sail(path, v, () => { const k = put(0, -1.2, 0); for (const s of PM) { k.solid([-0.7, 0.02, s * 0.2], [0.5, 0.02, s * 0.2], [0.55, 0.24, s * 0.26], [-0.75, 0.24, s * 0.26], c); k.solid([0.5, 0.02, s * 0.2], [1, 0.1, 0], [1.1, 0.28, 0], [0.55, 0.24, s * 0.26], c); } k.solid([-0.75, 0.22, 0.26], [0.55, 0.22, 0.26], [0.55, 0.22, -0.26], [-0.75, 0.22, -0.26], '#c99a68'); k.solid([-0.75, 0.24, 0.26], [-0.75, 0.24, -0.26], [-0.7, 0.02, -0.2], [-0.7, 0.02, 0.2], c); k.box(0.1, 0.22, 0, 0.04, 2.1, 0.04, '#e8edf0'); k.solid([0.04, 0.42, 0], [-0.75, 0.42, 0.12], [0.04, 2.25, 0], [0.04, 2.25, 0], WH); k.solid([0.18, 0.4, 0], [1, 0.32, 0.08], [0.14, 1.9, 0], [0.14, 1.9, 0], c); });

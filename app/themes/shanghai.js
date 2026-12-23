@@ -82,6 +82,8 @@ const shanghai = {
   density: 3920,                                            // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 1.8, taxi: 1.4, bus: 0.4, scooter: 5, bicycle: 3 }, ring: { car: 7, taxi: 4, bus: 3 }, people: { person: 14, parasol: 2 }, paint: { taxi: ['#4fb3c4', '#2a62b0', '#f3f3ee', '#7fb53c', '#e8b832'], bus: ['#2f7fb8', '#f2f2ee', '#3f9a6b'], bicycle: ['#5fb8e0', '#f1c12f', '#3f9a6b', '#f4f1e8'], scooter: ['#2a6fb5', '#f0b32b', '#eceff1', '#3a454d', '#d9483b'] } },
 
+  roads: [{ w: 1.4, path: [[35.2, -17.6], [34.6, -16.2], [31, -16.8], [24, -16.8], [18.5, -14]] }, { w: 1.4, path: [[35.2, -26.5], [34.9, -28.7], [31, -29.4], [29.7, -32], [29.7, -38.1]] }],
+  ends: [[30, 10], [-18, 28], [10, 25]],
   models: {
     house(k, x, y, z, W, h, i) {                            // shikumen: a brick lane house behind a wall with a stone gate and black doors
       const c = k.pick(BRICK), r = roofFor(k, c), e = h * 0.64, Z = z - 0.17, f = Z + 0.322, g = h * 0.4, m = y + e + (h - e) * 0.18, u = h - e;

@@ -22,6 +22,7 @@ export default {
   density: 11575,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2, taxi: 1, tallbus: 0.7, bicycle: 0.5 }, ring: { car: 6, taxi: 3, tallbus: 4 }, people: { person: 14, parasol: 1 }, paint: { taxi: ['#2f66c8', '#f4c430', '#f4f4f0'], tallbus: ['#8fc43f', '#c8372d'], parasol: ['#f4f4f0', '#e85a8a', '#2fa7a0'] } },
 
+  roads: [{ w: 0.8, path: [[27, 14.5, 1.25], [20.9, 10.7]] }, { w: 0.8, path: [[43, 24.5, 1.25], [46.3, 26.6]], steep: 0.19 }, { w: 0.8, circle: [48.6, 28.2, 3, 2.2] }],
   // other versions of the models, they take turns from day to day
   more: {
     house: [
@@ -204,7 +205,7 @@ export default {
     // Helix Bridge, from the main island to the green islet
     { const A = new THREE.Vector3(27, 1.1, 14.5), B = new THREE.Vector3(43, 1.1, 24.5), D = B.clone().sub(A).normalize(), S = new THREE.Vector3(-D.z, 0, D.x), at = (t, a, r) => A.clone().lerp(B, t).addScaledVector(S, Math.cos(a) * r).add(new THREE.Vector3(0, 0.5 + Math.sin(a) * r, 0)).toArray(), lines = [];
       for (const p of [0, 3.1416]) { lines.push(...chain(110, (t) => at(t, t * 44 + p, 1.25)), ...chain(110, (t) => at(t, -t * 44 + p, 1.05))); } struts(lines, steel, 0.09);
-      beam(A.toArray(), B.toArray(), 0.5, '#8b959d'); beam([A.x, 0.9, A.z], [25.4, 0, 13.5], 0.5, '#8b959d'); beam([B.x, 0.9, B.z], [44.6, -0.1, 25.5], 0.5, '#8b959d');
+      beam(A.toArray(), B.toArray(), 0.5, '#8b959d');
       for (const t of [0.2, 0.4, 0.6, 0.8]) { const p = A.clone().lerp(B, t); for (const s of [-0.5, 0.5]) beam([p.x + s, -1.2, p.z], [p.x, 0.9, p.z], 0.16, '#cfd6da'); } }
   },
 

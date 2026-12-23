@@ -41,6 +41,8 @@ export default {
   line: { body: '#d5dade', stripe: '#2d62b8' },             // a silver subway train
   density: 11314,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 1.2, taxi: 3, van: 0.6, bus: 0.3, bicycle: 1 }, ring: { car: 5, taxi: 8, bus: 3 }, people: { person: 18 }, paint: { taxi: ['#f7c325', '#f7c325', '#f2b91a'], bus: ['#e9f0f4', '#2f66a8'] } },
+  roads: [{ w: 2, path: [[-7, -18], [-9.6, -16.9], [-10.6, -14]] }, { w: 1.8, path: [[37.6, -33.3], [41.8, -33.2]] }, { w: 1.4, circle: [43.6, -33, 2, 1.5] }],
+  ends: [[42, -33], [17, -26], [-8, -18]],
   models: {
     house(k, x, y, z, W, h, i) {                            // brownstone: joined to its neighbours, with a stoop and a cornice
       const col = k.pick(['#b0654d', '#c5735a', '#9c5a48', '#bd8a70', '#cf8a70', '#dab093']), d = 0.76, Z = z - 0.12, f = Z + d / 2, c = '#74503f';

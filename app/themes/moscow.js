@@ -128,6 +128,8 @@ const theme = {
   density: 5100, // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2, taxi: 1.2, bus: 0.6, van: 0.5, scooter: 1 }, ring: { car: 6, taxi: 4, bus: 6, van: 2 }, people: { person: 15 }, paint: { taxi: [YELLOW], bus: [BLUE, '#2f7fd0'], van: ['#f4f5f3', '#8fb4cc', '#dfe5e8'] } },
 
+  roads: [{ w: 1.5, path: [[-20, 14], [-20, 28.9]] }],
+  ends: [[-34, -24], [-20, 28], [-32, -6]],
   models: {
     house: mansion, shop: dokhodny, office: stalinka, garden: yard, pond: patriarch,
     tree: on((k) => { k.lawn(0, 0, 0, 1, 1); for (const [a, b, s] of [[-0.18, -0.12, 1.25], [0.14, 0.08, 1]]) birch(k, a, 0, b, s + k.rnd() * 0.12); if (k.rnd() < 0.5) k.bench(-0.16, 0, 0.34); else times(5, (n) => k.box((k.rnd() - 0.5) * 0.8, 0, 0.3 + k.rnd() * 0.14, 0.03, 0.06, 0.03, n % 3 ? '#ffffff' : '#f2c84a')); }),

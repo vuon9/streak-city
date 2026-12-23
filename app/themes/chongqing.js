@@ -67,6 +67,8 @@ const chongqing = {
   density: 27395,                                         // people per km2 in Yuzhong, the old centre between the rivers
   street: { blocks: { car: 3, taxi: 3, bus: 1, scooter: 1.5 }, ring: { car: 6, taxi: 5, bus: 4 }, people: { person: 15, parasol: 4 }, paint: { taxi: ['#f2c21f', '#f4c92f', '#eebb1c'], bus: ['#e2783a', '#3f8fc0', '#eef2f2'], scooter: ['#3f8fc0', '#eef2f2', '#d2503f', '#4a5a66'] } },
 
+  roads: [{ w: 1.2, path: [[-36.1, -11.2, 1.74], [-35, -9.6], [-33.4, -10.6], [-32, -13.4], [-28, -13.9], [-21, -12.5]] }, { w: 1.2, path: [[-36.2, -30, 1.74], [-36.2, -41.1]] }],
+  ends: [[36, 23], [37, 16], [37, 19]],
   models: {
     house(k, x, y, z, W, h, i) {                            // diaojiaolou: a timber house on stilts in front of a stone wall
       const wood = k.pick(WOOD), s = h * 0.28, b = h * 0.38; k.box(x, y, z - 0.27, 1.02, s, 0.48, k.pick(ROCK), i); steps(k, x - 0.4, y, z + 0.12, 0.2, s, 0.32, 4, '#c9c7bb', i);

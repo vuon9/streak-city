@@ -94,6 +94,7 @@ export default {
   ],
   places: [{ name: 'Gateway of India', at: [28.1, 5.9, 11.6] }, { name: 'Taj Mahal Palace', at: [27, 9, -5.1], find: 'The Taj Mahal Palace, Mumbai' }, { name: 'Chhatrapati Shivaji Terminus', at: [-27.9, 7.6, 7.9], find: 'Chhatrapati Shivaji Maharaj Terminus, Mumbai' }, { name: 'Rajabai Clock Tower', at: [-28.4, 15.8, -8.9] }, { name: 'Bandra-Worli Sea Link', at: [-46.3, 12.7, -6] }, { name: 'Haji Ali Dargah', at: [-38.7, 2.4, 5.1] }, { name: 'Marine Drive', at: [-38, 0.5, 21.2] }],
   street: { left: true, blocks: { car: 1.4, taxi: 1.3, tallbus: 0.35, bus: 0.2, tuktuk: 0.3, scooter: 5 }, ring: { car: 5, taxi: 5, tallbus: 2, bus: 1 }, people: { person: 14 }, paint: { taxi: ['#f3bd1e', '#f3bd1e', '#262a30'], tallbus: ['#d2232e'], bus: ['#d2232e'], tuktuk: ['#e9b41f'], car: ['#f4f4f0', '#c4cbd0', '#2d3440', '#7f9fb8', '#b03a35', '#e9e2d0'], scooter: ['#d2323a', '#2a5fa5', '#22262b', '#c9ced2', '#2f9a8a'] } },
+  roads: [{ w: 1.6, path: [[-25.7, 16.7], [-22, 15.8], [-19.5, 13.9]] }, { w: 1.2, path: [[-44, 26.8], [-47.2, 27.2], [-50.4, 24.5], [-50.4, 20.5], [-48.4, 16.8, 0.26]] }, { w: 1.4, path: [[-39, -19.5], [-38.3, -21], [-38, -25.1]] }],
   models: {
     tree(k, x, y, z, W, h, i) { k.lawn(x, y, z, 1, 1, i); k.quietTree(x + k.rnd() * 0.24 - 0.12, y, z + k.rnd() * 0.24 - 0.12, 1.1 + k.rnd() * 0.35); for (const q of [-0.3, 0.32]) k.box(x + q, y, z + 0.36, 0.2, 0.05, 0.12, '#c9a0dc', i); },
     // a wooden cottage of the old wadis: a tiled roof, a balcony over the door and stairs outside

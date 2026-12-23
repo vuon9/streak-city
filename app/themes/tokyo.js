@@ -21,6 +21,7 @@ const theme = {
   line: { body: '#eef1f3', stripe: '#86c61f' },           // Yamanote line
   density: 15700,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2, taxi: 1.2, van: 0.4, bus: 0.3, bicycle: 1 }, ring: { car: 7, taxi: 3, bus: 3 }, people: { person: 16 }, paint: { taxi: ['#1f2a44', '#f4c430', '#2f7d4f'], bus: ['#8fc7a5', '#f2f2ee'] } },
+  roads: [{ w: 1.4, path: [[27, 14.5, 1.11], [20.9, 10.7]] }, { w: 1.2, path: [[43, 24.5, 1.11], [46.3, 26.6]] }, { w: 1.2, circle: [48.6, 28.2, 3, 2.2] }],
   models: {
   shop(k, x, y, z, W, h, i) {                              // a thin building where every floor hangs out its own sign
     const w = 0.84, d = 0.8, col = k.pick(PAINT), n = Math.max(1, Math.floor(h / 1.15)), s = h / n, X = x + w / 2, Z = z + d / 2;
@@ -193,8 +194,7 @@ const theme = {
     { const A = new THREE.Vector3(27, 0, 14.5), B = new THREE.Vector3(43, 0, 24.5), at = (t, y, s = 0) => { const p = A.clone().lerp(B, t), n = new THREE.Vector3(-(B.z - A.z), 0, B.x - A.x).normalize(); return [p.x + n.x * s, y, p.z + n.z * s]; }, C = '#f3f5f7', cab = (t) => { const T = [0.24, 0.76]; if (t < T[0]) return 1.6 + 4.2 * Math.pow(t / T[0], 1.5); if (t > T[1]) return 1.6 + 4.2 * Math.pow((1 - t) / (1 - T[1]), 1.5); return 1.9 + 3.9 * Math.pow((t - 0.5) / 0.26, 2); };
       for (const s of [-0.7, 0.7]) { for (const t of [0.24, 0.76]) beam(at(t, -1.2, s), at(t, 5.9, s), 0.36, C); for (let i = 0; i < 26; i++) { const t = i / 26, u = (i + 1) / 26; beam(at(t, cab(t), s), at(u, cab(u), s), 0.11, C); beam(at(t, 1.3, s), at(t, cab(t), s), 0.045, C); } }
       for (const t of [0.24, 0.76]) for (const y of [3.4, 5.6]) beam(at(t, y, -0.7), at(t, y, 0.7), 0.26, C);
-      beam(at(0, 1.05, -0.45), at(1, 1.05, -0.45), 0.3, '#c9d0d6'); beam(at(0, 1.05, 0.45), at(1, 1.05, 0.45), 0.3, '#c9d0d6'); beam(at(0, 1.05), at(1, 1.05), 0.3, '#8b959d');
-      for (const [t, e] of [[0, -0.16], [1, 1.12]]) beam(at(t, 1.05), at(e, 0), 0.5, '#8b959d'); }
+      beam(at(0, 1.05, -0.45), at(1, 1.05, -0.45), 0.3, '#c9d0d6'); beam(at(0, 1.05, 0.45), at(1, 1.05, 0.45), 0.3, '#c9d0d6'); for (const s of [-0.2, 0, 0.2]) beam(at(0, 1.05, s), at(1, 1.05, s), 0.3, '#8b959d'); }
   },
   trees(kit) {
     const { rnd, quietTree, greenTree, lawn } = kit;

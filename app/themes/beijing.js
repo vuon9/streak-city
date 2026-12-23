@@ -57,6 +57,8 @@ const beijing = {
   line: { body: '#eef0f0', stripe: '#c8322b' },             // a white metro train with a red stripe
   density: 5220,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 1.6, taxi: 1, bus: 0.4, bicycle: 6, scooter: 1.5 }, ring: { car: 7, taxi: 3, bus: 4 }, people: { person: 15, parasol: 1 }, paint: { taxi: ['#e8b52f', '#3f8f5f', '#2f66a8'], bus: ['#c8322b', '#3f8f6f', '#f2f2ee'], bicycle: ['#2f6db5', '#f1c12f', '#3f9a6b', '#f4f1e8', '#d9483b'] } },
+  roads: [{ w: 3, path: [[48.5, 33], [48.5, 37.1]], paint: '#d9ccb0' }],
+  ends: [[28, -6]],
   sea: false,
 
   models: {

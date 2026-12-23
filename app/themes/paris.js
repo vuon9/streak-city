@@ -66,6 +66,8 @@ const theme = {
   line: { body: '#f4f3ec', stripe: '#3aa991' },             // white and jade metro
   density: 20755,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2, taxi: 0.6, van: 0.4, bus: 0.4, bicycle: 4 }, ring: { car: 7, taxi: 2, bus: 4 }, people: { person: 15 }, paint: { taxi: ['#23262b', '#b9c0c6'], bus: ['#9fd8c4', '#f4f4f0'] } },
+  roads: [{ w: 1.5, path: [[-27.7, 18.4], [-26.4, 15.2], [-21, 12.6]] }, { w: 1.5, path: [[2, 18.3], [2, 14]] }, { w: 1.5, path: [[32, 15.6], [27, 15.7], [21, 12.4]] }, { w: 1.5, path: [[-29, 30], [-29.4, 34.1]] }, { w: 1.5, path: [[49, 25.2], [51.1, 29]] }],
+  ends: [[2, 17], [-27, 17], [31, 16]],
   sea: false,
 
   models: {

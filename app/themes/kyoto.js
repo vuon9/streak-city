@@ -53,6 +53,8 @@ const kyoto = {
   line: { body: '#5b2f4d', stripe: '#e9d9b4' },           // a small plum-coloured tram, like those to Arashiyama
   density: 4966,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 1, taxi: 0.6, bus: 0.5, bicycle: 2, rickshaw: 1 }, ring: { car: 5, taxi: 2, bus: 4 }, people: { person: 8, parasol: 5 }, paint: { taxi: ['#23262b', '#f2f2ee'], bus: ['#cfe0b8'], rickshaw: ['#8f1f28', '#23262b'], parasol: ['#c8352b', '#7c3f7d', '#e58aa8', '#23416b', '#e3b23c'] } },
+  roads: [{ w: 2, path: [[21, 17.6, 0.42], [20.2, 13.9]] }, { w: 2, path: [[21, 31, 0.42], [21, 33.1]] }],
+  ends: [[27, 3]],
   sea: false,
 
   models: {

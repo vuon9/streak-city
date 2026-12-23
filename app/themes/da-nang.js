@@ -82,6 +82,7 @@ export default {
   density: 3312,                                          // people per km2, sets how crowded the pavements are
   // no `line`: the city has no metro, so cars and scooters use the loop
   street: { blocks: { car: 1.4, taxi: 0.6, bus: 0.2, scooter: 9, bicycle: 1 }, ring: { car: 6, taxi: 2, bus: 2 }, loop: { car: 12, taxi: 5, bus: 4, scooter: 22 }, people: { person: 8, cone: 3 }, paint: { taxi: ['#1f9a5a', '#f4c430'], bus: ['#35a7c4', '#f4f4f0'], scooter: ['#d7342c', '#2a6fb5', '#f0a92b', '#eceff1', '#25b0a6'] } },
+  roads: [{ w: 1.4, path: [[27, 14.5, 1.11], [22.8, 11.9]] }, { w: 1.2, path: [[43, 24.5, 1.11], [43.8, 25.6], [44.7, 27.6], [46, 29.2]] }, { w: 1.2, circle: [47.4, 29.8, 1.6, 1.2] }, { w: 2.9, path: [[-30.9, -30.6, 0.885], [-37.1, -31.24, 0.885]] }, { w: 2.9, path: [[48.3, -22.42, 0.885], [55.6, -21.67, 0.885]] }],
   beach: true,
   models: {
     tree(kit, x, y, z, W, h, i) { kit.lawn(x, y, z, 1, 1, i); palm(kit, x + kit.rnd() * 0.3 - 0.15, y, z + kit.rnd() * 0.3 - 0.15, 0.95 + kit.rnd() * 0.45, kit.rnd() * 6.283, i); },
@@ -375,7 +376,7 @@ export default {
     // Tran Thi Ly Bridge: one leaning white mast, to the islet
     {
       const A = V(27, 0, 14.5), B = V(43, 0, 24.5), n = V(-10, 0, 16).normalize(), at = (t, y, s = 0) => { const p = A.clone().lerp(B, t); return [p.x + n.x * s, y, p.z + n.z * s]; }, C = '#ffffff', foot = 0.5, tip = 0.34, H = 8.4;
-      for (const s of [-0.55, 0, 0.55]) beam(at(0, 1.05, s), at(1, 1.05, s), 0.32, s ? '#eef2f4' : '#8b959d'); for (const [t, e] of [[0, -0.16], [1, 1.12]]) beam(at(t, 1.05), at(e, 0), 0.5, '#8b959d');
+      for (const s of [-0.55, -0.25, 0, 0.25, 0.55]) beam(at(0, 1.05, s), at(1, 1.05, s), 0.32, Math.abs(s) > 0.5 ? '#eef2f4' : '#8b959d');
       beam(at(foot, -1.2), at(foot, 1), 1.1, '#e4eaec'); beam(at(foot, 1), at((foot + tip) / 2, H / 2 + 0.6), 0.5, C); beam(at((foot + tip) / 2, H / 2 + 0.6), at(tip, H), 0.36, C); beacon(...at(tip, H + 0.2));
       for (let i = 0; i < 12; i++) { const k = i / 11, u = 0.42 + 0.58 * (1 - k), m = at(foot + (tip - foot) * (1 - k * 0.6), H - k * 4.2); beam(m, at(0.56 + 0.42 * (1 - k), 1.1), 0.05, '#f3b233'); for (const s of [-0.55, 0.55]) if (i < 9) beam(m, at(0.02 + k * 0.3, 1.1, s), 0.05, '#f3b233'); }
     }

@@ -69,6 +69,7 @@ const delhi = {
   line: { body: '#dfe5e8', stripe: '#1f62b8' },               // the steel metro train of the Blue Line
   density: 11300,                                         // people per km2
   street: { left: true, blocks: { car: 1.6, taxi: 0.6, bus: 0.4, tuktuk: 2, scooter: 3.5, cyclo: 0.5, bicycle: 1 }, ring: { car: 6, taxi: 2, bus: 4, tuktuk: 5 }, people: { person: 14, parasol: 1 }, paint: { tuktuk: ['#2f8f4e', '#2f8f4e', '#37994f', '#e8bd22'], taxi: ['#f4f4f0', '#24282d', '#e8bd22'], bus: ['#2f8f4e', '#c8322b', '#2a78c4'], cyclo: ['#2a78c4', '#c8322b', '#2f8f4e'], car: ['#f4f4f0', '#f4f4f0', '#b9c0c6', '#2d3440', '#8f2f2f', '#2f66a8'], scooter: ['#23282e', '#c8372d', '#2f66a8', '#8a9299'] } },
+  roads: [{ w: 1.5, path: [[3, -18.8], [3, -14]] }, { w: 1.4, path: [[48, 13.2], [37.4, 13.2], [36.9, 10], [36.9, 1], [35, -1], [21, -1]] }],
   sea: false,
 
   models: {

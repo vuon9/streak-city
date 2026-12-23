@@ -58,6 +58,7 @@ export default {
   line: { body: '#f4f6f7', stripe: '#0b8272' },            // the elevated train of the Silom Line
   density: 6341,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 1.6, taxi: 2, bus: 0.3, tuktuk: 1.6, scooter: 7 }, ring: { car: 5, taxi: 6, bus: 3, tuktuk: 3 }, people: { person: 13 }, paint: { tuktuk: ['#2a62b8', '#2f9e58', '#d8372c', '#f3c21c'], taxi: ['#ee4f9b', '#f3c21c', '#2f9e58', '#f27a22', '#3a78c8'], bus: ['#d8432f', '#f1e6c8', '#2f86c8'], scooter: ['#f07a22', '#d7342c', '#2a6fb5', '#3a454d', '#eceff1'] } },
+  roads: [{ w: 1.5, path: [[2.4, -17.8, 1.76], [5, -17.2], [9, -17.2], [12.5, -14]] }, { w: 1.5, path: [[-28.2, -43.3, 1.76], [-36.2, -50.1]] }],
   models: {
     house(kit, x, y, z, W, h, i) {                         // two old town shophouses under one tiled roof: folding doors below, green shutters above
       const { box, solid, pick } = kit, w = 0.98, d = 0.74, col = pick(PASTEL), r = Math.min(0.42, h * 0.32), H = h - r, zf = z - 0.06 + d / 2, sh = pick(['#2f7d62', '#3a6f8f', '#8a4a2c', '#2f7d62']), g = Math.min(0.34, H * 0.5), tile = pick([TILE, '#c4552f', '#b0482f']);
@@ -282,7 +283,7 @@ export default {
     for (let k = 0; k < 9; k++) { const x = -14 + k * 5.6 + rnd() * 1.4, z = -36.6; if (Math.abs(x - 21) < 7.5 || x > 33) continue; box(x, -1.2, z, 0.2, 1.2, 1.8, '#6b4a35'); box(x + 1.8, -1.2, z, 0.2, 1.2, 1.8, '#6b4a35'); box(x + 0.9, 0, z, 2.6, 1.1, 2, ['#9a6a44', '#b98358', '#7f5638'][k % 3]); solid([x - 0.6, 1.1, z + 1.3], [x + 2.4, 1.1, z + 1.3], [x + 2.2, 2.5, z], [x - 0.4, 2.5, z], '#a8492e', -1); solid([x + 2.4, 1.1, z - 1.3], [x - 0.6, 1.1, z - 1.3], [x - 0.4, 2.5, z], [x + 2.2, 2.5, z], '#a8492e', -1); }
     // Rama VIII Bridge: one mast on the far bank, two rows of golden cables over the river and a single row behind the mast
     { const A = new THREE.Vector3(4, 0, -16.5), B = new THREE.Vector3(-29, 0, -44), n = new THREE.Vector3(B.z - A.z, 0, A.x - B.x).normalize(), at = (t, y, s = 0) => [A.x + (B.x - A.x) * t + n.x * s, y, A.z + (B.z - A.z) * t + n.z * s], P = 0.69, deck = 1.6, H = 15, C = '#f7f1e2', Y = '#f0b62f';
-      for (const s of [-0.9, 0, 0.9]) beam(at(0.05, deck, s), at(0.98, deck, s), 0.5, s ? '#e9d9a8' : '#7f8a92'); beam(at(-0.05, 0), at(0.05, deck), 1, '#7f8a92'); beam(at(0.98, deck), at(1.05, -0.7), 1, '#7f8a92'); for (const t of [0.12, 0.88]) beam(at(t, -1.2), at(t, deck), 0.6, '#dfe0d6');
+      for (const s of [-0.9, -0.45, 0, 0.45, 0.9]) beam(at(0.05, deck, s), at(0.98, deck, s), 0.5, Math.abs(s) > 0.8 ? '#e9d9a8' : '#7f8a92'); for (const t of [0.12, 0.88]) beam(at(t, -1.2), at(t, deck), 0.6, '#dfe0d6');
       for (const s of [-1, 1]) { beam(at(P, -1.2, s * 1.7), at(P, 4, s * 1.9), 0.75, C); beam(at(P, 4, s * 1.9), at(P, H * 0.6, s * 0.25), 0.7, C); } beam(at(P, H * 0.57), at(P, H, 0), 0.9, C); beam(at(P, H), at(P, H + 1.6), 0.4, Y); beacon(...at(P, H + 1.9));
       for (let k = 0; k < 14; k++) { const y = H * (0.62 + k * 0.026); for (const s of [-0.9, 0.9]) beam(at(P, y), at(P - 0.07 - k * 0.041, deck + 0.2, s), 0.1, Y); beam(at(P, y), at(P + 0.05 + k * 0.017, deck + 0.2), 0.1, Y); } }
     // long-tail boats with a raised bow and a canopy, orange river buses and a row of rice barges

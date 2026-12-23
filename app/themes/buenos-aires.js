@@ -76,6 +76,7 @@ const theme = {
   density: 15370, // people per km2, census of 2022
   street: { blocks: { car: 2.4, taxi: 1.2, bus: 0.8, scooter: 0.8, bicycle: 1.6 }, ring: { car: 7, taxi: 4, bus: 6, scooter: 2, van: 1 }, people: { person: 15 }, paint: { taxi: ['#22262b', '#22262b', '#f2c12e'], bus: ['#d2352c', '#2a5fb0', '#f0bf2c', '#2f9a55', '#ee7f2c', '#1f3a6b', '#8a2f45', '#58b4dc'] } },   // every bus line has its own colours
 
+  roads: [{ w: 1.5, path: [[-30.9, -6.6], [-30.4, -9.4], [-27.6, -10.6], [-24.8, -9.4], [-24.3, -6.6]] }, { w: 1.5, path: [[-27.6, -10.6], [-21, -10.8]] }, { w: 1.5, path: [[-30.9, 16.4], [-30, 17.4], [-27.6, 17.8], [-25.2, 17.4], [-24.3, 16.4]] }, { w: 1.5, path: [[-24.3, 13.2], [-21, 13.2]] }],
   models: {
     house: M((k, W, h) => { // casa chorizo, about 1900: a low front with a balustrade, rooms in a row along a patio
       const col = k.pick(theme.paint), e = h * 0.84, z = 0.4, door = k.pick(['#2f5f4a', '#5a3422', '#33566f', '#7a2b2b']); k.box(0, 0, 0.21, 1.02, e, 0.38, col); k.box(0, 0, z + 0.005, 1.03, e * 0.13, 0.02, STONE); k.box(0, e - 0.03, 0.21, 1.06, 0.045, 0.45, WHITE); rail(k, 0, e, z, 1.0, h - e); for (const x of [-0.49, 0.2, 0.49]) k.box(x, 0, z + 0.005, 0.045, e, 0.03, WHITE);

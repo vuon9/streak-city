@@ -39,6 +39,7 @@ export default {
   line: { body: '#ffffff', stripe: '#ff5fa8' },
   density: 4744,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2.6, taxi: 0.4, bus: 0.2, scooter: 0.8, bicycle: 1.2 }, ring: { car: 9, taxi: 1, bus: 2 }, people: { person: 13 }, paint: { car: ['#ff8fb3', '#6fd3cf', '#ffffff', '#ffd35a', '#e2382c', '#7fb8e8', '#f4efe6'], taxi: ['#f7c325'], bus: ['#ffffff', '#ff8a4a'], scooter: ['#ff5fa8', '#2fbfc6', '#fff3d8'] } },
+  roads: [{ w: 1.7, path: [[20.9, 10.8], [28, 14.9]] }, { w: 1.1, circle: [48, 26.5, 4.9, 3.1] }],
   beach: true,
   models: {
     tree(k, x, y, z, W, h, i) { k.lawn(x, y, z, 1, 1, i); palm(k, x + k.rnd() * 0.3 - 0.15, y, z + k.rnd() * 0.3 - 0.15, 1.1 + k.rnd() * 0.5, k.rnd() * TAU, i); },
@@ -303,7 +304,7 @@ kit.sail([[-120, -30], [120, -30]], 1.2, () => {
     for (let i = 0; i < 54; i++) { const s = [[-27.6, -5.5, 3.95, 4.7], [-27.8, 7, 3.5, 3.9], [27.6, -8, 3.95, 5.2]][i % 3], a = (i / 54) * TAU * 3 + rnd() * 0.2, x = s[0] + pow(Math.cos(a), 0.6) * s[2] * 0.9, z = s[1] + pow(Math.sin(a), 0.6) * s[3] * 0.93; if (i % 5 === 4) greenTree(x, 0.05, z, 0.9 + rnd() * 0.4); else palm(kit, x, 0.05, z, 1.6 + rnd() * 0.6, rnd() * TAU, -1); }
     for (let i = 0; i < 9; i++) palm(kit, 30.4 + (i % 2) * 0.7, 0, 0.6 + i * 1.5, 2 + rnd() * 0.8, rnd() * 1.2 - 0.6, -1, false);
     for (const x of [-26.5, -14.2, -10.9, -4.7, -0.6, 5.6, 9.8, 15.9, 20.4]) palm(kit, x, 0, 17, 1.7 + rnd() * 0.4, rnd() * TAU, -1, false);
-    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; palm(kit, 47.4 + Math.cos(a) * 5.3, -0.05, 27 + Math.sin(a) * 3.5, 1.9 + rnd() * 0.8, rnd() * TAU, -1, false); }
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; if (i !== 9 && i !== 10) palm(kit, 47.4 + Math.cos(a) * 6.6, -0.05, 27 + Math.sin(a) * 4.5, 1.9 + rnd() * 0.8, rnd() * TAU, -1, false); }
   },
   backdrop({ THREE, far, canvas, onMode }) {               // the Brickell skyline over the bay, under tall summer clouds
     let s = 41; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);

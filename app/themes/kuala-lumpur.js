@@ -72,6 +72,7 @@ export default {
   density: 8157,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2.6, taxi: 0.9, bus: 0.4, scooter: 2.6 }, ring: { car: 7, taxi: 3, bus: 3, van: 1 }, people: { person: 14, parasol: 1 }, paint: { car: ['#f4f4f0', '#b9c2c8', '#2d3440', '#f4f4f0', '#8f2f3a', '#3f78a8'], taxi: ['#d8322f', '#f6f4ee', '#2f63b0'], bus: ['#2a5fae', '#d8322f', '#f1f3f4'], scooter: ['#2f6db5', '#d8322f', '#2d3440', '#1f8a62'] } },
 
+  roads: [{ w: 1, path: [[28.2, 16.9], [26.8, 16], [25.5, 15]], paint: '#d9a9a0' }, { w: 1, path: [[23.6, 4.3], [21.4, 4.3]], paint: '#d9a9a0' }, { w: 1.2, path: [[28.2, 25.8], [28.2, 31.6]], paint: '#d9a9a0' }],
   models: {
     tree(k, x, y, z, W, h, i) {                            // a tabebuia in bloom, its petals on the grass
       k.lawn(x, y, z, 1, 1, i); const a = 0.1 + k.rnd() * 0.08; k.quietTree(x - a, y, z, 0.95 + k.rnd() * 0.25); k.quietTree(x + a * 1.6, y + 0.16, z + 0.08, 0.7); for (let q = 0; q < 12; q++) { const t = q * 2.4, r = 0.18 + (q % 4) * 0.09; k.box(x + cos(t) * r, y + 0.016, z + sin(t) * r, 0.04, 0.008, 0.04, q % 3 ? '#f6b3d0' : '#fbd6e6', i); }
