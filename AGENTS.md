@@ -38,6 +38,8 @@ npm install                 # once, only for the tools. The page needs nothing
 npm start                   # http://localhost:4321
 npm run check               # opens every city and difficult users, pictures land in shots/
 npm run check -- da-nang    # one city, or: users
+npm run snap                # the snapshot test: what is gone, hidden or different since origin/main, with pictures of both in shots/snap/index.html
+npm run snap -- --ok da-nang   # the same, after you looked and all changes in that city are meant
 npm run cut -- da-nang      # lists what the edge of the block slices through
 npm run roads -- da-nang      # lists streets and bridges that end nowhere
 npm run about -- da-nang      # the pictures of its About page on one sheet
@@ -53,9 +55,10 @@ npm run fonts               # after new characters or a new font
 1. Work on a branch and open a pull request. Never push to `main` directly and never force-push it, unless the owner asks for that push.
 2. Commit, push, merge and publish only when the person you work for asks.
 3. Keep a change small and about one thing. The simplest code that works wins. Do not add a library, a framework or a build step without asking first.
-4. Before you say it is done: run `npm run check` for what you changed (every city when you changed shared code), look at the pictures by day and by night, and try the page in a real browser. Say what you did not test.
-5. Never weaken or remove a check to make it pass.
-6. Renaming an input in `action.yml`, a city `id`, a part of the page's address or a file in the `streak-city` branch breaks profiles that already use it. Ask first.
+4. Before you hand over a change of `app/`: run `npm run snap`. Every city it reports must be one you meant to change: open the page of pictures, look at both sides, and repair what is gone or hidden. Use `--ok` only for cities you looked at, and say which ones and why.
+5. Before you say it is done: run `npm run check` for what you changed (every city when you changed shared code), look at the pictures by day and by night, and try the page in a real browser. Say what you did not test.
+6. Never weaken or remove a check to make it pass.
+7. Renaming an input in `action.yml`, a city `id`, a part of the page's address or a file in the `streak-city` branch breaks profiles that already use it. Ask first.
 
 To add or redraw a city, follow `.claude/skills/new-city/SKILL.md`.
 

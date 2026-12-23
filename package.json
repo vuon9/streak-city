@@ -6,6 +6,7 @@
     "start": "node tools/serve.cjs",
     "phone": "node tools/serve.cjs --phone",
     "check": "node tools/check.cjs",
+    "snap": "node tools/snap.cjs",
     "cut": "node tools/cut.cjs",
     "roads": "node tools/roads.cjs",
     "about": "node tools/about.cjs",
