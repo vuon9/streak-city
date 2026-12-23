@@ -68,7 +68,7 @@ export default {
   paint: TERRACE, roofs: TILE, offices: GLASS,
   // shop, bread, tea, rice, book
   signs: [['KEDAI', '#1f6fb8', '#fff'], ['ROTI', '#ffcf33', '#a3281c'], ['TEH', '#1f8a62', '#fff'], ['COMMIT', '#d8344a', '#fff'], ['NASI', '#f6f3e8', '#c4302a'], ['MERGE', '#6b4bb0', '#fff'], ['BUKU', '#0f8f9c', '#fff'], ['PUSH', '#f28c2e', '#fff']],
-  line: { body: '#f3f5f7', stripe: '#d5264a' },            // the light rail of the Kelana Jaya Line
+  line: { body: '#f3f5f7', stripe: '#d5264a', sky: 'deck' },            // the light rail of the Kelana Jaya Line
   density: 8157,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2.6, taxi: 0.9, bus: 0.4, scooter: 2.6 }, ring: { car: 7, taxi: 3, bus: 3, van: 1 }, people: { person: 14, parasol: 1 }, paint: { car: ['#f4f4f0', '#b9c2c8', '#2d3440', '#f4f4f0', '#8f2f3a', '#3f78a8'], taxi: ['#d8322f', '#f6f4ee', '#2f63b0'], bus: ['#2a5fae', '#d8322f', '#f1f3f4'], scooter: ['#2f6db5', '#d8322f', '#2d3440', '#1f8a62'] } },
 
@@ -241,6 +241,7 @@ export default {
     side(k, x, y, a, b) { for (const q of [0.12, 0.36, 0.62, 0.87]) { const Z = a + (b - a) * q; k.box(x, y, Z, 0.12, 0.13, 0.62, LEAF[2]); for (const t of [-0.24, -0.06, 0.12, 0.26]) k.box(x + 0.04, y + 0.1 + (t > 0 ? 0.03 : 0), Z + t, 0.06, 0.05, 0.055, RED); for (const t of [-0.36, 0.36]) k.box(x, y, Z + t, 0.03, 0.22, 0.03, '#3f8f9a'); } },
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); hibiscus(k, x + 0.35, y, z, 0.16); }, (k, x, y, z) => { palm(k, x - 0.2, y, z, 1.45); palm(k, x + 0.3, y, z, 1.15); }, (k, x, y, z) => { k.box(x, y, z, 0.7, 0.04, 0.5, '#cfdde0'); for (const a of [-0.28, 0.28]) k.box(x + a, y, z - 0.16, 0.035, 0.5, 0.035, WHITE); k.solid([x - 0.4, y + 0.46, z + 0.28], [x + 0.4, y + 0.46, z + 0.28], [x + 0.4, y + 0.58, z - 0.24], [x - 0.4, y + 0.58, z - 0.24], '#4fa3c8'); k.bench(x, y + 0.04, z - 0.08); }],
   },
+  terrain: [['hill', 7, -4, 11, 5], ['hill', 13, 6, 8, 3], ['hill', -12, 4, 8, 2]],
   block: { size: [-51, 45, -38, 31.5], land: ['right', 'back'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Tabebuia', null, 'An old fig tree with a bench'],

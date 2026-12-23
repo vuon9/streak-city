@@ -72,7 +72,7 @@ const bengaluru = {
   paint: ['#f4efe2', '#e7ecec', '#d9e6dc', '#efe0c4', '#d5e2ec', '#f0d9cf'], roofs: TILES, offices: GLASS,
   // coffee, idli, rice, commit, books, merge, medicine, push; each letter with its vowel sign stays together
   signs: [[row('ಕಾ', 'ಫಿ'), '#5b3a29', '#ffe3b0'], [row('ಇ', 'ಡ್ಲಿ'), '#1f7a4d', '#ffffff'], [row('ಅ', 'ಕ್ಕಿ'), '#d94f94', '#ffffff'], [row('ಕ', 'ಮಿ', 'ಟ್'), '#1f5fae', '#ffffff'], [row('ಪು', 'ಸ್ತ', 'ಕ'), '#f6f7f4', '#1d4f86'], [row('ವಿ', 'ಲೀ', 'ನ'), '#6b3f9c', '#ffffff'], [row('ಔ', 'ಷ', 'ಧಿ'), '#14837f', '#ffffff'], [row('ಪು', 'ಶ್'), '#f2c12e', '#a81f22']],
-  line: { body: '#e4e8ec', stripe: '#7a3f9f' },             // a steel Namma Metro train of the Purple Line
+  line: { body: '#e4e8ec', stripe: '#7a3f9f', sky: 'deck' },             // a steel Namma Metro train of the Purple Line
   density: 11400,                                         // people per km2, sets how crowded the pavements are
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Pink trumpet tree', 'A jacaranda', 'A gulmohar|A copper pod or a rain tree'],
@@ -308,6 +308,7 @@ const bengaluru = {
       (k, x, y, z) => { basin(k, x, y, z, 0.24, undefined, 8, 0.2); for (const q of [-0.45, 0.45]) tree(k, x + q, y, z, 0.1, 0.42, 'cone', '#3f7d49', undefined, 0.08); },
     ],
   },
+  terrain: [['waves', 1], ['hill', 10, -2, 11, 2.2]],
   block: { size: [-37, 59, -27, 37] },
   landmarks(k) {
     const { THREE, add, slab, box, beam, solid, glow, rnd, pick, parkMat, onMode, scene } = k, lake = k.water(new THREE.MeshBasicMaterial(), { scale: 1.5 }), stone = new THREE.MeshLambertMaterial({ color: '#d3d1c8' }); onMode((mode, c) => lake.color.set(c.lake));

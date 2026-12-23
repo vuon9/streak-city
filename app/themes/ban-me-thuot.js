@@ -206,6 +206,7 @@ export default {
     lamp(k, x, y, z) { k.box(x, y, z, 0.035, 0.95, 0.035, '#8fa0a6'); k.beam([x, y + 0.92, z], [x, y + 1, z + 0.14], 0.03, '#8fa0a6'); lit(k, x, y + 0.97, z + 0.16, 0.07, 0.03, 0.1, '#fff3d6'); k.box(x, y + 0.6, z, 0.14, 0.16, 0.02, k.pick(['#b8432f', '#2f5f8a', '#d9a03a'])); },
     tree: (k, x, y, z, s = 1) => tree(k, x, y, z, 0.19 * s, (1.2 + k.rnd() * 0.35) * s, 'tall', k.pick(['#4a8442', '#5a9449']), undefined, 0.48),
   },
+  terrain: [['waves', 1], ['hill', 9, -2, 11, 3.5]],
   block: { size: [-40, 48, -55, 27] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Coffee bush', null, 'One of the old|Very tall trees of the city', 'Pepper vines on their poles'],

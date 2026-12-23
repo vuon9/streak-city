@@ -305,6 +305,7 @@ const guangzhou = {
     { name: 'Sun Yat-sen Memorial Hall', is: 'Hall with eight sides from 1931, not one pillar stands in its 71 metres', at: [-27.8, 6.6, 5.4] }, { name: 'Zhenhai Tower', is: 'The tower that guards the sea, first built in 1380, now a museum', at: [-27.9, 8.6, -8.6] }, { name: 'Shamian Island', is: 'A small island that Britain and France ran from 1859', at: [-20.4, 2, 28.4] },
   ],
 
+  terrain: [['waves', 1.2], ['hill', -5, -6, 9, 3.5]],
   block: { size: [-37, 61, -36, 36] },
   landmarks(k) {
     const { THREE, add, slab, std, box, block, beam, solid, wall, glow, rnd, pick, parkMat, onMode, scene } = k, stone = std({}); onMode((mode, c) => stone.color.set(c.stone));

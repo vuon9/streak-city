@@ -66,7 +66,7 @@ const delhi = {
   paint: ['#f1ead9', '#a9d3d4', '#e9c9b4', '#c7d9e6', '#e7dcb4', '#b9d6bd'], roofs: ['#b3523b', '#c9c2b2', '#8f9a9c'], offices: ['#d6d3ca', '#c5cfd3', '#e2dccb'],
   // tea, sweets, saris, commit, books, merge, medicine, push: one syllable below the other
   signs: [[['चा', 'य'], '#1f6b4f', '#ffffff'], [['मि', 'ठा', 'ई'], '#f3c22b', '#8f1f3a'], [['सा', 'ड़ी'], '#b8336f', '#ffffff'], [['क', 'मि', 'ट'], '#1f5fae', '#ffffff'], [['कि', 'ता', 'ब'], '#f4f7f8', '#1d4f86'], [['म', 'र्ज'], '#6d49a6', '#ffffff'], [['द', 'वा'], '#1a8a8c', '#ffffff'], [['पु', 'श'], '#c8372f', '#ffffff']],
-  line: { body: '#dfe5e8', stripe: '#1f62b8' },               // the steel metro train of the Blue Line
+  line: { body: '#dfe5e8', stripe: '#1f62b8', sky: 'deck' },               // the steel metro train of the Blue Line
   density: 11300,                                         // people per km2
   street: { left: true, blocks: { car: 1.6, taxi: 0.6, bus: 0.4, tuktuk: 2, scooter: 3.5, cyclo: 0.5, bicycle: 1 }, ring: { car: 6, taxi: 2, bus: 4, tuktuk: 5 }, people: { person: 14, parasol: 1 }, paint: { tuktuk: ['#2f8f4e', '#2f8f4e', '#37994f', '#e8bd22'], taxi: ['#f4f4f0', '#24282d', '#e8bd22'], bus: ['#2f8f4e', '#c8322b', '#2a78c4'], cyclo: ['#2a78c4', '#c8322b', '#2f8f4e'], car: ['#f4f4f0', '#f4f4f0', '#b9c0c6', '#2d3440', '#8f2f2f', '#2f66a8'], scooter: ['#23282e', '#c8372d', '#2f66a8', '#8a9299'] } },
   roads: [{ w: 1.5, path: [[3, -18.8], [3, -14]] }, { w: 1.4, path: [[48, 13.2], [37.4, 13.2], [36.9, 10], [36.9, 1], [35, -1], [21, -1]] }],
@@ -238,6 +238,7 @@ const delhi = {
     lamp(k, x, y, z) { k.box(x, y, z, 0.07, 0.1, 0.07, '#2f5a4c'); k.box(x, y + 0.1, z, 0.035, 0.78, 0.035, '#2f5a4c'); k.box(x, y + 0.84, z, 0.28, 0.025, 0.025, '#2f5a4c'); for (const s of [-0.12, 0.12]) lit(k, x + s, y + 0.86, z, 0.07, 0.1, 0.07, '#fff0cf'); },
     tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.16) k.quietTree(x, y, z, 0.8 * s); else tree(k, x, y, z, 0.2 * s, (0.9 + r * 0.4) * s, 'round', r < 0.28 ? '#e2603c' : r < 0.65 ? '#4a7f45' : '#5f9850', undefined, 0.42); },
   },
+  terrain: [['waves', 2], ['ridge', [-13, -9], [-9, 8], 9, 1.8]],
   block: { size: [-37, 62, -34, 37] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Amaltas tree', null, 'An old pipal tree on its round brick seat'],

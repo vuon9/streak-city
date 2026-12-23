@@ -224,6 +224,7 @@ const rio = {
     side(k, x, y, a, b) { const K = at(k, x, y, (a + b) / 2, -1, 1, 1); K.box(0, 0, 0, b - a, 0.012, 0.2, WH); mosaic(K, 0.016, 0, b - a, 0.2, 2, 0.16, 0.64); },
     birds: '#f4f8fa',
   },
+  terrain: [['hill', -7, -4, 9, 6], ['hill', 11, -4, 9, 6], ['hill', -14, 4, 8, 3]],
   block: { size: [-46, 62, -41, 35], land: ['left', 'back'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Amendoeira'],

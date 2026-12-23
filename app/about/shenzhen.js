@@ -20,6 +20,6 @@ export default {
     title: 'More commits, more floors', lead: 'A quiet day is a bougainvillea, the flower of the city, or a house from an old village. Then come the flats that stand so close that neighbours could shake hands, and the offices of the tech companies.',
     models: { house: 'An old village house under dark tiles.', shop: 'Flats so close that neighbours shake hands.', office: 'Round glass balconies and small gardens.', round: 'A tower inside a shell of glass.', twin: 'Two offices joined by three bridges.', cocoon: 'Glass inside a frame of steel.', sky: 'Long triangles of folded glass.' },
   },
-  moves: [['On the streets', 'Electric taxis and buses, scooters and shared bicycles.'], ['On the bay', 'Sailing boats, and a container ship on its way to the port.'], ['Around the city', 'A metro train with a blue stripe goes around the twelve months.'], ['After dark', 'Lines of light run up the edges of the towers.']],
+  moves: [['On the streets', 'Electric taxis and buses, scooters and shared bicycles.'], ['On the bay', 'Sailing boats, and a container ship on its way to the port.'], ['Around the city', 'A metro train with a blue stripe goes around the twelve months on a track above the street.'], ['After dark', 'Lines of light run up the edges of the towers.']],
   year: ['Winter bay', 'Plum blossom', 'New leaves', 'Bougainvillea', 'Mangroves', 'Lychees', 'Deep sea', 'Flame trees', 'Violet dusk', 'City lights', 'Sunset', 'Steel blue'],
 };

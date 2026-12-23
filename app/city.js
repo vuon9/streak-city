@@ -5,6 +5,7 @@ import { BOTTOM, planes, soil } from './block.js';
 import { decorate } from './life.js';
 import { layers } from './layers.js';
 import { pins } from './pins.js';
+import { drape, land, slant, split } from './land.js';
 import { drawRoads, heights, onRoads } from './roads.js';
 
 const CELL = 1.2, DW = 7 * CELL, DD = 6 * CELL, ROAD = 1.9, PER_COMMIT = 0.5;
@@ -22,7 +23,7 @@ const parsed = new Map(), colour = (c) => { if (typeof c !== 'string') return ne
 const PAPER = new THREE.Color('#f6faff');
 function monthTint(k) { if (tintMonth < 0) return k; const l = 0.3 * k.r + 0.59 * k.g + 0.11 * k.b, t = new THREE.Color(T.monthColors[tintMonth]); return l < 0.2 ? t.multiplyScalar(0.7) : t.lerp(PAPER, Math.min(0.42, (l - 0.2) * 0.5)); }
 class Buf {
-  constructor() { this.p = []; this.n = []; this.c = []; this.c2 = []; this.u = []; this.own = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.c2 = []; this.u = []; this.own = []; this.foot = null; }
   quad(a, b, c, d, col, own = -1, uv = [0, 0, 1, 1]) {
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
     const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
@@ -35,7 +36,7 @@ class Buf {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
-    g.setAttribute('born', new THREE.Float32BufferAttribute(this.own.flatMap((o) => Array(6).fill(o < 0 ? -1 : o / 366)), 1));
+    g.setAttribute('born', new THREE.Float32BufferAttribute(this.own.flatMap((o) => Array(6).fill(o < 0 ? -1 : o / 366)), 1)); const foot = new Float32Array(this.p.length / 3); if (this.foot) foot.set(this.foot); g.setAttribute('foot', new THREE.BufferAttribute(foot, 1));   // one for every corner, also for the trunks that came after the hills: a graphics card draws nothing of a mesh with a list that is too short
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = risingShadow; m.userData.paint = { original: g.attributes.color, month: new THREE.Float32BufferAttribute(this.c2, 3) }; return m;
   }
 }
@@ -44,7 +45,7 @@ const grow = { value: 99 }, time = { value: 0 }, RISE = 2.4;
 function rising(m, extra) {
   m.onBeforeCompile = (h) => {
     extra?.(h); h.uniforms.grow = grow;
-    h.vertexShader = 'attribute float born; uniform float grow; varying float vUp;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vUp = 99.; if (born >= 0.) { float g = 1. - pow(1. - clamp((grow - born * 1.5) / 0.9, 0., 1.), 3.); transformed.y = g > 0. ? 0.12 + (transformed.y - 0.12) * g : -4.; vUp = transformed.y; }');
+    h.vertexShader = 'attribute float born, foot; uniform float grow; varying float vUp;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vUp = 99.; if (born >= 0.) { float g = 1. - pow(1. - clamp((grow - born * 1.5) / 0.9, 0., 1.), 3.); float low = foot + 0.12; transformed.y = g > 0. ? low + (transformed.y - low) * g : -4.; vUp = transformed.y - foot; }');
     h.fragmentShader = 'varying float vUp;\n' + h.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(0.68, 1., smoothstep(0., 2.8, vUp));');
   };
   m.customProgramCacheKey = () => (extra ? 'rising glow' : 'rising'); return m;
@@ -89,6 +90,16 @@ function beam(a, b, t, col, own = -1) {                               // square 
   const s = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(t / 2);
   const q = new THREE.Vector3().crossVectors(d, s), o = [s.clone().add(q), q.clone().sub(s), s.clone().add(q).negate(), s.clone().sub(q)];
   for (let i = 0; i < 4; i++) { const m = o[i], n = o[(i + 1) % 4]; solid.quad(A.clone().add(m).toArray(), A.clone().add(n).toArray(), B.clone().add(n).toArray(), B.clone().add(m).toArray(), col, own); }
+}
+
+// The track of a sky train: a concrete deck with two rails, or the beam of a monorail, on pillars that reach down to the hills
+const TRACK = { deck: [[[-0.42, 0.06], [-0.42, -0.1], [-0.2, -0.22], [0.2, -0.22], [0.42, -0.1], [0.42, 0.06], [0.36, 0.06], [0.36, 0], [-0.36, 0], [-0.36, 0.06]], [[-0.17, 0], [-0.17, 0.04], [-0.12, 0.04], [-0.12, 0]], [[0.12, 0], [0.12, 0.04], [0.17, 0.04], [0.17, 0]]], beam: [[[-0.1, 0.3], [-0.1, -0.2], [0.1, -0.2], [0.1, 0.3]]] };
+function skyTrack(way, y, kind, ground, onRoad) {
+  const n = way.length - 1, side = (i) => { const a = way[(i + n - 1) % n], b = way[(i + 1) % n], l = Math.hypot(b.x - a.x, b.z - a.z); return [(b.z - a.z) / l, (a.x - b.x) / l]; }, at = (i, [o, h]) => { const p = way[i % n], [u, v] = side(i % n); return [p.x + u * o, y + h, p.z + v * o]; };
+  for (let i = 0; i < n; i++) {
+    TRACK[kind].forEach((shape, k) => shape.forEach((a, j) => { const b = shape[(j + 1) % shape.length]; solid.quad(at(i, a), at(i, b), at(i + 1, b), at(i + 1, a), k ? '#7d878d' : '#cfd4d6'); }));
+    const p = way[i], g = ground(p.x, p.z), foot = kind === 'deck' ? 0.22 : 0.2; if (i % 6 === 3 && !onRoad(p.x, p.z, 0.4)) { box(p.x, g - 0.1, p.z, 0.3, y - foot - g - 0.06, 0.3, '#bcc3c6'); const [u, v] = side(i); box(p.x, y - foot - 0.16, p.z, 0.32 + 0.44 * Math.abs(u), 0.16, 0.32 + 0.44 * Math.abs(v), '#bcc3c6'); }
+  }
 }
 
 /* ---------- textures ---------- */
@@ -218,13 +229,33 @@ function layYear(days, merge) {
     if (len < STREAK) len = 1;
     if (merge && d.n === 0) while (k % 7 + len < 7 && days[i + len]?.m === d.m && days[i + len].n === 0) len++;
     const x = ox + (k % 7 - 3 + (len - 1) / 2) * CELL, n = d.n === null ? null : days.slice(i, i + len).reduce((a, e) => a + e.n, 0), h = n ? heightFor(n) : 0, W = len * CELL - 0.14;
-    const site = { x, z, h, w: len * CELL - 0.06, m: d.m, from: d, to: days[i + len - 1], len, n }; for (let q = 0; q < len; q++) sites.push(site);
+    const site = { x, z, y: 0, h, w: len * CELL - 0.06, m: d.m, from: d, to: days[i + len - 1], len, n }; for (let q = 0; q < len; q++) sites.push(site);
     if (n === null) { box(x, y, z, 0.86, 0.05, 0.86, '#aab6c2', i); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(x + a * 0.38, y, z + b * 0.38, 0.05, 0.32, 0.05, '#4f8fd8', i); }
-    else { tintMonth = n ? d.m : -1; Object.assign(site, { model: n === 0 && len > 1 ? 'meadow' : modelFor(n).id, turn: i }); build(site.model, x, y, z, W, h, i); tintMonth = -1; }
+    else { tintMonth = n ? d.m : -1; Object.assign(site, { model: n === 0 && len > 1 ? 'meadow' : modelFor(n).id, turn: i, soft: n === 0 && len > 1 }); build(site.model, x, y, z, W, h, i); tintMonth = -1; }
     i += len;
   }
   // the corners of a block that belong to no day are green too
   for (let m = 0; m < 12; m++) { const [ox, oz] = origin(m), from = firstWd[m], to = from + days.filter((d) => d.m === m).length; for (let k = 0; k < 42; k++) if (k < from || k >= to) { const x = ox + (k % 7 - 3) * CELL, z = oz + (Math.floor(k / 7) - 2.5) * CELL; build('corner', x, y, z, CELL, 0, undefined, k + m); } }
+}
+
+// Lifts what is merged so far onto the ground. A day stands level on its own base, as houses on a hill do; streets, lawns and everything else follow the ground.
+function raise(ground) {
+  const plot = colour(T.look.day.plot), stone = plot.clone().multiplyScalar(0.8), own = (i) => (i >= 0 && !sites[i].soft ? sites[i] : null);
+  for (const s of new Set(sites)) { if (s.soft) { s.y = ground(s.x, s.z); continue; } const all = []; for (let u = -1; u <= 1; u += 0.5 / s.len) for (const v of [-0.55, 0, 0.55]) all.push(ground(s.x + (u * s.w) / 2, s.z + v)); s.y = Math.max(...all); s.low = Math.min(...all); }
+  const first = solid.own.length; for (const s of new Set(sites)) if (!s.soft && s.y - s.low > 0.03) { const h = s.y - s.low + 0.125; tintMonth = s.m; sides(solid, s.x, s.low, s.z, s.w, h, 1.14, stone, -1); roof(s.x, s.low + h, s.z, s.w, 1.14, plot, -1); } tintMonth = -1;   // the bases, already at their height, paved like the ground around them
+  for (const b of [wall, solid, sign, glow, park, pool]) {
+    const { p, n, c, c2, u } = b, foot = (b.foot = []), more = [], put = (a, at) => { for (let k = 0; k < 3; k++) { p[at * 3 + k] = a[k]; n[at * 3 + k] = a[5 + k]; c[at * 3 + k] = a[8 + k]; c2[at * 3 + k] = a[11 + k]; } u[at * 2] = a[3]; u[at * 2 + 1] = a[4]; };
+    b.own.forEach((i, q) => {
+      const s = own(i), at = q * 6; if (b === solid && q >= first) { for (let k = 0; k < 6; k++) foot[at + k] = 0; return; }
+      if (s) { for (let k = 0; k < 6; k++) { p[(at + k) * 3 + 1] += s.y; foot[at + k] = s.y; } return; }
+      const P = [0, 1, 2, 5].map((k) => { const j = at + k; return [p[j * 3], p[j * 3 + 1], p[j * 3 + 2], u[j * 2], u[j * 2 + 1], n[j * 3], n[j * 3 + 1], n[j * 3 + 2], c[j * 3], c[j * 3 + 1], c[j * 3 + 2], c2[j * 3], c2[j * 3 + 1], c2[j * 3 + 2]]; }), out = [];
+      split(ground, P[0], P[1], P[2], out); split(ground, P[0], P[2], P[3], out); if (out.length % 6) out.push(out[0], out[0], out[0]);   // always two triangles for each entry of own
+      out.forEach((a, k) => { const y = ground(a[0], a[2]), v = a.slice(); v[1] += y; if (a[6] > 0.95) [v[5], v[6], v[7]] = slant(ground, a[0], a[2]); if (k < 6) { put(v, at + k); foot[at + k] = y; } else { more.push([v, y]); if (k % 6 === 0) more.push(i); } });
+    });
+    for (const m of more) if (Array.isArray(m)) { put(m[0], foot.length); foot.push(m[1]); } else b.own.push(m);
+  }
+  const day = (x, z) => sites.find((s) => Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < 0.58), high = (x, z) => { const s = day(x, z); return s && !s.soft ? s.y : ground(x, z); };
+  for (const l of [firs, blossom, beacons]) l.forEach((a) => (a[1] += high(a[0], a[2])));
 }
 
 const pondColour = (c) => c.lake ?? c.river ?? c.seine ?? c.canal ?? c.water;   // some cities have a brown river or no sea
@@ -263,6 +294,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 1, 900);
   // The block: its size [left, right, back, front], and the sides where land goes on to the edge. On the other sides the coast stays where the city ends.
   const { size: edges, land: dry = [] } = { size: [-36, 55.5, -21, 34], land: T.sea === false ? [] : ['left', 'back'], ...T.block }, [bl, br, bb, bf] = edges, coast = [['left', -32.5, -60], ['right', 32.5, 60], ['back', -18, -60], ['front', 18, 60]].map(([side, near, far]) => (dry.includes(side) ? far : near));
+  const ground = land(T.terrain);
   const mat = {}, std = (o) => new THREE.MeshLambertMaterial(o);
   mat.wall = rising(std({ map: win.day, vertexColors: true, emissive: '#fff', emissiveMap: win.night })); mat.solid = rising(std({ vertexColors: true, side: THREE.DoubleSide }));
   mat.glow = shine(0); rising(mat.glow, mat.glow.onBeforeCompile); mat.sign = rising(new THREE.MeshBasicMaterial({ map: signs })); mat.park = std({}); mat.pool = water(new THREE.MeshBasicMaterial({}), { scale: 3 }); mat.land = std({}); mat.road = std({}); mat.water = new THREE.MeshBasicMaterial({}); if (T.sea !== false) water(mat.water, { shore: T.beach ? 4.1 : 0, land: coast });   // inland cities have land there
@@ -287,7 +319,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   for (const cx of [-1, 0, 1]) for (const cz of [-0.5, 0.5]) for (let s = -3; s <= 3; s++) for (const e of [-1, 1]) box(cx * (DW + ROAD) + s * 0.24, 0.03, cz * (DD + ROAD) + e * 0.0 + e * 1.25, 0.12, 0.012, 0.5, '#e9ecee');
 
   // landmarks belong to the theme; onMode callbacks run on every switch between day and night
-  const modeFns = [], onMode = (fn) => modeFns.push(fn), kit = { ...kitBase, add, slab, std, scene, onMode, parkMat: mat.park, waterMat: mat.water, landMat: mat.land, water, sail, bob, roll, resize: resized, inside };
+  const modeFns = [], onMode = (fn) => modeFns.push(fn), kit = { ...kitBase, add, slab, std, scene, onMode, parkMat: mat.park, waterMat: mat.water, landMat: mat.land, water, sail, bob, roll, resize: resized, inside, ground };
   // things on the water. sail: draw a boat at 0,0 with its bow towards +x and the water at y = -1.2 (or level); it follows path(0 to 1) = [x, z], or goes from one point to another. bob: rock something that is already there.
   function inside(x, z, m = 0) { return x > bl + m && x < br - m && z > bb + m && z < bf - m; }  // m: how far from the edge of the block
   // Draws a landmark at another size, or somewhere else: the point [x, z] of the drawing goes to [X, Z], and the ground at y = -1.2 stays the ground.
@@ -315,7 +347,7 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     for (const { o, z, a } of rolls) o.position.z = z + Math.sin(t * 0.7 + a) * 0.7;
     for (const { o, way, length, speed, level, from, sway, x, y, a } of afloat) {
       const up = Math.sin(t * 1.5 + a) * 0.05;
-      if (way) { const s = (from + t * speed) % length, u = s / length, [px, pz] = way(u), [qx, qz] = way(u + 0.01), k = Math.max(0.001, Math.min(1, s / 5, (length - s) / 5)); o.position.set(px, level * (1 - k) + up, pz); o.rotation.y = Math.atan2(pz - qz, qx - px); o.scale.setScalar(k); }
+      if (way) { const s = (from + t * speed) % length, u = s / length, [px, pz] = way(u), [qx, qz] = way(u + 0.01), k = Math.max(0.001, Math.min(1, s / 5, (length - s) / 5)); o.position.set(px, level * (1 - k) + up + ground(px, pz), pz); o.rotation.y = Math.atan2(pz - qz, qx - px); o.scale.setScalar(k); }
       else o.position.set(x + Math.sin(t * 0.12 + a) * sway, y + up, o.position.z);
       o.rotation.x = Math.sin(t * 1.2 + a) * 0.045; o.rotation.z = Math.sin(t * 0.9 + a * 2) * 0.03;
     }
@@ -323,13 +355,14 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   kit.onRoad = onRoads(T);                                    // is there a road of `roads` at x, z, or closer than m? Nothing else stands there
   T.landmarks(kit);
   drawRoads(T, { add, edges, solid: kitBase.solid, road: mat.road, land: mat.land, ground: T.roads && heights(scene, edges), onStreet: (x, z) => Math.abs(x) < (T.line ? 21.5 : 23.4) && Math.abs(z) < (T.line ? 14.5 : 16.4) });
-  // loop line, at street level so it does not hide the month names; in a city without trains the road is wider and vehicles drive there
+  // loop line, at street level, or above it with `sky`; in a city without trains the road is wider and vehicles drive there
   const track = new THREE.CurvePath(), V = (x, z) => new THREE.Vector3(x, 1.25, z), [LX, LZ, R] = [22.7, 15.7, 4];
   [[V(-LX + R, LZ), V(LX - R, LZ), V(LX, LZ)], [V(LX, LZ - R), V(LX, -LZ + R), V(LX, -LZ)], [V(LX - R, -LZ), V(-LX + R, -LZ), V(-LX, -LZ)], [V(-LX, -LZ + R), V(-LX, LZ - R), V(-LX, LZ)]].forEach(([a, b, c], i, all) => { track.add(new THREE.LineCurve3(a, b)); track.add(new THREE.QuadraticBezierCurve3(b, c, all[(i + 1) % 4][0])); });
   const rail = track.getSpacedPoints(180);
-  if (T.line) rail.forEach((p, i) => { const q = rail[(i + 1) % rail.length]; if (p.distanceTo(q) > 0.01) beam([p.x, 0.08, p.z], [q.x, 0.08, q.z], 0.34, '#aeb6bb'); });
+  const deckY = T.line?.sky && 1.4 + Math.max(...rail.map((p) => ground(p.x, p.z))), level = (x, z) => deckY || ground(x, z);   // how high the train runs: level over all hills, or on the ground
+  if (T.line && !deckY) rail.forEach((p, i) => { const q = rail[(i + 1) % rail.length]; if (p.distanceTo(q) > 0.01) beam([p.x, 0.08, p.z], [q.x, 0.08, q.z], 0.34, '#aeb6bb'); });
   const wagons = T.line ? [[0.44, 0.5, 1.35, std({ color: T.line.body }), 0.5], [0.46, 0.14, 1.36, new THREE.MeshBasicMaterial({ color: T.line.stripe }), 0.36], [0.455, 0.15, 1.1, new THREE.MeshBasicMaterial({ color: '#2b3a48' }), 0.58]].map(([w, h, d, m, y]) => { const o = new THREE.InstancedMesh(new THREE.BoxGeometry(w, h, d), m, 20); o.frustumCulled = false; scene.add(o); return [o, y]; }) : [];
-  const life = streetLife(scene, T, MONTHS.map((_, m) => origin(m)), [DW / 2 + 0.15, DD / 2 + 0.15], [origin(3)[0] + DW / 2 + 0.15, origin(8)[1] + DD / 2 + 0.15], [LX, LZ, R]); onMode((mode) => life.night(mode === 'night'));
+  const life = streetLife(scene, T, MONTHS.map((_, m) => origin(m)), [DW / 2 + 0.15, DD / 2 + 0.15], [origin(3)[0] + DW / 2 + 0.15, origin(8)[1] + DD / 2 + 0.15], [LX, LZ, R], ground); onMode((mode) => life.night(mode === 'night'));
   // a crane over the days still to come, unless the year is complete
   if (days.at(-1).n === null) { const s = sites[Math.min(days.length - 1, days.findIndex((d) => d.n === null) + 4)], x = s.x, z = s.z, Y = '#3f7fd0'; box(x, 0.1, z, 0.24, 5.4, 0.24, Y); beam([x - 1.5, 5.5, z], [x + 3.6, 5.5, z], 0.2, Y); beam([x, 6.4, z], [x + 3.4, 5.6, z], 0.06, Y); beam([x, 6.4, z], [x - 1.4, 5.6, z], 0.06, Y); beam([x, 5.4, z], [x, 6.4, z], 0.16, Y); beam([x + 2.6, 5.5, z], [x + 2.6, 2.6, z], 0.04, '#444'); box(x - 1.4, 4.9, z, 0.5, 0.5, 0.4, '#8b959d'); }
 
@@ -337,12 +370,13 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   T.trees(kit);
   const extras = decorate(kit, T, MONTHS.map((_, m) => origin(m)), [DW / 2 + 0.15, DD / 2 + 0.15]);
   const whole = ([x, , z, s]) => inside(x, z, 0.4 * s) && !kit.onRoad(x, z, 0.3 * s);
-  mat.pink = std({}); mat.fir = std({}); trees(scene, blossom.filter(whole), mat.pink); trees(scene, firs.filter(whole), mat.fir);
+  mat.pink = std({}); mat.fir = std({}); const plant = () => { trees(scene, blossom.filter(whole), mat.pink); trees(scene, firs.filter(whole), mat.fir); }; if (ground.flat) plant();
 
   // no two surfaces in the same place, or they flicker: see layers.js
   solid.plain = glow.plain = park.plain = pool.plain = true;
   const flats = scene.children.filter((o) => o.isMesh && !o.isInstancedMesh && !o.material.transparent && (o.geometry.type === 'ExtrudeGeometry' || /^(Shape|Plane|Circle|Ring)Geometry$/.test(o.geometry.type)));
   layers([wall, solid, sign, glow, park, pool], flats);
+  if (!ground.flat) { raise(ground); plant(); }            // hills come last, see land.js
   const city = [wall.mesh(mat.wall), solid.mesh(mat.solid), sign.mesh(mat.sign), park.mesh(mat.park), glow.mesh(mat.glow), pool.mesh(mat.pool)]; city[2].castShadow = false; scene.add(...city);
 
   const dotTex = canvas(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,90,70,1)'); r.addColorStop(1, 'rgba(255,60,50,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -353,7 +387,19 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   // cut everything at the four sides, then show the soil there
   const cuts = planes(edges), flat = scene.children.filter((o) => { if (!o.isMesh || o.isInstancedMesh || o.material.transparent) return false; const b = new THREE.Box3().setFromObject(o); return b.max.y < 0.35 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 20; });
   scene.updateMatrixWorld(true); scene.traverse((o) => { for (const m of [o.material ?? []].flat()) { m.clippingPlanes = cuts; m.clipShadows = true; } });
-  const earth = soil(edges, flat, rnd); earth.group.userData.soft = true; scene.add(earth.group);   // soft: walk.js looks past it
+  const earth = soil(edges, flat, rnd, ground); earth.group.userData.soft = true; scene.add(earth.group);   // soft: walk.js looks past it
+  if (!ground.flat) {                                      // everything that is not merged follows the ground too
+    const M = new THREE.Matrix4(), S = new THREE.Matrix4(), v = new THREE.Vector3();
+    (function follow(o) {
+      if (o.userData.soft || city.includes(o)) return;
+      if (o.isInstancedMesh) { if (!o.userData.leaves) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); v.setFromMatrixPosition(M); const y = ground(v.x, v.z), e = 0.6; if (o.material.transparent) M.premultiply(S.set(1, 0, 0, 0, (ground(v.x + e, v.z) - ground(v.x - e, v.z)) / e / 2, 1, (ground(v.x, v.z + e) - ground(v.x, v.z - e)) / e / 2, 0, 0, 0, 1, 0, 0, 0, 0, 1).setPosition(0, -S.elements[1] * v.x - S.elements[9] * v.z, 0)); M.elements[13] += y; o.setMatrixAt(i, M); } }
+      else if (o.isSprite) o.position.y += ground(o.position.x, o.position.z);
+      else if (o.isMesh) drape(ground, o);
+      o.children.forEach(follow);
+    })(scene);
+  }
+
+  if (deckY) { const keep = solid; solid = new Buf(); skyTrack(rail, deckY, T.line.sky, ground, kit.onRoad); scene.add(solid.mesh(mat.solid)); solid = keep; }
 
   // The far background and the sky are a scene of their own, drawn first. It is always seen from the one place it was painted for, so the mountains stay behind the city while the block turns. Low mist hides their feet: around the block there is only air.
   const sky = new THREE.Scene(), far = new THREE.Group(), eye = new THREE.PerspectiveCamera(), light = new THREE.DirectionalLight(), air = new THREE.HemisphereLight(); eye.position.set(10.9, 18.7, 53.8); light.position.set(38, 46, 34); sky.add(far, light, air); T.backdrop?.({ ...kit, far, scene: sky });
@@ -449,13 +495,13 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   // Dragging turns the city. With Shift or the right button it slides the city, and the place that ends up in the middle stays the centre.
   let held = null, slid = false;
   function centre() {                                      // after a slide: the place in the middle of the picture becomes the one to zoom and turn around
-    const b = renderer.domElement.getBoundingClientRect(), p = under({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }) ?? ray.ray.intersectPlane(floor, new THREE.Vector3()) ?? want.t.clone().setY(0); slid = false;
+    const b = renderer.domElement.getBoundingClientRect(), p = under({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }) ?? meet() ?? want.t.clone().setY(0); slid = false;
     p.x = Math.min(br, Math.max(bl, p.x)); p.z = Math.min(bf, Math.max(bb, p.z));                 // never past the edge of the block
     want.r = p.distanceTo(cam.position); want.mid = 1; want.t.copy(p); pin = { t: p, z: want.r / reach, mid: 1 }; moving = true;
   }
   // where the mouse or the finger is in the view, also when a phone shows the view turned by a quarter (walk.js)
   const at = (e) => { const b = renderer.domElement.getBoundingClientRect(); return host.closest('.turned') ? [e.clientY - b.top, b.right - e.clientX] : [e.clientX - b.left, e.clientY - b.top]; };
-  listen(renderer.domElement, 'pointerdown', (e) => { if (held || (!e.isPrimary && !foot) || e.button === 1) return; ctl.autoRotate = false; renderer.domElement.setPointerCapture(e.pointerId); const [x, y] = at(e); held = { id: e.pointerId, x, y, far: 0, slide: !foot && (e.button === 2 || e.shiftKey) }; if (held.slide) held.place = under(e) ?? ray.ray.intersectPlane(floor, new THREE.Vector3()); });
+  listen(renderer.domElement, 'pointerdown', (e) => { if (held || (!e.isPrimary && !foot) || e.button === 1) return; ctl.autoRotate = false; renderer.domElement.setPointerCapture(e.pointerId); const [x, y] = at(e); held = { id: e.pointerId, x, y, far: 0, slide: !foot && (e.button === 2 || e.shiftKey) }; if (held.slide) held.place = under(e) ?? meet(); });
   listen(renderer.domElement, 'pointermove', (e) => {
     if (!held) { if (!e.buttons) probe(e); return; } if (e.pointerId !== held.id) return;
     const [x, y] = at(e), dx = x - held.x, dy = y - held.y, H = host.clientHeight; held.x = x; held.y = y; const was = held.far; held.far += Math.abs(dx) + Math.abs(dy); if (was <= 4 && held.far > 4) unmark();
@@ -474,15 +520,19 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   // A double-click makes that place the centre, and comes closer if the city is still far away.
   listen(renderer.domElement, 'dblclick', (e) => { const p = !foot && under(e); if (!p) return; pin = { t: p, z: 0.7, mid: 1 }; unmark(); zoomTo(Math.min(want.r / reach, 0.45)); });
 
+  function meet() {                                        // where the ray to the mouse meets the ground
+    const { origin: o, direction: d } = ray.ray; if (d.y > -0.001) return null; if (ground.flat) return ray.ray.intersectPlane(floor, new THREE.Vector3());
+    let t = Math.max(0, (o.y - 12) / -d.y); const p = new THREE.Vector3(); for (; t < 400; t += 0.1) { ray.ray.at(t, p); if (p.y <= ground(p.x, p.z)) return p; } return null;
+  }
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   function under(e) {                                      // the place in the city under the mouse: a tower, or the ground
-    const s = hit(e); if (s) return new THREE.Vector3(s.x, s.h / 2, s.z);
-    const p = ray.ray.intersectPlane(floor, new THREE.Vector3()); return p && inside(p.x, p.z) ? p : null;
+    const s = hit(e); if (s) return new THREE.Vector3(s.x, s.y + s.h / 2, s.z);
+    const p = meet(); return p && inside(p.x, p.z) ? p : null;
   }
   // hover and tap
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: '#2b50e0' })); frame.visible = false; scene.add(frame);
-  function show(s) { frame.material.color.set(mode === 'night' ? '#6fd6ff' : '#2b50e0'); if (names === 'faded') setNames(names, s ? s.m : -1); frame.visible = !!s; if (s) { const h = s.h + 0.2; frame.scale.set(s.w, h, 1.14); frame.position.set(s.x, 0.12 + h / 2, s.z); } ask(); }
-  const lots = [...new Set(sites)].map((s) => [s, new THREE.Box3(new THREE.Vector3(s.x - s.w / 2, 0, s.z - 0.57), new THREE.Vector3(s.x + s.w / 2, Math.max(s.h, 0.9) + 0.12, s.z + 0.57))]), spot = new THREE.Vector3();
+  function show(s) { frame.material.color.set(mode === 'night' ? '#6fd6ff' : '#2b50e0'); if (names === 'faded') setNames(names, s ? s.m : -1); frame.visible = !!s; if (s) { const h = s.h + 0.2; frame.scale.set(s.w, h, 1.14); frame.position.set(s.x, s.y + 0.12 + h / 2, s.z); } ask(); }
+  const lots = [...new Set(sites)].map((s) => [s, new THREE.Box3(new THREE.Vector3(s.x - s.w / 2, s.y, s.z - 0.57), new THREE.Vector3(s.x + s.w / 2, s.y + Math.max(s.h, 0.9) + 0.12, s.z + 0.57))]), spot = new THREE.Vector3();
   function aimed(e) {                                      // points the ray from the camera to the mouse
     const [x, y] = at(e); mouse.set((x / host.clientWidth) * 2 - 1, 1 - (y / host.clientHeight) * 2); ray.setFromCamera(mouse, cam); return ray.ray.direction;
   }
@@ -498,8 +548,8 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   const L = track.getLength(), o3 = new THREE.Object3D();
   let clock = 12, ahead = 0; const along = (i, t) => (((t * 1.9 - (i % 10) * 1.42 + (i >= 10 ? L / 2 : 0)) / L) % 1 + 1) % 1;   // clock: seconds, where everything that moves is now; ahead: seconds won with nitro on a vehicle, so all the traffic goes faster and nobody crashes
   const boats = afloat.filter((e) => e.way).map(({ o, level }) => { const high = new THREE.Box3().setFromObject(o).max.y - level; return { kind: 'boat', high, at: () => ({ x: o.position.x, y: o.position.y + level, z: o.position.z, a: o.rotation.y + Math.PI / 2 }) }; });
-  const rides = [...life.rides, ...boats, ...(T.line ? [0, 3, 6, 9, 10, 13, 16, 19].map((i) => ({ kind: 'train', at: (t) => { const p = track.getPointAt(along(i, t)), g = track.getTangentAt(along(i, t)); return { x: p.x, z: p.z, a: Math.atan2(g.x, g.z) }; } })) : [])];
-  function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); o3.position.set(p.x, y, p.z); o3.lookAt(p.x + g.x, y, p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
+  const rides = [...life.rides, ...boats, ...(T.line ? [0, 3, 6, 9, 10, 13, 16, 19].map((i) => ({ kind: 'train', at: (t) => { const p = track.getPointAt(along(i, t)), g = track.getTangentAt(along(i, t)); return { x: p.x, y: 0.04 + level(p.x, p.z), z: p.z, a: Math.atan2(g.x, g.z) }; } })) : [])];
+  function trains(t) { clock = t; life.move(t); extras.move(t); float(t); for (const [o, y] of wagons) { for (let i = 0; i < 20; i++) { const u = along(i, t), p = track.getPointAt(u), g = track.getTangentAt(u); const h = y + level(p.x, p.z); o3.position.set(p.x, h, p.z); o3.lookAt(p.x + g.x, y + level(p.x + g.x, p.z + g.z), p.z + g.z); o3.updateMatrix(); o.setMatrixAt(i, o3.matrix); } o.instanceMatrix.needsUpdate = true; } }
   const pulse = (t) => 0.35 + 0.65 * Math.sin(t / 0.9) ** 2;   // the red lamps on the towers
   const up = new THREE.Vector3(0, 1, 0), spin = new THREE.Quaternion();
   // How far the camera is from the block. Nothing is drawn closer than that, so the picture tells surfaces apart that lie close to each other. The shadow under the block counts too.
@@ -547,5 +597,5 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     gone = true; run(false); flags.remove(); cancelAnimationFrame(once); quiet.abort(); size.disconnect(); seenBy.disconnect(); sun.dispose();
     for (const all of [sky, scene]) all.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const t of [m.map, m.emissiveMap, o.userData.original, o.userData.month]) if (t?.isTexture && !lasting.has(t)) t.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
   }
-  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], theme: T, backEye: eye.position.toArray(), rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, photo, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
+  return { get ready() { return ready; }, edges, road: T.look.day.road, roads: T.roads ?? [], ends: T.ends ?? [], secrets: T.secrets ?? [], theme: T, backEye: eye.position.toArray(), rise, pose, setPose, sites: lots.map(([s]) => s), mark: show, life, capture, film, photo, dispose, setColors, setNames, THREE, scene, cam, trains, draw, blink, halfLoop: L / 2 / 1.9, setMode, setView, zoomBy, run, ground, street: { rides, get clock() { return clock; }, aimed, inside, ask, enter, exit, home, get foot() { return foot; }, rest: () => (ctl.autoRotate = false) } };
 }

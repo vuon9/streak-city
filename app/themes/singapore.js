@@ -18,7 +18,7 @@ export default {
   },
   paint: SHOPHOUSE, roofs: HOUSE_ROOFS, offices: OFFICE,
   signs: [['KOPI', '#8a3d1f', '#fff4d6'], ['鸡饭', '#fff4e0', '#d02a1e'], ['LAKSA', '#f28a1e', '#fff'], ['咖啡', '#176b5b', '#fff'], ['SATAY', '#d02a1e', '#ffe27a'], ['MERGE', '#1b6fd0', '#fff'], ['COMMIT', '#23875a', '#fff'], ['PUSH', '#ffd21f', '#8a1c1c']],
-  line: { body: '#f2f4f5', stripe: '#d42e2a' },
+  line: { body: '#f2f4f5', stripe: '#d42e2a', sky: 'deck' },
   density: 11575,                                          // people per km2, sets how crowded the pavements are
   street: { left: true, blocks: { car: 2, taxi: 1, tallbus: 0.7, bicycle: 0.5 }, ring: { car: 6, taxi: 3, tallbus: 4 }, people: { person: 14, parasol: 1 }, paint: { taxi: ['#2f66c8', '#f4c430', '#f4f4f0'], tallbus: ['#8fc43f', '#c8372d'], parasol: ['#f4f4f0', '#e85a8a', '#2fa7a0'] } },
 
@@ -109,6 +109,7 @@ export default {
     side(k, x, y, a, b) { for (let q = 0; q < 5; q++) { const Z = a + ((b - a) * (q + 0.5)) / 5; k.box(x, y, Z, 0.13, 0.08, 0.36, '#dfe6e4'); k.box(x, y + 0.08, Z, 0.13, 0.08, 0.34, '#4d9a4b'); for (const t of [-0.1, 0.02, 0.12]) k.box(x + t * 0.2, y + 0.15, Z + t, 0.06, 0.05, 0.06, k.pick(['#d9479a', '#e87ab8', '#ffffff'])); } },
     quay: [(k, x, y, z) => { palm(k, x - 0.25, y, z, 1.4); palm(k, x + 0.3, y, z, 1.2); }, (k, x, y, z) => { k.bench(x - 0.2, y, z); k.flowers(x + 0.35, y, z, 0.4, 0.3); }, (k, x, y, z) => pavilion(k, x, y, z, 0.6, 0.5, 0.5, '#dfe6e4', '#8fa0a6')],
   },
+  terrain: [['hill', -3, -4, 12, 4], ['hill', 12, 5, 9, 3]],
   block: { size: [-36, 55.5, -33, 34], land: ['left'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Rain tree', null, 'A travellers\' palm|One flat fan of long leaves'],

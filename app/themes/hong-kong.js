@@ -242,6 +242,7 @@ export default {
     side(k, x, y, a, b, m) { k.box(x, y + 0.19, (a + b) / 2, 0.018, 0.018, b - a, '#8fa8a4'); k.box(x, y + 0.1, (a + b) / 2, 0.014, 0.014, b - a, '#8fa8a4'); for (let z = a; z < b + 0.1; z += 0.5) k.box(x, y, z, 0.018, 0.2, 0.018, '#8fa8a4'); for (const t of [0.3, 0.72]) { const z = a + (b - a) * t; k.box(x, y, z, 0.035, 1.55, 0.035, '#7d8a90'); neon(k, x, y + 0.72, z, 0.8, undefined, (m + (t > 0.5 ? 3 : 0)) % 8); } },
     quay: [(k, x, y, z) => { k.bench(x - 0.25, y, z); k.flowers(x + 0.3, y, z, 0.4, 0.3); }, (k, x, y, z) => { parasol(k, x - 0.2, y, z, WHITE); parasol(k, x + 0.25, y, z, '#4f9fc0'); }, (k, x, y, z) => pavilion(k, x, y, z, 0.6, 0.5, 0.55, '#4a7f86', '#dfe6e4')],
   },
+  terrain: [['hill', -10, -4, 10, 4], ['hill', 13, -4, 10, 5]],
   block: { size: [-37, 60, -38, 36] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Orchid tree', 'A banyan that grows on an old stone wall|Its roots over the stones'],

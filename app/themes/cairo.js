@@ -271,6 +271,7 @@ export default {
     skip: [-17],
     quay: [(k, x, y, z) => { for (const s of [-0.3, 0.3]) k.bench(x + s, y, z + 0.1); blooms(k, x, y, z - 0.2, 1, 0.2, ROSE); }, (k, x, y, z) => { for (const s of PM) parts.parasol(k, x + s * 0.36, y, z, s > 0 ? '#2f7fb0' : '#c8453a'); }, (k, x, y, z) => stall(k, x, y, z, '#3a9a7a', undefined, 0.5, ['#f0c23c', '#e0a83a', '#d8574a'])],
   },
+  terrain: [['waves', 2], ['hill', 12, -6, 11, 4.5]],
   block: { size: [-66, 43, -24, 36], land: ['back', 'right'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Royal poinciana', 'A stone seat under a fig', 'Three date palms and Arabian jasmine'],

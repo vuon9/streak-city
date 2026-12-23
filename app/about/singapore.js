@@ -19,6 +19,6 @@ export default {
     title: 'More commits, more gardens', lead: 'A quiet day is a rain tree or a pair of old shophouses. Then come the housing blocks where most people really live, and towers with trees on every other floor.',
     models: { house: 'Two shophouses with a shaded walkway.', shop: 'Open below, long corridors, one bold colour.', office: 'Glass with planted gaps.', round: 'Curved terraces full of plants.', twin: 'Tall flats, joined by two garden bridges.', cocoon: 'A red net for climbing plants.', sky: 'Fins that open around a hanging garden.' },
   },
-  moves: [['On the streets', 'Cars and taxis on the left side, and tall buses with two decks.'], ['On the water', 'Big ships lie at anchor between low green islands.'], ['Around the city', 'A metro train with a red stripe goes around the twelve months.'], ['After dark', 'The Supertrees and the steel of the bridge glow, and so do the windows of the three towers.']],
+  moves: [['On the streets', 'Cars and taxis on the left side, and tall buses with two decks.'], ['On the water', 'Big ships lie at anchor between low green islands.'], ['Around the city', 'A metro train with a red stripe goes around the twelve months on a track above the street.'], ['After dark', 'The Supertrees and the steel of the bridge glow, and so do the windows of the three towers.']],
   year: ['Monsoon rain', 'Lunar New Year red', 'Trumpet trees', 'New leaves', 'Yellow flame trees', 'Orchids', 'The sea', 'National Day red', 'Mooncakes', 'Lanterns', 'Deep monsoon', 'Evergreen'],
 };

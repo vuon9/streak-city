@@ -194,6 +194,7 @@ export default {
     lamp(k, x, y, z) { k.box(x, y, z, 0.08, 0.14, 0.08, '#6f8a84'); k.box(x, y, z, 0.035, 0.82, 0.035, '#6f8a84'); k.box(x, y + 0.76, z, 0.22, 0.025, 0.025, '#6f8a84'); for (const s of [-1, 1]) { lit(k, x + s * 0.1, y + 0.78, z, 0.075, 0.12, 0.075, '#fff0cf'); k.box(x + s * 0.1, y + 0.9, z, 0.09, 0.02, 0.09, '#6f8a84'); } },
     tree(k, x, y, z, s = 1) { const r = k.rnd(); if (r < 0.4) fanPalm(k, x, y, z, (1.9 + k.rnd() * 0.7) * s, r * 11); else if (r < 0.65) k.quietTree(x, y, z, 0.8 * s); else tree(k, x, y, z, 0.18 * s, 0.85 * s, 'round', '#6a8f4a', undefined, 0.4); },
   },
+  terrain: [['slope', 6.5]],
   block: { size: [-60, 46, -30, 31], land: [] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Jacaranda', null, null, 'Orange trees'],

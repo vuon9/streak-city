@@ -261,7 +261,7 @@ const shenzhen = {
   paint: TILES, roofs: SLATE,
   // digital, coconut chicken, commit, milk tea, merge, lychee, push, book city
   signs: [['数码', '#1f6fd0', '#fff'], ['椰子鸡', '#f2f6f4', '#1f8a6c'], ['提交', '#16a0b4', '#fff'], ['奶茶', '#f0d9c0', '#6a4636'], ['合并', '#6a55c8', '#fff'], ['荔枝', '#c8384e', '#fff'], ['推送', '#12305c', '#7fe6f4'], ['书城', '#2f8f6a', '#fff']],
-  line: { body: '#eef3f5', stripe: '#1fa3dc' },             // line 3, sky blue, which runs above the streets for much of its way
+  line: { body: '#eef3f5', stripe: '#1fa3dc', sky: 'deck' },             // line 3, sky blue, which runs above the streets for much of its way
   density: 8800,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2.5, taxi: 1.8, bus: 0.8, scooter: 4, bicycle: 2.5 }, ring: { car: 7, taxi: 4, bus: 4, van: 1 }, people: { person: 13, parasol: 2 }, paint: { taxi: ['#2f86e0', '#3a90e4'], bus: ['#2fb4c8', '#38bccc', '#4fb86a', '#f08c3c'], scooter: ['#f2c52c', '#2f8fe8', '#3a4650', '#e9edf0'], bicycle: BIKES } },
 
@@ -282,6 +282,7 @@ const shenzhen = {
     side(k, x, y, a, b) { times(4, (q) => { const Z = a + ((b - a) * (q + 0.5)) / 4; k.box(x, y, Z, 0.11, 0.12, 0.42, LEAF[q % 3]); if (q % 2) k.box(x, y + 0.12, Z, 0.1, 0.05, 0.36, PINK); }); times(3, (q) => { const Z = a + (b - a) * 0.49 + q * 0.09; k.box(x, y, Z, 0.17, 0.08, 0.012, '#3a4248'); k.box(x, y + 0.08, Z, 0.13, 0.035, 0.02, BIKES[q]); }); },
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); bougain(k, x + 0.35, y, z, 0.6); }, (k, x, y, z) => { times(4, (q) => bike(k, x - 0.36 + q * 0.2, y, z + (q % 2) * 0.12, BIKES[q % 3])); }, (k, x, y, z) => { palm(k, x - 0.3, y, z, 1.35); palm(k, x + 0.25, y, z + 0.1, 1.1); hedge(k, x, y, z - 0.25, 0.8, 0.12); }],
   },
+  terrain: [['waves', 1], ['hill', 6, -6, 11, 3.5]],
   block: { size: [-36.5, 57, -36, 35.5], land: ['left', 'right', 'back'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Bougainvillea'],

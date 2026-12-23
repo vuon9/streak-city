@@ -76,7 +76,7 @@ const saoPaulo = {
   offices: ['#eceae2', '#dfe4e4', '#e9e0cf', '#d5dcdf', '#f4f4f0'],
   // bread, coffee, street market, commit, açaí, merge, books, push
   signs: [['PÃO', '#f6c829', '#5a2a16'], ['CAFÉ', '#5a3422', '#ffe9c0'], ['FEIRA', '#2fa866', '#fff'], ['COMMIT', '#1d4f8f', '#fff'], ['AÇAÍ', '#5b2a7f', '#fff'], ['MERGE', '#e5397f', '#fff'], ['LIVROS', '#f4f5f2', '#1d4f8f'], ['PUSH', '#12868c', '#fff']],
-  line: { body: '#eef1f2', stripe: '#f2b91d' }, // the metro, Linha 4
+  line: { body: '#eef1f2', stripe: '#8f9aa1', sky: 'beam' }, // the monorail, Linha 15 Prata, white and silver
   density: 7530, // people per km2
   street: { blocks: { car: 3, taxi: 0.8, bus: 0.6, scooter: 3, bicycle: 1 }, ring: { car: 8, taxi: 2, bus: 6, scooter: 4, van: 2 }, people: { person: 15, parasol: 1 }, paint: { taxi: ['#f7f8f8'], bus: ['#2f9a55', '#2a5fb0', '#f0bf2c', '#d2352c', '#1f6b4a', '#58b4dc', '#8a2f45', '#ee7f2c'], bicycle: ['#f07a2a', '#2fa866', '#3f86c4'] } },   // buses have the colour of their part of the city
   roads: [{ w: 1.3, path: [[21, 0.3], [36, 0.3], [43, 0.3], [49.5, 0.4], [50, -1.6, -0.92]] }, { w: 1.3, path: [[45, -1.6, -0.92], [45, 0.6]] }, { w: 1.2, path: [[40.1, -23.2, -0.92], [37.6, -25.8], [36, -28.5], [35.8, -33.1]] }, { w: 1.2, path: [[55, -23.2, -0.71], [56, -26], [56.2, -33.1]] }],
@@ -246,6 +246,7 @@ const saoPaulo = {
     side(k, x, y, a, b) { const n = 3, l = b - a, Z = (q) => a + (l * q) / n; for (let q = 0; q <= n; q++) { k.box(x, y, Z(q), 0.045, 1.35, 0.045, '#aeb2ae'); for (const t of [1.08, 1.28]) k.box(x, y + t, Z(q), 0.03, 0.03, 0.26, '#8b8f8c'); if (q === 1) k.box(x + 0.05, y + 0.95, Z(q), 0.09, 0.15, 0.09, '#9aa3a6'); } for (let q = 0; q < n; q++) for (const t of [1.31, 1.11, 0.92]) { const m = [x, y + t - 0.07, (Z(q) + Z(q + 1)) / 2]; k.beam([x, y + t, Z(q)], m, 0.012, IRON); k.beam(m, [x, y + t, Z(q + 1)], 0.012, IRON); } rep(24, (q) => { const z = a + ((q + 0.5) * l) / 24; k.box(x + (q % 2 ? 0.05 : -0.05), y, z, 0.1, 0.012, l / 24, q % 4 < 2 ? '#454b50' : WHITE); }); },
     quay: [(k, x, y, z) => { palm(k, x - 0.3, y, z, 1.15); k.bench(x + 0.2, y, z); }, (k, x, y, z) => blooms(k, x, y, z, 0.9, 0.34, LILAC, 12)],
   },
+  terrain: [['ridge', [-6, 1], [14, -4], 11, 6.5]],
   block: { size: [-37, 62, -32, 37] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Yellow ipê'],
@@ -385,7 +386,7 @@ const saoPaulo = {
       let s = ''; for (const e of PM) rep(12, (q) => { s += `M${e * (8 + q * 1.1)}-${122 + q * 3}L${e * (22 + q * 7.5)}-${(e > 0 ? 34 : 22) - q * 0.8}`; }); const ponte = pen(c.cable, 1, s) + pen(c.steel, 8, 'M-40 0 20-158M40 0-20-158') + pen(c.pale, 5, 'M-112-12Q-60-22 0-24T84-14') + pen(c.pale, 5, 'M-84-16Q-40-34 0-36T112-22') + `<circle class="b" cx="-20" cy="-161" r="1.500" fill="#ff4a3d"/><circle class="b" cx="20" cy="-161" r="1.500" fill="#ff4a3d"/>`;
       return g(136, G - 98, masp) + g(302, G, tower) + g(391, G, se) + g(566, G, italia) + g(506, G, copan) + g(724, G, ponte);
     },
-    line: { body: '#eef1f2', stripe: '#f2b91d', glass: '#26333f' },
+    line: { body: '#eef1f2', stripe: '#8f9aa1', glass: '#26333f' },
   },
 };
 export default saoPaulo;

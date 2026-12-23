@@ -63,7 +63,7 @@ const theme = {
   paint: ['#f3e8d2', '#eadcc0', '#f7efe0', '#e6d3b3', '#efe0cc', '#dfd2bb', '#f1dcc6'], roofs: ZINC,
   offices: ['#f3e8d2', '#eadcc0', '#e6d3b3', '#f7efe0'],
   signs: [['CAFÉ', '#1f6b52', '#fff4dc'], ['PAIN', '#f3c64a', '#4a2a18'], ['COMMIT', '#b3262e', '#fff4dc'], ['LIVRES', '#24477f', '#fff4dc'], ['MERGE', '#fff4dc', '#b3262e'], ['FLEURS', '#d65a86', '#fff'], ['PUSH', '#2b2f3a', '#f3c64a'], ['TABAC', '#c23b22', '#fff']],
-  line: { body: '#f4f3ec', stripe: '#3aa991' },             // white and jade metro
+  line: { body: '#f4f3ec', stripe: '#3aa991', sky: 'deck' },             // white and jade metro
   density: 20755,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2, taxi: 0.6, van: 0.4, bus: 0.4, bicycle: 4 }, ring: { car: 7, taxi: 2, bus: 4 }, people: { person: 15 }, paint: { taxi: ['#23262b', '#b9c0c6'], bus: ['#9fd8c4', '#f4f4f0'] } },
   roads: [{ w: 1.5, path: [[-27.7, 18.4], [-26.4, 15.2], [-21, 12.6]] }, { w: 1.5, path: [[2, 18.3], [2, 14]] }, { w: 1.5, path: [[32, 15.6], [27, 15.7], [21, 12.4]] }, { w: 1.5, path: [[-29, 30], [-29.4, 34.1]] }, { w: 1.5, path: [[49, 25.2], [51.1, 29]] }],
@@ -125,6 +125,7 @@ const theme = {
     },
   },
 
+  terrain: [['hill', 8, -6, 12, 6], ['hill', -9, 6, 10, 3.5]],
   block: { size: [-40, 51, -24, 34] },
   more: {
   house: [

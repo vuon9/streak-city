@@ -1,5 +1,5 @@
 // Lists the streets and bridges that end nowhere: npm run roads -- <city>. Every street must join the streets around the 12 months, or run off the edge of the block at both ends; and no end may just stop.
-// It looks at what is drawn, from above: every surface in the grey of a street, in squares of a quarter unit.
+// It looks at what is drawn, from above: every surface in the grey of a street, in squares of a quarter unit. Heights count from the ground, so a street may climb a hill.
 const open = require('./browser.cjs');
 function find() {
   const { scene, edges: [l, r, b, f], roads, ends, THREE } = cityReady, S = 0.25, W = Math.ceil((r - l) / S), H = Math.ceil((f - b) / S), high = new Float32Array(W * H).fill(-9), v = [0, 1, 2].map(() => new THREE.Vector3()), c = new THREE.Color(), hsl = {}, n = new THREE.Vector3(), e = new THREE.Vector3(); scene.updateMatrixWorld(true);
@@ -7,7 +7,7 @@ function find() {
   scene.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position || o.parent?.userData.soft || o.material.map || Array.isArray(o.material)) return; const { position: p, color: q } = o.geometry.attributes, ix = o.geometry.index; if (!q && !grey(c.copy(o.material.color))) return;
     for (let i = 0, m = ix ? ix.count : p.count; i < m; i += 3) {
-      const at = (k) => (ix ? ix.getX(i + k) : i + k); if (q && !grey(c.fromBufferAttribute(q, at(0)))) continue; v.forEach((u, k) => u.fromBufferAttribute(p, at(k)).applyMatrix4(o.matrixWorld)); n.subVectors(v[1], v[0]).cross(e.subVectors(v[2], v[0])); if (Math.abs(n.y) < 0.87 * n.length() || !n.y) continue;
+      const at = (k) => (ix ? ix.getX(i + k) : i + k); if (q && !grey(c.fromBufferAttribute(q, at(0)))) continue; v.forEach((u, k) => { u.fromBufferAttribute(p, at(k)).applyMatrix4(o.matrixWorld); u.y -= cityReady.ground(u.x, u.z); }); n.subVectors(v[1], v[0]).cross(e.subVectors(v[2], v[0])); if (Math.abs(n.y) < 0.87 * n.length() || !n.y) continue;
       const [A, B, C] = v, X = [A.x, B.x, C.x], Z = [A.z, B.z, C.z], d = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z);
       for (let j = Math.max(0, Math.floor((Math.min(...Z) - b) / S)); j <= Math.min(H - 1, (Math.max(...Z) - b) / S); j++) for (let k = Math.max(0, Math.floor((Math.min(...X) - l) / S)); k <= Math.min(W - 1, (Math.max(...X) - l) / S); k++) { const x = l + (k + 0.5) * S, z = b + (j + 0.5) * S, s = ((B.z - C.z) * (x - C.x) + (C.x - B.x) * (z - C.z)) / d, t = ((C.z - A.z) * (x - C.x) + (A.x - C.x) * (z - C.z)) / d; if (s < -0.01 || t < -0.01 || s + t > 1.01) continue; const y = s * A.y + t * B.y + (1 - s - t) * C.y; if (y < 6 && y > -1.19 && !(Math.abs(x) < 24.5 && Math.abs(z) < 17.4 && y > 1)) high[j * W + k] = Math.max(high[j * W + k], y); }
     }

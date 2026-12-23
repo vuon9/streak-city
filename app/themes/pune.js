@@ -74,11 +74,12 @@ export default {
   paint: LIME, roofs: [TILE, '#9c5140', '#8a9296'], offices: SOCIETY,
   // tea, misal, books, commit, merge, push, coffee, flowers, cut into syllables
   signs: [[['च', 'हा'], '#7a4428', '#ffe9c0'], [['मि', 'स', 'ळ'], '#c8372f', '#fff1c4'], [['पु', 'स्त', 'के'], '#f4efe2', '#245a86'], [['क', 'मि', 'ट'], '#1f7f8c', SNOW], [['म', 'र्ज'], '#5c4a9c', SNOW], [['पु', 'श'], '#f1c02f', '#4a2a1a'], [['कॉ', 'फी'], '#2f6d4c', '#fdf0cf'], [['फु', 'ले'], '#d0528c', SNOW]],
-  line: { body: '#e2e8ea', stripe: '#14a0b0' },   // the Aqua Line of the metro
+  line: { body: '#e2e8ea', stripe: '#14a0b0', sky: 'deck' },   // the Aqua Line of the metro
   density: 9400,   // people per km2
   street: { left: true, blocks: { car: 1.4, taxi: 0.2, bus: 0.4, tuktuk: 2, scooter: 8, bicycle: 0.7 }, ring: { car: 6, bus: 3, tuktuk: 5, taxi: 1 }, people: { person: 14, parasol: 1 }, paint: { tuktuk: ['#efbb22', '#f3c638', '#2c3238'], taxi: ['#f6f6f2', '#dfe4e7'], bus: ['#c93a3c', '#2f9fb5', '#4a9a5a'], car: ['#f4f4f0', '#b9c0c6', '#2d3440', '#8a2f35', '#2f66a8', '#e9e2d0'], scooter: ['#23282e', '#c8372d', '#2f66a8', '#e8eaea', '#2f9a8a', '#d59a35'] } },
   roads: [{ w: 1.7, path: [[25, -1], [21, -1]] }, { w: 1.7, path: [[17, 17.6], [17, 14]] }],
   ends: [[51, 9]],
+  terrain: [['waves', 2], ['hill', 5, -4, 10, 2.5]],
   block: { size: [-37, 62, -37, 37.5], land: ['left', 'back'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Buch tree', null, 'A peepul on its square platform of stone|The par'],

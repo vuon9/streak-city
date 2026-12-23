@@ -222,6 +222,7 @@ export default {
       (k, x, y, z) => { k.box(x, y, z, 0.34, 0.14, 0.34, WOOD); birch(k, x, y + 0.12, z, 1.05); chair(k, x - 0.42, y, z + 0.12, BLUE, 1.3); chair(k, x + 0.42, y, z + 0.12, GOLD, 1.3); },
     ],
   },
+  terrain: [['slope', 4]],
   block: { size: [-42, 60, -26, 41], land: ['left', 'back'] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Red maple', null, 'A red oak and a white spruce'],

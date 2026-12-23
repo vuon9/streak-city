@@ -42,7 +42,7 @@ export default {
   paint: TILE, roofs: TIN, offices: ['#dde5e8', '#bfcdd4', '#c5cfca', '#cadbe2', '#eaf0ee'],
   // bubble tea, beef noodles, soup dumplings, night market, tofu pudding, push, merge, braised snacks
   signs: [['珍珠奶茶', '#8a4b2a', '#ffeccb'], ['牛肉麵', '#ffd21f', '#c4161c'], ['小籠包', '#fff4e0', '#c4161c'], ['夜市', '#d8352f', '#ffe27a'], ['豆花', '#e0509a', '#fff'], ['推送', '#1b6fd0', '#fff'], ['合併', '#12805f', '#fff'], ['滷味', '#2b2f6b', '#ffd21f']],
-  line: { body: '#f1f3f4', stripe: '#0b6fb8' },
+  line: { body: '#f1f3f4', stripe: '#0b6fb8', sky: 'deck' },
   density: 9048,                                          // people per km2, sets how crowded the pavements are
   street: { blocks: { car: 2, taxi: 1.2, bus: 0.4, scooter: 6, bicycle: 1 }, ring: { car: 6, taxi: 4, bus: 3, scooter: 2 }, people: { person: 15, parasol: 1.5 }, paint: { taxi: ['#f7c21f'], bus: ['#3f8fd0', '#f2f2ee', '#58b06a'], scooter: ['#f2f2ee', '#2d3440', '#4fb3a5', '#d9483b', '#8fc0dd'], bicycle: ['#f7b51f'], parasol: ['#e85a8a', '#4f7fd6', '#f4f4f0'] } },
   roads: [{ w: 1.3, path: [[27.2, 15.6], [25.6, 13.5], [21, 12.4]], paint: '#e8d9bf' }, { w: 1.1, path: [[43, 24.4], [45.5, 26.5], [49, 27], [50.5, 28.5]], paint: '#e8d9bf' }],
@@ -208,6 +208,7 @@ export default {
     tree(k, x, y, z, s = 1) { tree(k, x, y, z, 0.2 * s, (0.95 + k.rnd() * 0.15) * s, 'round', k.pick(PLANTS), undefined, 0.42); k.box(x, y, z, 0.18, 0.07, 0.16, k.pick(['#e58ab0', '#f6c9da', '#5f9f52'])); },
     quay: [(k, x, y, z) => { k.bench(x - 0.2, y, z); k.quietTree(x + 0.35, y, z, 0.6); }, (k, x, y, z) => palm(k, x, y, z, 1.6), (k, x, y, z) => pavilion(k, x, y, z, 0.5, 0.44, 0.5, '#3f8f6b', RED)],
   },
+  terrain: [['hill', 10, -7, 12, 6.5], ['hill', -10, -7, 10, 4]],
   block: { size: [-53, 56, -46, 34.5] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Azalea', null, null, 'A camphor tree'],

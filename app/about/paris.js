@@ -17,6 +17,6 @@ export default {
     title: 'More commits, more floors', lead: 'A quiet day is a chestnut tree in blossom or a town house under a grey roof. Then come the corner cafés and the big stone houses of the boulevards. The towers follow real ones from the edge of the city.',
     models: { house: 'Pale stone under a grey roof.', shop: 'A shop at the street, flats above.', office: 'A big corner house with a round turret.', round: 'Round towers with clouds in mosaic.', twin: 'One tall, one short, and they tilt apart.', cocoon: 'A hall of iron and glass.', sky: 'Three glass wings with slanted tops.' },
   },
-  moves: [['On the streets', 'Bicycles in front, then cars, taxis, vans and green buses.'], ['On the river', 'Boats go up and down the Seine, under the stone bridges.'], ['Around the city', 'A metro train with a green stripe goes around the twelve months.'], ['After dark', 'The Eiffel Tower and the arch shine in gold over the dark roofs.']],
+  moves: [['On the streets', 'Bicycles in front, then cars, taxis, vans and green buses.'], ['On the river', 'Boats go up and down the Seine, under the stone bridges.'], ['Around the city', 'A metro train with a green stripe goes around the twelve months on a track above the street.'], ['After dark', 'The Eiffel Tower and the arch shine in gold over the dark roofs.']],
   year: ['Frost', 'Violets', 'Daffodils', 'Blossom', 'Chestnut leaves', 'Roses', 'Bastille Day', 'Wheat', 'Grapes', 'Autumn leaves', 'Mist', 'Fir trees'],
 };

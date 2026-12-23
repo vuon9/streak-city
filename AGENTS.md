@@ -16,6 +16,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | `app/city.js` | The 3D city, the camera and the drawing kit that every city uses |
 | `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles |
 | `app/layers.js` | Lifts the smaller of two surfaces in the same place by a hair, so they do not flicker. `tools/flicker.cjs` checks it |
+| `app/land.js` | Hills: lifts the finished flat city onto the ground that `terrain` in a theme describes |
 | `app/life.js` | Lamps, street trees, the quay, light on the road at night, and birds |
 | `app/roads.js` | The streets outside the months, which tie every bridge to the city. A theme sets them in `roads` |
 | `app/about/` | The page about one city, `about/#hue`, behind the "i" beside the title. `index.html` is shared, `<id>.js` has the words and where each picture is taken from; a city gets the "i" with `about: true` in `themes/index.js`. Every city has one: when you change a landmark or a pin, change its text and picture too |

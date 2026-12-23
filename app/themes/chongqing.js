@@ -63,7 +63,7 @@ const chongqing = {
   paint: FLAT, roofs: TILE,
   // noodles, hotpot, commit, teahouse, merge, mountain city, push, cold jelly
   signs: [['小面', '#c8372a', '#ffe9a8'], ['火锅', '#8f1f2a', '#ffd76a'], ['提交', '#1f5fae', '#fff'], ['茶馆', '#2c5a4a', '#f0e2b0'], ['合并', '#5b4a9c', '#fff'], ['山城', '#f1f3ee', '#1f5f7a'], ['推送', '#0f8fa8', '#fff'], ['凉粉', '#f2c53a', '#5a2a20']],
-  line: { body: '#f2f5f4', stripe: '#2f7fd0' },             // the monorail, white and blue like line 3
+  line: { body: '#f2f5f4', stripe: '#2f7fd0', sky: 'beam' },             // the monorail, white and blue like line 3
   density: 27395,                                         // people per km2 in Yuzhong, the old centre between the rivers
   street: { blocks: { car: 3, taxi: 3, bus: 1, scooter: 1.5 }, ring: { car: 6, taxi: 5, bus: 4 }, people: { person: 15, parasol: 4 }, paint: { taxi: ['#f2c21f', '#f4c92f', '#eebb1c'], bus: ['#e2783a', '#3f8fc0', '#eef2f2'], scooter: ['#3f8fc0', '#eef2f2', '#d2503f', '#4a5a66'] } },
 
@@ -223,6 +223,7 @@ const chongqing = {
     side(k, x, y, a, b, m) { if (m % 3 === 1) return; const n = 2, at = (q) => a + ((b - a) * q) / n; for (let q = 0; q <= n; q++) { k.box(x, y, at(q), 0.05, 1.45, 0.05, '#a5a8a2'); k.box(x, y + 1.28, at(q), 0.2, 0.04, 0.04, '#a5a8a2'); } for (let q = 0; q < n; q++) for (const [d, h] of [[-0.07, 1.32], [0.07, 1.32], [0, 1.2]]) { const c = (at(q) + at(q + 1)) / 2; k.beam([x + d, y + h, at(q)], [x + d, y + h - 0.13, c], 0.016, '#434b52'); k.beam([x + d, y + h - 0.13, c], [x + d, y + h, at(q + 1)], 0.016, '#434b52'); } },
     quay: [(k, x, y, z) => { parasol(k, x, y, z, '#3f8fa8', undefined, 0.24); stools(k, x + 0.36, y, z, undefined, '#b08a5a', '#8a6a48'); stools(k, x - 0.36, y, z + 0.05, undefined, '#b08a5a', '#8a6a48'); }, (k, x, y, z) => { k.bench(x, y, z); camellia(k, x + 0.45, y, z, undefined, 0.85); }, (k, x, y, z) => { hedge(k, x, y, z, 1, 0.22); for (const a of [-0.3, 0.3]) camellia(k, x + a, y, z, undefined, 0.8); }],
   },
+  terrain: [['steps', 5, 'right']],
   block: { size: [-55, 47, -41, 34], land: ['right'] },    // seen from the north, over the Jialing
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Camellia', 'A huangjue that grows out of an old wall'],

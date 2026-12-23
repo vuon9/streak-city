@@ -92,7 +92,7 @@ export default {
   },
   paint: CRAFT.map((c) => c[0]), roofs: [SLATE, '#6d7a80', '#565d60'], offices: ['#dfe3e2', '#c3ced3', '#b9836a'],
   signs: [['COMMIT', TEAL, '#fff'], ['COFFEE', '#2f4a3f', '#f7f1df'], ['MERGE', '#24517a', '#fff'], ['BOOKS', '#e9b843', '#26364a'], ['PUSH', '#6a4f9a', '#fff'], ['OYSTER', '#eef2f2', '#2f5f7a'], ['VINYL', '#26313a', '#7fe0d0'], ['SALMON', '#f2efe6', RED]],
-  line: { body: '#f2f5f6', stripe: '#1f86a8' },   // the light rail, white with a wave of blue and green
+  line: { body: '#f2f5f6', stripe: '#2f6fb5', sky: 'beam' },   // the monorail of 1962, with the blue of one of its two trains
   density: 3600,  // people per km2
   street: { blocks: { car: 2.5, bus: 0.6, taxi: 0.3, bicycle: 1.3, van: 0.4 }, ring: { car: 9, bus: 3, taxi: 1 }, people: { person: 12 }, paint: { bus: ['#2f8f83', '#e9b843', '#6a4f9a', '#c23b34'], taxi: ['#f2c12e', '#f2c12e', '#3f8f5b'], car: ['#f4f4f0', '#2d3844', '#aeb9bf', '#4f7488', '#2f5f7f', '#7f949a', '#46705f'] } },
   roads: [{ w: 1.3, path: [[-32.4, -13, 0.47], [-21, -13]] }, { w: 1.3, path: [[-45.6, -13, 0.47], [-49.5, -13.5], [-54.1, -14]] }],
@@ -230,6 +230,7 @@ export default {
       (k, x, y, z) => { for (const s of PM) { k.beam([x + s * 0.34, y, z - 0.12], [x + s * 0.34, y + 0.62, z], 0.035, CEDAR); k.beam([x + s * 0.34, y, z + 0.14], [x + s * 0.34, y + 0.62, z], 0.035, CEDAR); k.box(x + s * 0.2, y + 0.15, z, 0.01, 0.46, 0.01, DARK); } k.box(x, y + 0.6, z, 0.74, 0.04, 0.05, CEDAR); k.box(x, y + 0.13, z, 0.46, 0.025, 0.14, '#c8925f'); },   // a swing seat
     ],
   },
+  terrain: [['hill', 7, -5, 12, 7], ['hill', -10, -6, 10, 5]],
   block: { size: [-54, 52, -23, 35], land: [] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Rhododendron', null, 'Douglas firs|Ferns, a fallen log'],
@@ -381,6 +382,6 @@ export default {
       const wood = [[6, 30], [16, 40], [196, 28], [306, 26], [580, 30], [588, 40], [680, 32], [806, 28], [820, 40], [832, 32]].map(([x, h]) => p('tree', `M${x} ${-h}l${h * 0.2} ${h * 0.42}h-3l${h * 0.13} ${h * 0.4}h-5V0h-4v${-h * 0.18}h-5l${h * 0.13} ${-h * 0.4}h-3z`)).join('');
       return put(94, 1.28, market) + put(256, 1.3, wheel) + put(346, 1.45, library) + put(424, 1.05, smith) + put(474, 1.05, colum) + put(540, 0.98, needle) + put(620, 1.7, pop) + put(745, 1.3, bridge) + put(0, 1, wood);
     },
-    line: { body: '#f2f5f6', stripe: '#1f86a8', glass: '#26333f' },
+    line: { body: '#f2f5f6', stripe: '#2f6fb5', glass: '#26333f' },
   },
 };

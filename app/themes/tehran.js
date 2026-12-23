@@ -258,6 +258,7 @@ export default {
     side(k, x, y, a, b) { const c = (a + b) / 2, l = b - a; for (const s of PM) k.box(x + s * 0.05, y - 0.02, c, 0.03, 0.045, l, '#c3c8c2'); k.pool([x - 0.036, y + 0.008, b], [x + 0.036, y + 0.008, b], [x + 0.036, y + 0.008, a], [x - 0.036, y + 0.008, a], '#ffffff'); },
     quay: [(k, x, y, z) => { blooms(k, x, y, z - 0.12, 1.1, 0.3, ROSE, 16); k.bench(x, y, z + 0.25); }, (k, x, y, z) => { water(k, x, y, z, 0.9, 0.24, TURQ); for (const s of [-0.58, 0.58]) cypress(k, x + s, y, z, 0.7); }],
   },
+  terrain: [['slope', 7.5]],
   block: { size: [-37, 62, -32, 37] },
   tells: {     // what each model and its other versions are, for the person who walks past
     tree: ['Judas tree', 'An old plane tree with a round bench', 'Pomegranates'],

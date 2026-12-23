@@ -19,6 +19,6 @@ export default {
     title: 'More commits, more floors', lead: 'A quiet day is an azalea bush or a tiled house with a tin room on its roof. Then come the arcade streets full of signs, flats with an open crown on top, and towers with trees on every floor.',
     models: { house: 'Tiles, window cages and a tin room on top.', shop: 'Signs stick out over a covered walk.', office: 'Balconies and an open frame as a crown.', round: 'Rose stone with a pyramid on top.', twin: 'Green mirror glass in a white grid.', cocoon: 'Every floor turns a little, with trees.', sky: 'Two glass halves, like folded hands.' },
   },
-  moves: [['On the streets', 'Scooters, cars and taxis, and people with parasols against the sun.'], ['Over the roofs', 'The cabins of the cable car.'], ['Around the city', 'A metro train with a blue stripe goes around the twelve months.'], ['After dark', 'Red lanterns light the temple, and the signs shine over the covered walks.']],
+  moves: [['On the streets', 'Scooters, cars and taxis, and people with parasols against the sun.'], ['Over the roofs', 'The cabins of the cable car.'], ['Around the city', 'A metro train with a blue stripe goes around the twelve months on a track above the street.'], ['After dark', 'Red lanterns light the temple, and the signs shine over the covered walks.']],
   year: ['Mountain cherry', 'Lantern festival', 'Azaleas', 'Calla lilies', 'Hydrangea', 'Dragon boats', 'Mango ice', 'Night market', 'Moon festival', 'Silvergrass', 'Mountain tea', 'New Year fireworks'],
 };

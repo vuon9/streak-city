@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { hide } from './secrets.js';
 import { ahead } from './sights.js';
 import { picture } from './pictures.js';
-const EYES = 0.33, DIP = 0.24, TOP = 34, FLY = 3.2, TAP = 0.3, SWIM = 0.8, STEP = 0.27, WIDE = 0.055, WALK = 1.1, NITRO = { street: 3, sky: 2.5, ride: 1.8 }, FLIGHT = 1.5;   // sizes in city units, where a tower plot is 1.2; STEP: the highest kerb a person climbs; FLIGHT: seconds between sky and street
+const EYES = 0.33, DIP = 0.24, TOP = 34, FLY = 3.2, TAP = 0.3, SWIM = 0.8, WIDE = 0.055, WALK = 1.1, NITRO = { street: 3, sky: 2.5, ride: 1.8 }, FLIGHT = 1.5;   // sizes in city units, where a tower plot is 1.2; FLIGHT: seconds between sky and street
 const WET = 1, LEAVES = 2, still = matchMedia('(prefers-reduced-motion: reduce)').matches, mix = (a, b, k) => a + (b - a) * k, smooth = (k) => k * k * (3 - 2 * k);
 
 /* ---------- what stands where: every face of the city, sorted into squares of 1 by 1, so a look around tests only the faces nearby ---------- */
-function solidCity({ scene, edges: [l, r, b, f] }) {
+function solidCity({ scene, edges: [l, r, b, f], ground }) {
+  const STEP = ground.flat ? 0.27 : 0.6;                   // the highest kerb a person climbs; on a hill also from one house to the next
   const parts = [], v = new THREE.Vector3(), nx = Math.ceil(r - l), nz = Math.ceil(f - b); let size = 0;
   const M = new THREE.Matrix4(), one = [new THREE.Matrix4()]; (function collect(o) {
     if (o.userData.soft || !o.visible) return; const m = [o.material].flat()[0], g = o.geometry, n = g?.index?.count ?? g?.attributes.position?.count;
@@ -42,7 +43,7 @@ function solidCity({ scene, edges: [l, r, b, f] }) {
   }
   const floor = (x, z, y) => { const h = cast(x, y, z, 0, -1, 0, 99); return h && { y: y - h.t, deep: h.wet }; };   // the ground or the water under a point. deep: water, always to swim in: the sea, a lake in a park, a pool on a roof
   const free = (x, y, z, wide = WIDE) => { for (let k = 0; k < 8; k++) if (cast(x, y + STEP + 0.02, z, Math.cos(k * 0.7854), 0, Math.sin(k * 0.7854), wide)) return false; return true; };
-  return { cast, floor, free };
+  return { cast, floor, free, STEP };
 }
 
 /* ---------- the person ---------- */
@@ -70,21 +71,21 @@ function sparks(scene) {
 const made = new WeakMap(), of = (city) => { let m = made.get(city); if (!m) { city.scene.updateMatrixWorld(true); made.set(city, (m = { ...solidCity(city), figure: person(city.scene), dust: sparks(city.scene) })); m.figure.all.visible = false; } return m; };   // made on the first use in each city
 
 /* ---------- where a dropped person lands ---------- */
-function stand(city, x, z, y, reach = 2.4) {                 // the nearest open place around x, z, on ground no higher than y: with room to look around, or else any
+function stand(city, x, z, y, reach = 2.4) {                 // the nearest open place around x, z, no higher than y above the ground there: with room to look around, or else any
   return near(city, x, z, y, reach, 0.4, true) ?? near(city, x, z, y, reach, 0.4) ?? near(city, x, z, y, reach);
 }
 function near(city, x, z, y, reach, wide, open = false) {     // open: with a clear way to walk off, so not a closed courtyard
-  const { cast, floor, free } = of(city);
+  const { cast, floor, free, STEP } = of(city); y += city.ground(x, z);
   for (let q = 0; q <= reach; q += 0.08) for (let k = 0, n = q ? Math.ceil(q * 40) : 1; k < n; k++) {
     const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (6.28319 / n), X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (!city.street.inside(X, Z, 0.3)) continue;
-    const g = floor(X, Z, y); if (g && !(g.deep && wide > WIDE) && free(X, g.y, Z, wide) && !cast(X, g.y + 0.05, Z, 0, 1, 0, 60) && (!open || [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => !cast(X, g.y + STEP + 0.02, Z, Math.sin(k * 0.785), 0, Math.cos(k * 0.785), 2)).length > 1)) return { x: X, y: g.y - (g.deep ? DIP : 0), z: Z, wet: g.deep };
+    const g = floor(X, Z, y); if (g && !(g.deep && wide > WIDE) && free(X, g.y, Z, wide) && !cast(X, g.y + 0.05, Z, 0, 1, 0, 60) && (!open || [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => !cast(X, g.y + STEP + 0.02, Z, Math.sin(k * 0.785), (city.ground(X + Math.sin(k * 0.785) * 2, Z + Math.cos(k * 0.785) * 2) - city.ground(X, Z)) / 2, Math.cos(k * 0.785), 2)).length > 1)) return { x: X, y: g.y - (g.deep ? DIP : 0), z: Z, wet: g.deep };
   }
   return null;
 }
 function landing(city, e) {                                  // the place under the mouse; on a tower: the street or the garden in front of it
   const d = city.street.aimed(e), p = city.cam.position, hit = of(city).cast(p.x, p.y, p.z, d.x, d.y, d.z, 400); if (!hit) return null;
-  const x = p.x + d.x * hit.t, y = p.y + d.y * hit.t, z = p.z + d.z * hit.t, tower = city.sites.find((s) => Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < 0.6 && y > 0.5);
-  return tower ? stand(city, x, tower.z + 0.6, 0.45) : hit.wet ? near(city, x, z, y + 0.2, 1, WIDE) : stand(city, x, z, y + 0.2);
+  const x = p.x + d.x * hit.t, y = p.y + d.y * hit.t, z = p.z + d.z * hit.t, high = y - city.ground(x, z), tower = city.sites.find((s) => Math.abs(x - s.x) < s.w / 2 && Math.abs(z - s.z) < 0.6 && y - s.y > 0.5);
+  return tower ? stand(city, x, tower.z + 0.6, 0.45) : hit.wet ? near(city, x, z, high + 0.2, 1, WIDE) : stand(city, x, z, high + 0.2);
 }
 
 /* ---------- where the secrets are ---------- */
@@ -94,7 +95,7 @@ function scatter(city, start, count) {
   const { floor } = of(city), [l, r, b, f] = city.edges, all = [];
   for (let k = 0; k < count; k++) for (let tries = 0; ; tries++) {
     const want = tries < 5000 ? WHERE[k % 4] : 'street', apart = tries < 5000 ? 5 : 1, x = l + Math.random() * (r - l), z = b + Math.random() * (f - b); if (Math.hypot(x - start.x, z - start.z) < 7 || all.some((s) => Math.hypot(x - s.x, z - s.z) < apart)) continue;
-    const g = floor(x, z, 60), round = [0, 1, 2, 3, 4, 5, 6, 7].map((a) => floor(x + Math.sin(a * 0.785) * 0.3, z + Math.cos(a * 0.785) * 0.3, 60)), is = !g ? '' : g.deep ? 'water' : g.y > 1.2 && g.y < 30 ? 'roof' : g.y > 0.1 && g.y < 0.45 ? 'street' : ''; if (is !== want || round.some((n) => !n || n.deep !== g.deep || Math.abs(n.y - g.y) > 0.25)) continue;
+    const g = floor(x, z, 60), up = g && g.y - city.ground(x, z), round = [0, 1, 2, 3, 4, 5, 6, 7].map((a) => floor(x + Math.sin(a * 0.785) * 0.3, z + Math.cos(a * 0.785) * 0.3, 60)), is = !g ? '' : g.deep ? 'water' : up > 1.2 && up < 30 ? 'roof' : up > 0.1 && up < 0.45 ? 'street' : ''; if (is !== want || round.some((n) => !n || n.deep !== g.deep || Math.abs(n.y - g.y) > 0.25)) continue;
     const p = near(city, x, z, 60, 0, is === 'water' ? WIDE : is === 'roof' ? 0.3 : 0.4, is === 'street'); if (p) { all.push({ ...p, y: g.y, where: is }); break; }
   }
   return all.sort(() => Math.random() - 0.5);                // which story lies where is a surprise too
@@ -107,7 +108,7 @@ const PICTURE = { taxi: 'car', van: 'car', tallbus: 'bus', jeepney: 'bus', cyclo
 let nitro = false;                                           // switched on with the button; Shift does the same while it is held
 const keys = new Set(), stick = { x: 0, y: 0 }, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'rise', KeyC: 'sink', KeyF: 'sink', KeyQ: 'high', KeyZ: 'low' }, THUMB = matchMedia('(pointer: coarse)').matches ? 1.5 : 1;   // THUMB: a short move of the thumb looks up or down as far as a long one with the mouse
 function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
-  const { cast, floor, free, figure, dust } = of(city), { cam, street } = city, P = { ...spot }, from = { p: cam.position.clone(), q: cam.quaternion.clone() }, eye = new THREE.Vector3(), look = new THREE.Vector3(), q = new THREE.Quaternion();
+  const { cast, floor, free, STEP, figure, dust } = of(city), { cam, street } = city, P = { ...spot }, from = { p: cam.position.clone(), q: cam.quaternion.clone() }, eye = new THREE.Vector3(), look = new THREE.Vector3(), q = new THREE.Quaternion();
   let yaw = spot.yaw ?? 0, tilt = spot.tilt ?? 0.26, back = spot.back ?? 1.15, room = back, face = yaw + Math.PI, fall = 0, stride = 0, pace = 0, busy = 0, away = false, k = 0, go = 0, ride = null, by = null, hop = 0, top = EYES, flying = !!spot.flying, climb = 0, prone = 0, lift = 0, wade = false, burn = 0, puff = 0; const last = new THREE.Vector3();   // prone: 0 upright, 1 lying on the air or the water; ride: the vehicle the person is on; by: one close enough to get on
   if (spot.yaw === undefined) {                             // look along the street, as much as possible in the direction the city was seen from
     let best = -1; const was = Math.atan2(cam.position.x - city.pose()[1].x, cam.position.z - city.pose()[1].z);
@@ -180,7 +181,7 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
     },
     board() {                                                // gets on the vehicle close by, or off again
       if (away) return; if (!ride) { if (!by) return; ride = by; hop = 0; fly(false); wade = false; prone = 0; figure.lie(0); figure.shade(0); onRide(ride.kind, true); figure.burn(0, 0); return; }
-      const { a } = ride.at(street.clock), side = [1, -1].flatMap((q) => [0.8, 1.2, 1.6].map((d) => stand(city, P.x + Math.cos(a) * d * q, P.z - Math.sin(a) * d * q, 0.45, 0.3))), g = side.find((g) => g?.y > 0.1) ?? side.find((g) => g) ?? stand(city, P.x, P.z, 0.45, 4) ?? P;   // onto the pavement, if there is one beside the vehicle
+      const { a } = ride.at(street.clock), side = [1, -1].flatMap((q) => [0.8, 1.2, 1.6].map((d) => stand(city, P.x + Math.cos(a) * d * q, P.z - Math.sin(a) * d * q, 0.45, 0.3))), g = side.find((g) => g && g.y - city.ground(g.x, g.z) > 0.1) ?? side.find((g) => g) ?? stand(city, P.x, P.z, 0.45, 4) ?? P;   // onto the pavement, if there is one beside the vehicle
       Object.assign(P, g); ride = by = null; pace = fall = 0; figure.sit(0); figure.all.visible = true; onRide(null, false);
     },
     step(ms) {
@@ -276,5 +277,5 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
   pad.onpointerdown = (e) => { thumb = e.pointerId; pad.setPointerCapture(thumb); push(e); }; pad.onpointermove = (e) => { if (e.pointerId === thumb) push(e); }; pad.onlostpointercapture = () => { thumb = null; clear(); };
   // After a change of city or tower height the person goes on from the same place. In another city they start on the street again, because other buildings stand there.
   const start = (there) => { const p = stand(city(), 0, 13.9, 0.45); if (p) enter({ ...p, there }); else home(); };   // the street along the front, which every city has, with an open view
-  return { start, again(spot, moved) { if (moved) return start(true); const p = stand(city(), spot.x, spot.z, Math.max(0.45, spot.y + 0.2), 8); if (p) enter({ ...spot, ...p, there: true }); else home(); }, home };
+  return { start, again(spot, moved) { if (moved) return start(true); const p = stand(city(), spot.x, spot.z, Math.max(0.45, spot.y - city().ground(spot.x, spot.z) + 0.2), 8); if (p) enter({ ...spot, ...p, there: true }); else home(); }, home };
 }
