@@ -89,7 +89,7 @@ function landing(city, e) {                                  // the place under 
 const BIG = { bus: 0.6, tallbus: 0.6, train: 1.2, boat: 2 };
 const RIDES = { car: ['car', 0.34], taxi: ['taxi', 0.36], bus: ['bus', 0.5], tallbus: ['double-decker bus', 0.76], van: ['van', 0.42], scooter: ['scooter', 0.4, 0.16], bicycle: ['bicycle', 0.4, 0.16], cyclo: ['cyclo', 0.5], rickshaw: ['rickshaw', 0.48], tuktuk: ['tuk-tuk', 0.46], jeepney: ['jeepney', 0.44], tricycle: ['tricycle', 0.46], train: ['train', 0.95], boat: ['boat', 1] };   // name, height, and the seat behind the rider where the person can be seen
 let nitro = false;                                           // switched on with the button; Shift does the same while it is held
-const keys = new Set(), stick = { x: 0, y: 0 }, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'rise', KeyC: 'sink', KeyF: 'sink' };
+const keys = new Set(), stick = { x: 0, y: 0 }, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'rise', KeyC: 'sink', KeyF: 'sink', KeyQ: 'high', KeyZ: 'low' }, THUMB = matchMedia('(pointer: coarse)').matches ? 1.5 : 1;   // THUMB: a short move of the thumb looks up or down as far as a long one with the mouse
 function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
   const { cast, floor, free, figure, dust } = of(city), { cam, street } = city, P = { ...spot }, from = { p: cam.position.clone(), q: cam.quaternion.clone() }, eye = new THREE.Vector3(), look = new THREE.Vector3(), q = new THREE.Quaternion();
   let yaw = spot.yaw ?? 0, tilt = spot.tilt ?? 0.26, back = spot.back ?? 1.15, room = back, face = yaw + Math.PI, fall = 0, stride = 0, pace = 0, busy = 0, away = false, k = 0, go = 0, ride = null, by = null, hop = 0, top = EYES, flying = !!spot.flying, climb = 0, prone = 0, lift = 0, wade = false, burn = 0, puff = 0; const last = new THREE.Vector3();   // prone: 0 upright, 1 lying on the air or the water; ride: the vehicle the person is on; by: one close enough to get on
@@ -119,7 +119,8 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
     }
     busy -= dt; const under = floor(P.x, P.z, P.y + (wade ? DIP + 0.1 : STEP)) ?? { y: P.y }, g = under.y - (under.deep ? DIP : 0); wade = !!under.deep && !flying && P.y < g + 0.05;
     if (flying) {
-      lift = Math.sign(lift) * Math.max(0, Math.abs(lift) - dt); const up = +(keys.has('rise') || lift > 0) - +(keys.has('sink') || lift < 0); climb += (up * (3 + Math.max(0, P.y) * 0.25) - climb) * Math.min(1, dt * 6); const to = Math.min(TOP, P.y + climb * dt);   // an awning or a bridge overhead does not stop the way up
+      lift = Math.sign(lift) * Math.max(0, Math.abs(lift) - dt); const up = +(keys.has('rise') || lift > 0) - +(keys.has('sink') || lift < 0); const steer = n > 0.12 ? -y * pace * Math.sin(Math.min(0, tilt + 0.05) + Math.max(0, tilt - 0.5)) : 0;   // forward goes where the person looks: up, down, or level while the view is about level
+      climb += (up * (3 + Math.max(0, P.y) * 0.25) + steer - climb) * Math.min(1, dt * 6); const to = Math.min(TOP, P.y + climb * dt);   // an awning or a bridge overhead does not stop the way up
       if (to <= g) { P.y = Math.max(P.y, g); if (climb < 0) fly(false); else P.y = g; } else P.y = to;
     } else if (g >= P.y - 0.01) { P.y += (g - P.y) * Math.min(1, dt * 18); fall = 0; } else { fall += 9 * dt; P.y = Math.max(g, P.y - fall * dt); }
     const lie = flying ? Math.min(1, pace / 3) * 0.85 : wade ? Math.min(1, pace * 2) : 0; prone += (lie - prone) * Math.min(1, dt * 6); stride += (flying ? 2 : wade ? 5 + pace * 3 : pace * 9) * dt;
@@ -145,6 +146,7 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
     if (hop < 1) { P.x = mix(P.x, X, j); P.z = mix(P.z, Z, j); P.y += ((p.y ?? 0.04) - P.y) * j; } else { P.x = X; P.z = Z; P.y = p.y ?? 0.04; }
     figure.all.position.set(P.x, P.y + (seat ?? 0) * j + Math.sin(j * Math.PI) * 0.3, P.z); figure.body.rotation.y = face = p.a; figure.sit(j); busy -= dt; if (busy <= 0) yaw += Math.atan2(Math.sin(p.a + Math.PI - yaw), Math.cos(p.a + Math.PI - yaw)) * Math.min(1, dt * 2.2);
   }
+  const nod = (by) => (tilt = Math.min(1.2, Math.max(-1, tilt + by)));   // looks down (+) or up (-)
   function follow(dt) {                                      // behind the person, closer when a wall is in the way, and out of the person's own eyes when there is no room at all
     const s = Math.sin(yaw), c = Math.cos(yaw), t = Math.sin(tilt), u = Math.cos(tilt), high = ride ? (ride.high ?? RIDES[ride.kind][1]) + 0.06 : EYES, long = back && (ride ? back + high * 0.8 : flying ? back * 1.6 : back); top += (high - top) * Math.min(1, dt * 6); const y = P.y + top + Math.min(0.12, back * 0.1), hit = cast(P.x, y, P.z, s * u, t, c * u, long + 0.08, true), to = Math.max(0, Math.min(long, (hit?.t ?? 99) - 0.08));
     room = to < room ? to : room + (to - room) * Math.min(1, dt * 5); eye.set(P.x + s * u * room, y + t * room, P.z + c * u * room); look.set(P.x - s * u, y - t, P.z - c * u); figure.all.visible = !ride || hop < 0.9 || !!RIDES[ride.kind][2]; figure.body.visible = room > 0.28 || k < 0.9;
@@ -164,13 +166,13 @@ function walker(city, spot, onMove, onHome, onRide, onFly, onStep) {
       Object.assign(P, g); ride = by = null; pace = fall = 0; figure.sit(0); figure.all.visible = true; onRide(null, false);
     },
     step(ms) {
-      const dt = Math.min(0.05, ms / 1000); if (!away) { if (ride) drive(dt); else { walk(dt); seek(); } blaze(dt); onStep(P, yaw, dt); } follow(dt); go = still ? 1 : Math.min(1, go + dt / FLIGHT); k = away ? 1 - smooth(go) : smooth(go);
+      const dt = Math.min(0.05, ms / 1000); if (!away) { if (ride) drive(dt); else { walk(dt); seek(); } nod((+keys.has('low') - +keys.has('high')) * 1.2 * dt); blaze(dt); onStep(P, yaw, dt); } follow(dt); go = still ? 1 : Math.min(1, go + dt / FLIGHT); k = away ? 1 - smooth(go) : smooth(go);
       const a = from.p, b = away ? street.home : eye, side = smooth(Math.min(1, go * 1.25)), down = smooth(go);
       const keep = cam.position.clone(); cam.position.copy(b); cam.lookAt(away ? city.pose()[1] : look); q.copy(cam.quaternion); cam.position.copy(keep);
       cam.position.set(mix(a.x, b.x, side), mix(a.y, b.y, down), mix(a.z, b.z, side)); cam.quaternion.copy(from.q).slerp(q, down); cam.fov = mix(40, still ? 60 : 60 + 14 * burn, k); cam.near = 0.03 ** k;
       if (away && go === 1) { figure.all.visible = false; street.exit(); onHome(); }
     },
-    look(dx, dy, h) { yaw -= (2.6 * dx) / h; tilt = Math.min(1.2, Math.max(-0.75, tilt + (2.2 * dy) / h)); busy = 1.2; },
+    look(dx, dy, h) { yaw -= (2.6 * dx) / h; nod((2.2 * THUMB * dy) / h); busy = 1.2; },
     zoom(by) { back = Math.min(3.5, Math.max(0, by > 1 && back < 0.3 ? 0.4 : back * by)); if (back < 0.3) back = 0; },
     leave() { if (away) return; onRide(null, false); onFly(false); figure.sit(0); figure.burn(burn = 0, 0); dust.step(9); away = true; go = 0; from.p.copy(cam.position); from.q.copy(cam.quaternion); },
     land() { go = 1; },
@@ -209,7 +211,7 @@ export function setUp({ button, host, icon, city, secrets, siteOf, hunt }) {   /
   function enter(spot, at = city()) {
     clear(); open = null; card.hidden = true; conceal(); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
     at.street.enter(w); if (spot.yaw !== undefined) w.land();
-    fill(); box.classList.add('afoot'); turn(); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? `${box.classList.contains('turned') ? 'Turn your phone sideways. ' : ''}Right thumb walks, left thumb looks around. Tap a vehicle to ride it.${PHONE && navigator.standalone === false ? ' To hide the browser bars: Share, then Add to Home Screen.' : ''}` : 'Arrow keys or W A S D to walk and swim, Shift for nitro. F to fly, then Space for higher and F for lower. Drag to look around, click a vehicle to ride it. The arrow at the top points to the next secret.'); document.activeElement?.blur();
+    fill(); box.classList.add('afoot'); turn(); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? `${box.classList.contains('turned') ? 'Turn your phone sideways. ' : ''}Right thumb walks, left thumb looks around, up and down too. In the air you fly where you look. Tap a vehicle to ride it.${PHONE && navigator.standalone === false ? ' To hide the browser bars: Share, then Add to Home Screen.' : ''}` : 'Arrow keys or W A S D to walk and swim, Shift for nitro. Q and Z to look up and down, or drag. F to fly where you look, Space for higher, F for lower. Click a vehicle to ride it. The arrow at the top points to the next secret.'); document.activeElement?.blur();
   }
   const leave = () => city().street.foot?.leave();
   flyButton.onclick = () => { city().street.foot?.fly(); flyButton.blur(); };
