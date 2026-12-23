@@ -226,7 +226,7 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
   function home() { clear(); list.hidePopover(); told = false; box.classList.remove('afoot'); turn(); if (PHONE) { view.content = narrow; if (document.fullscreenElement) document.exitFullscreen(); } pad.hidden = hop.hidden = wings.hidden = finds.hidden = card.hidden = true; setNitro(false); eggs?.show(false); open = null; say(''); label(false); }
   function enter(spot, at = city()) {
     clear(); open = null; card.hidden = true; conceal(spot); const w = walker(at, spot, () => { if (!told) { told = true; setTimeout(() => say(''), 5000); } }, home, (name, on) => { hop.hidden = !name; if (name) hop.textContent = `${on ? 'Get off' : 'Ride'} the ${name}${COARSE ? '' : ' (E)'}`; wings.classList.toggle('ride', on); }, flown, search); wings.classList.remove('ride'); flown(!!spot.flying); wings.hidden = false;
-    at.street.enter(w); if (spot.yaw !== undefined) w.land();
+    at.street.enter(w); if (spot.there) w.land();
     fill(); box.classList.add('afoot'); turn(); pad.hidden = !COARSE; label(true); if (!told) say(COARSE ? `${box.classList.contains('turned') ? 'Turn your phone sideways. ' : ''}Right thumb walks, left thumb looks around, up and down too. In the air you fly where you look. Tap a vehicle to ride it.${PHONE && navigator.standalone === false ? ' To hide the browser bars: Share, then Add to Home Screen.' : ''}` : 'Arrow keys or W A S D to walk, F to fly, E to ride. The arrow at the top points to the next secret about the city. Press ? for all shortcuts.'); document.activeElement?.blur();
   }
   const leave = () => city().street.foot?.leave();
@@ -256,6 +256,7 @@ export function setUp({ button, host, icon, city, hunt }) {   // host: the box a
   addEventListener('keyup', (e) => keys.delete(KEYS[e.code])); addEventListener('blur', clear);
   let thumb = null; const push = (e) => { const b = pad.getBoundingClientRect(), r = b.width / 2, h = (e.clientX - b.left - r) / r, v = (e.clientY - b.top - r) / r, [x, y] = box.classList.contains('turned') ? [v, -h] : [h, v], n = Math.max(1, Math.hypot(x, y)); stick.x = x / n; stick.y = -y / n; knob.style.transform = `translate(${stick.x * r * 0.6}px,${-stick.y * r * 0.6}px)`; };
   pad.onpointerdown = (e) => { thumb = e.pointerId; pad.setPointerCapture(thumb); push(e); }; pad.onpointermove = (e) => { if (e.pointerId === thumb) push(e); }; pad.onlostpointercapture = () => { thumb = null; clear(); };
-  // After a change of city or tower height the person goes on from the same place.
-  return { again(spot) { const p = stand(city(), spot.x, spot.z, Math.max(0.45, spot.y + 0.2), 8); if (p) enter({ ...spot, ...p }); else home(); }, home };
+  // After a change of city or tower height the person goes on from the same place. In another city they start on the street again, because other buildings stand there.
+  const start = (there) => { const p = stand(city(), 0, 13.9, 0.45); if (p) enter({ ...p, there }); else home(); };   // the street along the front, which every city has, with an open view
+  return { start, again(spot, moved) { if (moved) return start(true); const p = stand(city(), spot.x, spot.z, Math.max(0.45, spot.y + 0.2), 8); if (p) enter({ ...spot, ...p, there: true }); else home(); }, home };
 }
