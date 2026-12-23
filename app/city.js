@@ -443,10 +443,12 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     p.x = Math.min(br, Math.max(bl, p.x)); p.z = Math.min(bf, Math.max(bb, p.z));                 // never past the edge of the block
     want.r = p.distanceTo(cam.position); want.mid = 1; want.t.copy(p); pin = { t: p, z: want.r / reach, mid: 1 }; moving = true;
   }
-  listen(renderer.domElement, 'pointerdown', (e) => { if (held || (!e.isPrimary && !foot) || e.button === 1) return; ctl.autoRotate = false; renderer.domElement.setPointerCapture(e.pointerId); held = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, slide: !foot && (e.button === 2 || e.shiftKey) }; if (held.slide) held.place = under(e) ?? ray.ray.intersectPlane(floor, new THREE.Vector3()); });
+  // where the mouse or the finger is in the view, also when a phone shows the view turned by a quarter (walk.js)
+  const at = (e) => { const b = renderer.domElement.getBoundingClientRect(); return host.closest('.turned') ? [e.clientY - b.top, b.right - e.clientX] : [e.clientX - b.left, e.clientY - b.top]; };
+  listen(renderer.domElement, 'pointerdown', (e) => { if (held || (!e.isPrimary && !foot) || e.button === 1) return; ctl.autoRotate = false; renderer.domElement.setPointerCapture(e.pointerId); const [x, y] = at(e); held = { id: e.pointerId, x, y, far: 0, slide: !foot && (e.button === 2 || e.shiftKey) }; if (held.slide) held.place = under(e) ?? ray.ray.intersectPlane(floor, new THREE.Vector3()); });
   listen(renderer.domElement, 'pointermove', (e) => {
     if (!held) { if (!e.buttons) probe(e); return; } if (e.pointerId !== held.id) return;
-    const dx = e.clientX - held.x, dy = e.clientY - held.y, H = host.clientHeight; held.x = e.clientX; held.y = e.clientY; const was = held.far; held.far += Math.abs(dx) + Math.abs(dy); if (was <= 4 && held.far > 4) unmark();
+    const [x, y] = at(e), dx = x - held.x, dy = y - held.y, H = host.clientHeight; held.x = x; held.y = y; const was = held.far; held.far += Math.abs(dx) + Math.abs(dy); if (was <= 4 && held.far > 4) unmark();
     if (foot) return foot.look(dx, dy, H);
     if (held.slide) {                                      // the place that was pressed follows the mouse over the ground
       const p = held.place, d = p && aimed(e); if (!p || d.y > -0.02) return;
@@ -472,14 +474,14 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   function show(s) { frame.material.color.set(mode === 'night' ? '#6fd6ff' : '#2b50e0'); if (names === 'faded') setNames(names, s ? s.m : -1); frame.visible = !!s; if (s) { const h = s.h + 0.2; frame.scale.set(s.w, h, 1.14); frame.position.set(s.x, 0.12 + h / 2, s.z); } ask(); }
   const lots = [...new Set(sites)].map((s) => [s, new THREE.Box3(new THREE.Vector3(s.x - s.w / 2, 0, s.z - 0.57), new THREE.Vector3(s.x + s.w / 2, Math.max(s.h, 0.9) + 0.12, s.z + 0.57))]), spot = new THREE.Vector3();
   function aimed(e) {                                      // points the ray from the camera to the mouse
-    const b = renderer.domElement.getBoundingClientRect(); mouse.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(mouse, cam); return ray.ray.direction;
+    const [x, y] = at(e); mouse.set((x / host.clientWidth) * 2 - 1, 1 - (y / host.clientHeight) * 2); ray.setFromCamera(mouse, cam); return ray.ray.direction;
   }
   function hit(e) {                                        // the tower or park under the mouse
     aimed(e);
     let site = null, near = Infinity; for (const [s, box3] of lots) if (ray.ray.intersectBox(box3, spot)) { const d = spot.distanceToSquared(cam.position); if (d < near) { near = d; site = s; } }
     return site;
   }
-  function probe(e, tap) { if (foot && tap && foot.tap(aimed(e))) return unmark(); const site = hit(e), b = renderer.domElement.getBoundingClientRect(); show(site); onPick(site, e.clientX - b.left, e.clientY - b.top); }
+  function probe(e, tap) { if (foot && tap && foot.tap(aimed(e))) return unmark(); const site = hit(e); show(site); onPick(site, ...at(e)); }
   function unmark() { show(null); onPick(null); }
 
   const flags = pins(host.parentElement, T, cam, eye, () => (ctl.autoRotate = false));   // the city stands still while a pin is pointed at, and after
