@@ -15,6 +15,7 @@ const problems = [], shots = [];
   const city = async (id) => {
     const { p, c, bad } = await visit(id, `/#${id}`);
     for (const h of ['tall', 'medium', 'low']) { await click(p, `height:${h}`); for (const t of ['day', 'night']) for (const v of ['skyline', 'above']) { await click(p, `time:${t}`, `view:${v}`); const f = `${id}-${v}-${t}-${h}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 80 }); shots.push(f); } }
+    const { city } = CITIES.find((c) => c.id === id); if (!(await p.title()).includes(`built in ${city} |`)) bad(`its theme does not load, the page shows "${await p.title()}"`);
     const maps = await p.$$eval('.pins a', (all) => all.map((a) => a.href)); if (!maps.length || maps.some((h) => !h.startsWith('https://www.google.com/maps/search/?api=1&query='))) bad('its places have no link to Google Maps');
     await c.close(); console.log(`${id}: 12 pictures, ${maps.length} places`);
   };

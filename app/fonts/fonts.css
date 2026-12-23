@@ -63,12 +63,28 @@
   unicode-range: U+20-7e, U+c0-c2, U+c8-ca, U+cc-ce, U+d2-d4, U+d9-db, U+dd, U+e0-e2, U+e8-ea, U+ec-ee, U+f2-f4, U+f9-fb, U+fd, U+106-109, U+11c-11d, U+124-125, U+134-135, U+139-13a, U+143-144, U+154-155, U+15a-15d, U+174-177, U+179-17a, U+1a0-1a1, U+1af-1b0, U+1f4-1f5, U+1f8-1f9, U+300-302, U+309, U+31b, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e80-1e83, U+1e90-1e91, U+1ea2-1ea9, U+1eba-1ebb, U+1ebe-1ec3, U+1ec8-1ec9, U+1ece-1ed5, U+1eda-1edf, U+1ee6-1eed, U+1ef2-1ef3, U+1ef6-1ef7, U+5496, U+5561, U+8336, U+996d, U+9e21;
 }
 @font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./baloo-bhaijaan-2-wght-800.woff2) format('woff2');
+  unicode-range: U+20-7e, U+622-624, U+626-62a, U+62c, U+62e-62f, U+631-635, U+637, U+639-63a, U+641-648, U+64a, U+653-654, U+67e, U+686, U+698, U+6a9, U+6af, U+6be, U+6c1-6c2, U+6cc, U+6d2-6d3, U+2022;
+}
+@font-face {
   font-family: 'Baloo Thambi 2';
   font-style: normal;
   font-weight: 800;
   font-display: swap;
   src: url(./baloo-thambi-2-wght-800.woff2) format('woff2');
   unicode-range: U+20-7e, U+b85-b87, U+b8f, U+b95, U+b9a, U+b9c, U+b9f, U+ba8-baa, U+bae, U+bb0, U+bb2, U+bb5, U+bb7, U+bbe-bbf, U+bc1-bc2, U+bc6-bc8, U+bca-bcb, U+bcd;
+}
+@font-face {
+  font-family: 'Bowlby One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./bowlby-one.woff2) format('woff2');
+  unicode-range: U+20-7e;
 }
 @font-face {
   font-family: 'Baloo 2';
@@ -111,14 +127,6 @@
   unicode-range: U+20-7e, U+c1, U+c9, U+cd, U+d3, U+da, U+dd, U+e1, U+e9, U+ed, U+f3, U+fa, U+fd, U+106-107, U+139-13a, U+143-144, U+153-155, U+15a-15b, U+179-17a, U+1f4-1f5, U+301, U+1e30-1e31, U+1e3e-1e3f, U+1e54-1e55, U+1e82-1e83;
 }
 @font-face {
-  font-family: 'Baloo Bhaijaan 2';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url(./baloo-bhaijaan-2-wght-800.woff2) format('woff2');
-  unicode-range: U+20-7e, U+622-624, U+626-628, U+62a, U+62c, U+62e-62f, U+631-634, U+63a, U+641, U+644-648, U+64a, U+653-654, U+67e, U+686, U+698, U+6a9, U+6af, U+6be, U+6c1-6c2, U+6cc, U+6d2-6d3, U+2022;
-}
-@font-face {
   font-family: 'Potta One';
   font-style: normal;
   font-weight: 400;
@@ -133,14 +141,6 @@
   font-display: swap;
   src: url(./noto-nastaliq-urdu-wght-700.woff2) format('woff2');
   unicode-range: U+20-7e, U+623-624, U+626-628, U+62a, U+62c, U+62f, U+631, U+633-634, U+644-646, U+648, U+64a, U+654, U+679, U+67e, U+686, U+688, U+6a9, U+6af, U+6be, U+6c1-6c2, U+6cc, U+6d2-6d3, U+6f0-6f9;
-}
-@font-face {
-  font-family: 'Bowlby One';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(./bowlby-one.woff2) format('woff2');
-  unicode-range: U+20-7e;
 }
 @font-face {
   font-family: 'Fugaz One';

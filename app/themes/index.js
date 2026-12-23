@@ -47,5 +47,11 @@ export const CITIES = [
   { id: 'pune', city: 'Pune', country: 'IN', area: 'Asia', at: [18.52, 73.86] },
   { id: 'madrid', city: 'Madrid', country: 'ES', area: 'Europe', at: [40.42, -3.7] },
   { id: 'rio-de-janeiro', city: 'Rio de Janeiro', country: 'BR', area: 'South America', at: [-22.91, -43.17] },
+  { id: 'chicago', city: 'Chicago', country: 'US', area: 'North America', at: [41.88, -87.63] },
+  { id: 'boston', city: 'Boston', country: 'US', area: 'North America', at: [42.36, -71.06] },
+  { id: 'sydney', city: 'Sydney', country: 'AU', area: 'Oceania', at: [-33.87, 151.21] },
+  { id: 'cairo', city: 'Cairo', country: 'EG', area: 'Africa', at: [30.04, 31.24] },
+  { id: 'mexico-city', city: 'Mexico City', country: 'MX', area: 'North America', at: [19.43, -99.13] },
+  { id: 'lagos', city: 'Lagos', country: 'NG', area: 'Africa', at: [6.45, 3.4] },
 ];
 export const loadTheme = async (id) => (await import(`./${id}.js`)).default;
