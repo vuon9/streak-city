@@ -93,7 +93,7 @@ const problems = [], shots = [];
   };
   // a search that finds nothing shows the guide to build a city and a button to open an issue; the coffee button stands apart and opens the page of the owner
   const request = async () => {
-    const { p, c, bad } = await visit('request', '/#da-nang'); await p.waitForSelector('#cards .card'); await p.fill('#find', 'Atlantis'); if (!await p.isVisible('#none')) bad('a city that is not built is found');
+    const { p, c, bad } = await visit('request', '/#da-nang'); await p.waitForSelector('#cards .card'); if (!await p.evaluate(() => { const card = document.getElementById('wanted'), list = document.getElementById('cards'), all = [...list.childNodes]; list.replaceChildren(); const early = card.offsetHeight; list.append(...all); return !early && card.offsetHeight; })) bad('the card does not wait for the list of cities'); await p.waitForSelector('#cards .card'); await p.fill('#find', 'Atlantis'); if (!await p.isVisible('#none')) bad('a city that is not built is found');
     const kofi = await p.getAttribute('#coffee', 'href'), [guide, issue] = await p.$$eval('#wanted a', (all) => all.map((a) => a.href)); if (!/^https:\/\/ko-fi\.com\/\w+$/.test(kofi)) bad(`the Ko-fi button has no page of the owner, it opens ${kofi}`); if (!issue.endsWith('/vuon9/streak-city/issues/new')) bad(`the issue button opens ${issue}`); if (!fs.existsSync(path.join(__dirname, '..', guide.split('/blob/main/')[1] ?? '-'))) bad(`no guide at ${guide}`); await c.close(); console.log('request: the guide, an issue and coffee');
   };
   // the walk on an iPhone held upright: the view fills the screen, turned by a quarter, the joystick is on its right side, pushing it up walks forward, and the way back restores the page
