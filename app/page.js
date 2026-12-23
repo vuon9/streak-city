@@ -51,11 +51,12 @@ function leave(city, host) {
   city.draw(); const from = host.querySelector('canvas'), was = document.createElement('canvas'); was.className = 'was'; was.width = from.width; was.height = from.height; was.getContext('2d').drawImage(from, 0, 0); host.append(was);
   return () => { was.animate([{}, { opacity: 0, transform: 'scale(1.05)' }], { duration: 600, easing: 'ease-out' }).onfinish = () => was.remove(); };
 }
+const living = [];                                          // every city that is not disposed of yet, oldest first; a third one can be ready before the second
 function build(grows) {
   const old = S.city, host = $('city'); old?.run(false); for (const c of host.querySelectorAll('.was')) c.remove(); const gone = grows && old?.ready && !still && leave(old, host); paint();
   if (!$('tip')) host.insertAdjacentHTML('afterend', '<div id="tip" hidden></div>'); const tip = $('tip'); tip.hidden = true;
   const pick = (s, x, y) => { tip.hidden = !s; hooks.over?.(s); if (!s) return; tip.textContent = told(s); const half = tip.offsetWidth / 2 + 8; tip.style.left = host.offsetLeft + Math.min(Math.max(x, half), host.clientWidth - half) + 'px'; tip.style.top = host.offsetTop + Math.max(y, 60) + 'px'; };
-  const pose = old?.pose(), spot = old?.street.foot?.spot(); S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { old?.dispose(); root.classList.add('live'); if (grows) S.city.rise(); if (gone) gone(); hooks.ready?.(); });
+  const pose = old?.pose(), spot = old?.street.foot?.spot(); const city = S.city = window.cityReady = engine.start(host, pick, S.year, S.now.streaks === 'merged', S.theme, S.now, () => { while (living[0] !== city) living.shift().dispose(); root.classList.add('live'); if (grows) S.city.rise(); if (gone) gone(); hooks.ready?.(); }); living.push(city);
   S.city.setMode(S.now.time); S.city.setColors(S.now.colors); S.city.setNames(S.now.names); S.city.setView(S.now.view); if (pose) S.city.setPose(pose);
   hooks.built?.(spot);
 }
