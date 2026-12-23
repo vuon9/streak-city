@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" class="night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Streak City">
-<title>Streak City</title>
+<title>Streak City | Your hometown, built from your commits</title>
 <meta name="description" content="Your year of GitHub commits, built as a famous city in 3D.">
-<meta property="og:title" content="Streak City"><meta property="og:description" content="Your year of GitHub commits, built as a famous city in 3D."><meta property="og:url" content="https://vuon9.github.io/streak-city/"><meta property="og:image" content="https://raw.githubusercontent.com/vuon9/streak-city/main/images/cities.webp"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="./fonts/fonts.css"><link rel="stylesheet" href="./page.css"><link rel="preload" href="./fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="./fonts/zen-kaku-gothic-new-wght-500.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./logo-small.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./phone-icon-180.png">
+<meta property="og:title" content="Streak City | Your hometown, built from your commits"><meta property="og:description" content="Your year of GitHub commits, built as a famous city in 3D."><meta property="og:url" content="https://vuon9.github.io/streak-city/"><meta property="og:image" content="https://raw.githubusercontent.com/vuon9/streak-city/main/images/cities.webp"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./fonts/fonts.css"><link rel="stylesheet" href="./page.css"><link rel="preload" href="./fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="./fonts/zen-kaku-gothic-new-wght-500.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./tab-icon.png"><link rel="apple-touch-icon" href="./phone-icon-180.png">
 <style>
 body{--analytics-bg:var(--panel);--analytics-ink:var(--ink);--analytics-line:color-mix(in srgb,var(--ink) 30%,transparent);height:100svh;overflow:hidden;display:grid}
 main{display:grid;grid-template-columns:minmax(0,1fr) auto clamp(340px,var(--side,480px),70vw);min-height:0;background:var(--low)}
@@ -29,7 +29,8 @@ main.full{grid-template-columns:minmax(0,1fr)}.full :is(.side,#drag){display:non
 main{--foot:calc(8px + env(safe-area-inset-bottom))}[role=tablist]{order:1;padding:8px 16px var(--foot)}[role=tablist]::before{inset:8px auto var(--foot) 16px;width:calc((100% - 44px)/4)}main:not(.open) [role=tab]{color:inherit}main:not(.open) [role=tablist]::before{opacity:0}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
-<script>if (location.hostname === 'vuon9.github.io') { const s = document.createElement('script'); s.src = '/analytics.js'; s.dataset.title = 'Streak City'; document.head.append(s); }   // data-track on a button or link counts its clicks
+<script>{ const hour = new Date().getHours(); document.documentElement.classList.toggle('night', hour < 6 || hour > 17); }   // the page opens by day from 6:00 to 18:00 on the visitor's clock
+if (location.hostname === 'vuon9.github.io') { const s = document.createElement('script'); s.src = '/analytics.js'; s.dataset.title = 'Streak City'; document.head.append(s); }   // data-track on a button or link counts its clicks
 for (const f of ['page', 'vendor/three', 'city', 'street', 'data', 'github', 'skyline', 'themes/index']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `./${f}.js` }));</script>
 </head><body>
 <main><div class="view" data-wheel><div id="city" role="img" aria-label="A 3D city with one tower for each day of the year"></div><div class="say"><h1 id="title"></h1><p id="about"></p></div><div class="float"><span id="time"></span><span id="view"></span><button type="button" id="walk" data-track="walk" hidden></button><button type="button" id="spin" data-extra>Fly to my best day</button><div id="zoom"><button type="button" data-zoom="1.25" aria-label="Zoom out"></button><button type="button" data-zoom="0.8" aria-label="Zoom in"></button><button type="button" id="full" data-extra data-track="fullscreen"></button></div></div></div>

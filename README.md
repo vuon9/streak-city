@@ -1,6 +1,6 @@
 <h1><img src="app/logo-small.svg" alt="" width="40" height="40" align="top"> Streak City</h1>
 
-**Your year on GitHub, built as a city you love.**
+**Your hometown, built from your commits.**
 
 I wanted something that lets people praise two things at once: their place, and the effort they put into GitHub. So here, every day of your year becomes a building, and your year becomes Da Nang, Paris, Tokyo or another place you love.
 
