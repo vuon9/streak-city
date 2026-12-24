@@ -4,23 +4,25 @@
 
 I wanted something that lets people praise two things at once: their place, and the effort they put into GitHub. So here, every day of your year becomes a building, and your year becomes Da Nang, Paris, Tokyo or another place you love.
 
-### [Build your city](https://vuon9.github.io/streak-city/)
+**[Build your city](https://vuon9.github.io/streak-city/)** · **[Put it on your GitHub profile](#put-it-on-your-github-profile)** · **[Walk around in it](https://vuon9.github.io/streak-city/?play)**
 
-[![Da Nang at night, turning slowly: a year of commits as towers, with the Dragon Bridge breathing fire behind them](images/da-nang.webp)](https://vuon9.github.io/streak-city/#da-nang)
+<a href="https://vuon9.github.io/streak-city/#da-nang"><picture><source media="(prefers-color-scheme: dark)" srcset="images/da-nang-night.webp"><img alt="A year of commits as the towers of Da Nang, with the Dragon Bridge behind them. The water and the traffic move" src="images/da-nang-day.webp"></picture></a>
 
 ## Put it on your GitHub profile
 
-Your city, on your profile page, drawn again every day with your newest commits. It is free, GitHub does the work, and you only add one small file. You need no experience with GitHub Actions.
+A picture like the one above, with your own commits, on your profile page. You add one small file, and GitHub draws your city again every day. It is free, it takes a few minutes, and you install nothing.
 
-**1. Open your profile repository.** It is the one with the same name as you, such as `octocat/octocat`. GitHub shows its README on your profile. If you have none yet, [create it](https://github.com/new): give it your username as its name, choose **Public** and switch on **Add README**.
+This uses GitHub Actions, the part of GitHub that runs small jobs for you. You do not need to know it: follow these four steps on a computer.
 
-**2. Create the file.** In that repository, press **Add file**, then **Create new file**. Type this as its name:
+**1. Open your profile repository.** It is the one with the same name as you, such as `octocat/octocat`. GitHub shows the README of that repository on your profile. If you have none yet, [create it](https://github.com/new): give it your username as its name, choose **Public** and switch on **Add README**.
+
+**2. Create the file.** In that repository, press **Add file**, then **Create new file**. Type this as its name, with the dot at the start:
 
 ```
 .github/workflows/streak-city.yml
 ```
 
-**3. Paste this into it**, and write your own city instead of `da-nang`:
+**3. Paste this into the file**, and write your own city instead of `da-nang`:
 
 ```yaml
 name: Streak City
@@ -40,11 +42,12 @@ jobs:
         with:
           city: da-nang
           picture: skyline
+          choices: zoom-closer motion-live
 ```
 
 To find the name of your city, pick it on [the page](https://vuon9.github.io/streak-city/) and look at the end of the address: `#ho-chi-minh-city` means `city: ho-chi-minh-city`. On a computer, **My GitHub year** there also gives you the lines for the look you chose.
 
-**4. Press Commit changes.** That is all. After a few minutes your city is at the top of your README, with a day picture for the light theme and a night picture for the dark one.
+**4. Press Commit changes**, and once more in the box that opens. That is all. After about five minutes your city is at the top of your README: by day for people who use GitHub's light theme, by night for the dark one.
 
 ### Make it yours
 
@@ -55,12 +58,12 @@ Change these lines under `with` whenever you like. The city is drawn again as so
 | `picture: skyline` | The 3D city, like the one at the top of this page |
 | `picture: flat` | The flat skyline, like the one below |
 | `year: 2025` | Another year. Without this line it is the current one |
-| `choices: zoom-closer motion-live` | A different look: one or more of the words below, with spaces between them |
+| `choices: zoom-closer motion-live` | The look: any of the words below, with spaces between them. Without this line you get the whole block of land, standing still |
 
 - **The 3D picture moves:** `motion-live` lets the water and the traffic move, and `motion-sway` turns the city slowly from side to side.
 - **The 3D picture from another place:** `zoom-closer`, and `side-left`, `side-right` or `side-back`.
-- **The month names on the 3D picture:** `names-faded`, `names-signs` or `names-off`.
-- **Both pictures:** `height-tall` or `height-low`, `windows-bands` or `windows-dots`, `streaks-separate`, and `colors-month`.
+- **The towers of the 3D picture:** `height-tall` or `height-low`, `windows-bands` or `windows-dots`, and `streaks-separate`.
+- **Both pictures:** `names-faded`, `names-signs` or `names-off` for the names of the months, and `colors-month` for another colour each month.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/flat-night.svg"><img alt="The flat picture: a year of commits as the skyline of New York" src="images/flat-day.svg"></picture>
 
@@ -70,7 +73,7 @@ Change these lines under `with` whenever you like. The city is drawn again as so
 - **Nothing to see after ten minutes?** Open the **Actions** tab of your repository. A red cross there tells you what went wrong.
 - **Stop it:** delete the file. GitHub may also pause it when nothing else changes in the repository for 60 days. You can switch it on again in the Actions tab.
 - **Only public commits count.** The pictures are kept in a branch named `streak-city`, so your main branch stays clean.
-- **Versions:** `@main` always knows every city on the page. If you prefer a version that changes only with a [release](https://github.com/vuon9/streak-city/releases), write `@v1`. It does not know the newest cities and `motion-live` yet.
+- **Versions:** `@main` always knows every city on the page. If you prefer a version that changes only with a [release](https://github.com/vuon9/streak-city/releases), write `@v1`.
 
 ## How a year becomes a city
 
@@ -85,11 +88,19 @@ A day with 1 commit is a small house. A day with 200 is the tallest tower in tow
 
 ## The cities
 
-Each one is a block cut out of the earth, with its landmarks, its own trees and trains, and moving water, boats, cars and people.
+Each one is a block cut out of the earth, with its landmarks, its own trees and streets, and moving water, boats, cars and people. These are some of them, and [the globe on the page](https://vuon9.github.io/streak-city/) has them all:
 
-![Every city by day, with its name](images/cities.webp)
+![Sixteen of the cities by day, from Tokyo and Hue to Rio de Janeiro and Lagos, each with its name](images/cities.webp)
 
-Things to look for: the dragon in Da Nang breathes fire at night, the ferries keep crossing in New York, Mount Fuji stands behind Tokyo, and crowds are bigger in the cities that are more crowded in real life.
+Things to look for: the dragon in Da Nang breathes fire at night, the ferries keep crossing in New York, Mount Fuji stands behind Tokyo, and crowds are bigger in the cities that are more crowded in real life. The small **i** beside the name of a city opens a page about the real place.
+
+Your city is missing? Ask for it at the end of the list of cities, or [build it yourself](#add-your-own-city).
+
+## Walk around in it
+
+[![A person on a street in New York, with yellow taxis, people under the trees and a bridge behind the houses](images/walk.webp)](https://vuon9.github.io/streak-city/?play#new-york)
+
+[Start a walk](https://vuon9.github.io/streak-city/?play) in any city, on a computer or a phone. You need no GitHub account for it. Walk, swim, ride the cars and buses, leap over the roofs or fly on a small cloud. Every city hides secrets about its history and its people, and the arrow at the top points to the next one. On a computer, press `?` for all shortcuts.
 
 ## Run it on your computer
 
@@ -100,7 +111,7 @@ npm start          # http://localhost:4321
 npm run phone      # the same, and also on your phone over Wi-Fi
 ```
 
-Type a GitHub username and a year, pick a city on the globe, switch between day and night, and fly to your best day. It reads public commits only and needs no login. GitHub allows a small number of searches a minute without one, so a very busy year can take about a minute to load.
+The page reads public commits only and needs no login. GitHub allows a small number of searches a minute without one, so a very busy year can take about a minute to load.
 
 ## Add your own city
 
