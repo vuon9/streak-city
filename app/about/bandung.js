@@ -1,0 +1,25 @@
+// The About page of Bandung, see hue.js for how it works.
+export default {
+  head: 'Bandung, the Paris of Java', intro: 'A cool city between volcanoes, built from commits.',
+  walk: {
+    title: 'One walk from the square to the volcano',
+    lead: 'On the left the Grand Mosque looks over the green lawn of the Alun-Alun, and the white balconies of the Savoy Homann wave beside it. Tea hills, flower fields and painted houses lie in front. On the right a bridge on cables crosses the valley of the Cikapundung. Behind it stand the dark roofs of ITB and the long wings of Gedung Sate. Villa Isola sits on a hill with pines, and the flat back of Tangkuban Perahu closes the picture.',
+    real: 'The waves and the slim tower of the hotel, the columns of river stone at ITB, the ten cables on one side of the bridge and nine on the other, and the volcano in the north. The shapes are simplified.',
+    squeezed: 'Distances. Villa Isola is really further out in the north, and the volcano is in Lembang, outside the city. Tea grows in the mountains around Bandung and not at the edge of the centre.',
+  },
+  places: [
+    { of: 'Gedung Sate', local: 'the satay building, 1924', text: 'J. Gerber drew it as the seat of the state companies of that time, in a classical style with Indonesian parts. Today the governor of West Java works here, and there is a museum in the house. The name is a nickname. Why satay? Take a walk and find out.', link: 'https://en.wikipedia.org/wiki/Gedung_Sate', shot: { t: [48.4, 4, -6], r: 25, up: 14, turn: 18 }, wide: true },
+    { of: 'ITB West Hall', local: 'Aula Barat', text: 'The two halls were the first lecture rooms of the technical school that is now ITB. Thick columns of river stone carry an open corridor around them. The roofs of wooden shingles remind people of old houses in Sumatra.', link: 'https://itb.ac.id/news/itbs-west-hall-and-east-hall-proposed-as-national-cultural-heritage-sites/62869', shot: { t: [28.1, 1.8, -2.6], r: 16, up: 16, turn: 20 } },
+    { of: 'Grand Mosque of Bandung', local: 'Masjid Raya Bandung', text: 'It began as a wooden house with walls of woven bamboo. The two towers were planned 99 m high, for the 99 names of Allah. They became 81 m, because planes need the space above.', link: 'https://en.wikipedia.org/wiki/Grand_Mosque_of_Bandung', shot: { t: [-32.6, 5.6, -6], r: 32, up: 14, turn: 24 } },
+    { of: 'Hotel Savoy Homann', local: '1939', text: 'Albert Aalbers gave the old hotel a new front like the waves of the ocean, with one upright tower in the middle. Inside he kept the classical style.', link: 'https://en.wikipedia.org/wiki/Albert_Aalbers', shot: { t: [-31.4, 3, 12.3], r: 21, up: 14, turn: 62 } },
+    { of: 'Villa Isola', local: 'Bumi Siliwangi, 1933', text: 'Dominique Berretty, the founder of a press agency, built it as his own house. The circle is its theme, in the rooms and in the gardens. Now the head of the Indonesia University of Education has the office here.', link: 'https://en.wikipedia.org/wiki/Villa_Isola', shot: { t: [17, 2.8, -26.2], r: 21, up: 16, turn: 20 } },
+    { of: 'Pasupati Bridge', local: 'Jembatan Pasupati, 2.8 km', text: 'The name joins two streets, Pasteur and Surapati. Each of the 19 cables is made of 91 smaller ones. At night the bridge shines in colour.', link: 'https://en.wikipedia.org/wiki/Pasupati_Bridge', shot: { t: [41.6, 4, 21.5], r: 27, up: 15, turn: -34 } },
+    { of: 'Tangkuban Perahu', local: '2,084 m', text: 'A volcano in Lembang, north of the city. At the crater you can see hot springs and boiling mud, and buy eggs that were cooked on the hot ground.', link: 'https://en.wikipedia.org/wiki/Tangkuban_Perahu', shot: { t: [6, 11, -10], r: 58, up: 7, turn: -4 }, wide: true },
+  ],
+  homes: {
+    title: 'More commits, more floors', lead: 'A quiet day is a street tree with purple flowers, or a villa, a painted kampung house or a Sundanese house on stones. Then come the shops of Braga, streamlined offices, flats from the Dago hills, and towers with pines on top.',
+    models: { house: 'A round bay and a steep tiled roof.', shop: 'White floors with three upright fins.', office: 'Rounded corners and a tall fin.', round: 'A glass room on top with a view.', twin: 'Balconies like a chessboard, gardens on top.', cocoon: 'Three rounded steps and a crown of light.', sky: 'Three round towers with pines.', garden: 'Flower beds in curved steps.', pond: 'A Sundanese fish pond with a small hut.', meadow: 'Rows of tea under tall trees.', tree: 'A bungur, pines or an old rain tree.' },
+  },
+  moves: [['On the streets', 'Many scooters, blue buses, and angkot, the small vans that people share, most of them green.'], ['At the corners', 'Round lamps, stone balls and old shade trees.'], ['In the valley', 'The Cikapundung flows from the pine hills, under the bridge and past the painted houses.'], ['After dark', 'The tall post of the bridge glows in colour, and the balconies of the hotel turn into lines of light.']],
+  year: ['Rain', 'Mist', 'Tea hills', 'Jacaranda', 'Jade', 'Dry blue sky', 'Flower fields', 'Red of August', 'Pine forest', 'Tabebuya', 'The river', 'Mountain evening'],
+};

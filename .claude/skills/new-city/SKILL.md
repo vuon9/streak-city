@@ -13,7 +13,7 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 3. **Copy the nearest city.** `tokyo.js` is the reference for structure, `da-nang.js` for a beach, `beijing.js` for a city on land, `hanoi.js` for a river. Change every field. For the variety of `more` and `kerb`, read the city nearest in kind: `bangkok.js` and `singapore.js` for the tropics, `kyoto.js` for old wooden streets, `new-york.js` for brick and glass, `los-angeles.js` and `miami.js` for palms and a beach.
 4. **Add it to the list** in `app/themes/index.js`: `id`, `city`, `country` (two letters), `area` (one of `AREAS`) and `at` (latitude, longitude). The globe, the first city for visitors and the city cards follow from that line.
 5. **Run `npm install`, then `npm run fonts`** if the city uses a new font or new characters.
-6. **Write its About page**, `app/about/<id>.js`, once the landmarks stand still. See "The About page" below.
+6. **Draw first, write second.** Write `tells` while you draw. Write `secrets`, the `is` lines and the About page, `app/about/<id>.js`, once the landmarks stand still, because the texts say what stands where. See "The About page" below.
 7. **Look, fix, repeat.** `npm start` and open `#<id>`, then `npm run check -- <id>` (12 pictures in `shots/`) and `npm run cut -- <id>`. Open every picture, and follow every street and bridge with your eyes to both ends.
 
 ## Rules that make it good
@@ -32,7 +32,7 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 - **The same on every load.** Use `rnd()`, never `Math.random`.
 - **Nothing in the same place twice.** Two surfaces at exactly the same height or depth flicker while the city turns. `app/layers.js` lifts the smaller one for everything drawn with the kit's shapes and for flat `slab` ground. It does not know your own meshes (`add` with another geometry, `InstancedMesh`, glass), so keep those at least 0.01 away from the surface they touch: a roof line 0.01 above the roof, a glass box that starts 0.01 above its base. `npm run check -- <id>` finds what is left and paints it pink in `shots/<id>-flicker.jpg`.
 - **Nothing to look into.** The block is cut at its four sides, and people look at it from behind and from low down too. Ground that reaches the edge gets the earth wall below it if it uses `parkMat`, or if you set `userData.land = true` on a mesh with a material of its own (a plateau, a raised river). A house, a bush or a rock must end before the edge, not be cut open by it. The walls of a tower built from corners go round anticlockwise seen from outside, a `LatheGeometry` goes from bottom to top; the other way round you see its inside. `npm run check -- <id>` looks from 8 sides, low and high, and paints what is open pink in `shots/<id>-hollow.jpg`.
-- **Keep it light.** Most shapes should come from `box`, `block`, `beam`, `solid` and `rounded`, which are merged into a few meshes. Repeated things outside the city are one `InstancedMesh`.
+- **Keep it light.** Most shapes should come from `box`, `block`, `beam`, `solid` and `rounded`, which are merged into a few meshes. Repeated things outside the city are one `InstancedMesh`. Stay near 400,000 triangles, 120 objects and 75 KB of drawing code (the words of `tells` and `secrets` come on top). Write a small helper for everything you draw twice, and look in `app/parts.js` first. Hills under the months (`terrain`) cost about 100,000 triangles, so leave them out if nobody sees them in the usual view.
 
 ## The map
 
@@ -50,14 +50,14 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 | Field | What it is |
 | --- | --- |
 | `id`, `city`, `country` | `id` equals the file name |
-| `signFont`, `fontUrl`, `fontSample` | A Google Font for street names and signs that covers the city's script. `fontSample` holds every character the signs use |
+| `signFont`, `fontUrl`, `fontSample` | A Google Font for street names and signs that covers the city's script. `fontSample` holds every character the signs use. Take a font that is already in `app/fonts/fonts.css` if one covers the script, because every new font costs loading time. Not every font has every letter (Righteous has no Ñ), so look at the signs in the picture |
 | `streetName(name, m)` | The text painted on the street, `m` is 0 to 11. The short English month and at most about 4 more characters. Leave it out for English only |
 | `quiet`, `quietLine` | What grows on a day with no commits |
 | `modelNames` | Local names for the towers, such as `{ house: 'Tube house' }` |
 | `monthColors`, `darkText` | 12 colours after the city's seasons. Neighbours in the 4 by 3 grid must differ. `darkText` lists the months too light for white text |
 | `look.day`, `look.night` | Sky (`top`, `low`), `water`, `land`, `road`, `plot`, `park`, light (`sun`, `sunI`, `hemi`, `hemiSky`, `hemiGround`, `glow`), windows `win`, signs `neon`, leaves `quiet` and `trees`. Your own keys reach `onMode` |
 | `paint`, `roofs`, `offices` | Wall and roof colours |
-| `signs` | Exactly 8 shop signs, `[word, background, ink]`, written top to bottom |
+| `signs` | Exactly 8 shop signs, `[word, background, ink]`, written top to bottom, one letter below the other. Joined scripts break that way (Arabic, Urdu, Persian, Bengali, Hindi, Tamil, Gujarati): split the word into whole syllables, `[['चा', 'य'], background, ink]` as in `delhi.js`, or draw whole words as `lahore.js` does. Names of shops and brands are not signs, everyday words are |
 | `terrain` | The shape of the ground under the 12 months: `[['hill', x, z, r, h], ['ridge', [x, z], [x, z], r, h], ['slope', h, side], ['steps', h, side], ['waves', h]]`, see `app/land.js`. The parts add up. `h` up to about 8 reads well between the towers. Only for a city that has hills: real height differences under about 30 m within 3 km of the centre are flat, so leave it out. The city is drawn flat and lifted afterwards, so models and landmarks need no change; at the landmarks on the sides (`x` past ±24.5, `z` past ±18) the ground is 0 as before. `side` is where it is high, `back` if left out. Look at it from behind too. A hill must not hide a famous place in the usual view: `npm run snap -- <id>` measures it |
 | `line` | Colours of the loop train, tram or metro. With `sky: 'deck'` it runs on a raised track with two rails, with `sky: 'beam'` on the beam of a monorail. Use it only where the real line runs above the streets. Only for a city that has one: leave it out, here and in `flat`, and give `street.loop` the vehicles that drive there instead (see Da Nang) |
 | `density` | People per km2. It decides how many people walk |
@@ -73,7 +73,7 @@ A city is one file, `app/themes/<id>.js` (small letters and dashes, like `da-nan
 | `heightFor(n, choice)` | Only for a low city like Hue: the height of a day with `n` commits, in place of the shared heights. The biggest days then need more roofs, courts and light instead of height. Its `flat` has `low(...)`, which draws a week, and `rest(...)` for a week without commits |
 | `more` | Other versions of the same models: `more: { house: [fn, fn], shop: [...], garden: [...] }`. They take turns with `models` from day to day, `null` is the first version again, and the guide shows the first. Two or three versions of `house`, `shop` and `office`, a second `round`, `twin` and `cocoon`, and the city's own `garden`, `pond`, `tree` and `meadow` keep a block from repeating itself. `corner` draws a place that belongs to no day, such as a kiosk or a food cart, and gets no `i` |
 | `kerb` | Life along the pavements and the quay: `light` (colour of the lamp light on the road), `lamp(kit, x, y, z)`, `tree(kit, x, y, z, size = 1)`, and if the city has them `quay` (a list of small things for the pavement at the water: benches, parasols, book stalls; leave it out for a beach or a city on land), `side(kit, x, y, z0, z1)` (poles and wires), `skip` (x of bridges at the quay), `birds` (colour). Keep it thin: the pavement is 0.2 wide |
-| `flat` | The flat picture as SVG: colours in `flat.look`, plus `back` and `landmarks`, which return SVG text. 840 wide, the ground line is `y = G`. Keep the top left (0 to 440 by 0 to 65) free for the title, and the top right (from 635, down to 45) for the city name |
+| `flat` | The flat picture as SVG: colours in `flat.look`, plus `back` and `landmarks`, which return SVG text. 840 wide, the ground line is `y = G`. Keep the top left (0 to 440 by 0 to 65) free for the title, and the top right (from 635, down to 45) for the city name. That goes for the sun, the moon and thin tips of towers too |
 
 A model is `(kit, x, y, z, W, h, i)`: the centre, the ground, the width, the height, and `i`, which every shape must pass on so that pointing at the day works. `W` is about 1.06 for one day and wider for a streak. The depth stays under 1.1, and the model must reach height `h`, which can be as low as 0.6 for `house`, 2.3 for `office`, 3.4 for `round`, 4.2 for `twin`, 5.1 for `cocoon` and 6 for `sky`.
 
@@ -92,11 +92,17 @@ In models and landmarks:
 - `pond(x, y, z, rx, rz, i)`, `bench(x, y, z, i)`, `flowers(x, y, z, w, d, i)`, `pool(a, b, c, d, colour, i)`: parts of a park. `pool` is one face of water.
 - From `app/parts.js`, with the kit as first argument: `tree` (round, cone, tall, flat, box), `palm`, `pine`, `gable`, `hip`, `balconies`, `strips` (bands of glass with some rooms lit at night), `tank`, `lit` (a box that shines at night), `lathe`, `parasol`, `hedge`, `path`, `basin`, `willow`, `banyan`, `bamboo`, `row` (repeats a drawing over the width of a streak), `piers` (upright ribs), `slabs` (floor edges), `flats` (a block of flats with balconies), `podium` (a lit ground floor), `sash` (rows of framed windows), `pavilion`, `rock`, `water`, `court`, `stall`, `stools`. Look there before drawing your own.
 
-Three mistakes that are easy to make:
+Mistakes that are easy to make:
 
 - A triangle drawn with `solid` repeats its third corner, `solid(a, b, c, c)`. With the first corner repeated it turns black.
 - A one-day `twin` leaves only about 0.42 for each tower. Take the number of ribs and windows from the width, or a narrow tower looks like a plank.
 - When a name from `parts.js` already exists in the theme, rename the import: `import { palm as palmTree } from '../parts.js'`.
+- The outermost ribs of `piers` hide the windows of the end walls. Pass a width about 0.04 smaller.
+- `gable(..., turn = true)` takes its width across the ridge.
+- `resize` keeps y = -1.2 as the ground. A model at size `s` that stands on the city ground (y = 0) must be drawn at y = -1.2 * (s - 1) / s. It does not move `lawn` and `pool`, so draw those outside of it.
+- `sail` makes a boat smaller near the ends of its path, so keep both ends out of the usual view.
+- Small ornaments on a roof (a finial, a pair of golden fish) look like toys when they are too large. Keep them true to size, even if you hardly see them.
+- When you are not sure of a detail, leave it out. A simple shape is better than a wrong one.
 
 Only in `landmarks` and `trees`:
 
