@@ -12,6 +12,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 | File | What it does |
 | --- | --- |
 | `app/page.js`, `app/page.css` | The page: intro, username, look, facts of the year, sharing |
+| `app/styles.js` | The pictures for the README side by side in "My GitHub year", loaded when that opens |
 | `app/github.js`, `app/data.js` | Reads public commits from GitHub's search, and turns them into days |
 | `app/city.js` | The 3D city, the camera and the drawing kit that every city uses |
 | `app/block.js`, `app/street.js` | The block of land with its soil, and the moving people and vehicles. `tools/hollow.cjs` checks that nobody can look inside the ground or a building, from any side |
@@ -38,7 +39,7 @@ Live at https://vuon9.github.io/streak-city/. The same code is also a GitHub Act
 npm install                 # once, only for the tools. The page needs nothing
 npm start                   # http://localhost:4321
 npm run check               # opens every city and difficult users, pictures land in shots/
-npm run check -- da-nang    # one city, or: users
+npm run check -- da-nang    # one city, or one part: users, mouse, styles, globe, walk, quick, panel, request, play
 npm run snap                # the snapshot test: what is gone, hidden or different since origin/main, with pictures of both in shots/snap/index.html
 npm run snap -- --ok da-nang   # the same, after you looked and all changes in that city are meant
 npm run cut -- da-nang      # lists what the edge of the block slices through
