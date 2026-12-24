@@ -276,7 +276,7 @@ export default {
     onMode((mode, c) => { lake.color.set(c.lake); mist.opacity = c.mist; mist.visible = c.mist > 0; });
     const oval = (x, z, rx, rz) => { for (const [q, y, m] of [[1.06, 0.07, std({ color: '#dfe6e4' })], [1, 0.1, lake]]) add(new THREE.CylinderGeometry(1, 1, 0.08, 40).scale(rx * q, 1, rz * q), m, x, y, z); };
     add(slab(20.4, 34.6, 4, 0.06), parkMat, 34, 0, 0.2); add(slab(9, 32, 3.4, 0.04), parkMat, -27.9, 0, 0);          // the park on the right, the old town on the left
-    add(slab(14.4, 55.6, 3, 1.17), parkMat, -43.9, -1.2, -10.2); add(slab(97, 8, 0.4, 1.17), parkMat, -3, -1.2, 28.6);   // the far banks of the Gombak and of the Klang
+    add(slab(17.4, 58.6, 3, 1.17), parkMat, -45.4, -1.2, -11.7); add(slab(97, 8, 0.4, 1.17), parkMat, -3, -1.2, 28.6);   // the far banks of the Gombak and of the Klang
     for (const [x, z, w, d] of [[2, 18.1, 50, 0.12], [-32.6, 0, 0.12, 24], [2, 24.5, 90, 0.12], [-36.6, -8, 0.12, 40]]) { box(x, -1.2, z, w, 1.24, d, '#cfd8d3'); const o = add(new THREE.PlaneGeometry(w + 0.7, d + 0.7).rotateX(-Math.PI / 2), mist, x, -1.02, z); o.receiveShadow = false; }   // stone river walls, blue light at night
 
     // the Petronas Twin Towers: an eight-pointed star with round lobes between the points, bands of steel on every floor
