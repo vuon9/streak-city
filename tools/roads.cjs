@@ -34,6 +34,6 @@ function find() {
 module.exports = { find };
 if (require.main === module) (async () => {
   const { browser, base, close } = await open();
-  for (const id of process.argv.slice(2)) { const p = await browser.newPage({ viewport: { width: 1200, height: 640 }, reducedMotion: 'reduce' }); await p.goto(`${base}/?time=day#${id}`); await p.waitForFunction(() => window.cityReady?.ready, null, { timeout: 60000 }); const bad = await p.evaluate(find); console.log(`${id}: ${bad.length ? `\n${bad.map((o) => `  ${o.text}`).join('\n')}` : 'every street is joined'}`); await p.close(); }
+  for (const id of process.argv.slice(2)) { const p = await browser.newPage({ viewport: { width: 1200, height: 640 }, reducedMotion: 'reduce' }); await p.goto(`${base}/#${id}`); await p.waitForFunction(() => window.cityReady?.ready, null, { timeout: 60000 }); await p.evaluate(() => citySet('time', 'day')); await p.waitForFunction(() => cityReady.ready); const bad = await p.evaluate(find); console.log(`${id}: ${bad.length ? `\n${bad.map((o) => `  ${o.text}`).join('\n')}` : 'every street is joined'}`); await p.close(); }
   await close();
 })().catch((e) => { console.error(e.message); process.exit(1); });

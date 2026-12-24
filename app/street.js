@@ -21,6 +21,9 @@ const KINDS = {
 };
 KINDS.cone = [...KINDS.person.slice(0, 4), 'cone'];          // a non la, the Vietnamese leaf hat
 KINDS.parasol = [[0, 0, 0, 0.13, 0.26, 0.1, '#fff'], [0, 0.26, 0, 0.08, 0.08, 0.08, SKIN], 'parasol'];
+// skin tones from light to dark, and the part of them that a city mixes: [first, how many]. A city of another country mixes all of them
+const TONES = ['#f0c8a6', '#e8b48e', '#d9a17a', '#c48a62', '#ab724c', '#8f5c3c', '#74482f', '#5b3826'];
+const MIX = { 'China, Hong Kong, Japan, South Korea, Taiwan': [0, 4], 'Argentina, Iran, Russia, Türkiye': [0, 5], 'Colombia, Egypt, Indonesia, Malaysia, Mexico, Philippines, Thailand, Vietnam': [1, 5], 'Bangladesh, India, Pakistan': [2, 5], 'DR Congo, Nigeria': [5, 3] };
 const SLOW = { bus: 1, tuktuk: 1, jeepney: 1, tricycle: 0.8, tallbus: 1, van: 1, car: 1, taxi: 1, scooter: 1.25, bicycle: 0.6, cyclo: 0.45, rickshaw: 0.4, person: 0.17, cone: 0.17, parasol: 0.13 };
 const WALKS = ['person', 'cone', 'parasol'], NARROW = ['tricycle', 'scooter', 'bicycle', 'cyclo', 'rickshaw'];
 
@@ -63,8 +66,9 @@ export function street(scene, theme, blocks, half, outer, loop, ground) {  // bl
   }
   lane(expand(set.ring, () => true), 0, 0, outer, 1.15, 0.9, -dir); lane(expand(set.loop, () => true), 0, 0, loop, 0, loop[2], dir);
   const body = new THREE.MeshLambertMaterial({ vertexColors: true });
-  // only the white parts take the paint, so skin, tyres and leaf hats keep their own colour
-  body.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <color_vertex>', 'vColor = color; if (min(color.r, min(color.g, color.b)) > 0.99) vColor *= instanceColor;'); };
+  // only the white parts take the paint, so tyres and leaf hats keep their own colour. Skin takes one of the tones, person after person
+  const [first, n] = Object.entries(MIX).find(([k]) => k.split(', ').includes(theme.country))?.[1] ?? [0, TONES.length], vec = (c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`;
+  body.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <color_vertex>', `vColor = color; if (min(color.r, min(color.g, color.b)) > 0.99) vColor *= instanceColor; vec3 tones[${n}] = vec3[](${TONES.slice(first, first + n).map(vec)}); if (distance(color, ${vec(SKIN)}) < 0.001) vColor = tones[(gl_InstanceID * 7 + gl_InstanceID / ${n}) % ${n}];`); }; body.customProgramCacheKey = () => `${first} ${n}`;
   const lamp = new THREE.MeshBasicMaterial({ vertexColors: true }), o = new THREE.Object3D(), p = {}, NEAR = 0.3, tint = new THREE.Color();
   o.rotation.order = 'YXZ'; const meshes = Object.entries(all).map(([kind, list]) => { const m = new THREE.InstancedMesh(shape(KINDS[kind]), [body, lamp], list.length); m.frustumCulled = false; m.receiveShadow = true; list.forEach((e, i) => m.setColorAt(i, tint.set(pick(paint[kind] ?? (WALKS.includes(kind) ? paint.person : paint.car))))); scene.add(m); return [kind, m, list]; });
   const where = (e, t) => { onLoop(p, e.A, e.B, e.r, e.s + e.d * e.v * t); return { x: e.cx + p.x, y: 0.04 + ground(e.cx + p.x, e.cz + p.z), z: e.cz + p.z, a: p.a + (e.d < 0 ? Math.PI : 0) }; };   // a: the way it drives
