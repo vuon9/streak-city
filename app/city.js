@@ -276,6 +276,7 @@ export function lineup(el, mode, colors, theme, look, parks) {  // parks: the gr
 }
 
 /* ---------- scene ---------- */
+let beat = 1000 / 60;                                     // milliseconds between two refreshes of the screen, measured while the page runs
 let renderer;                                              // one for the whole visit, so a rebuild keeps its compiled shaders
 /* ---------- the beach ---------- */
 const R = 6, BEACH = 5, DROP = 1.4;                          // the round corners of the coast, and how far the sand slopes out
@@ -460,7 +461,8 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   function setView(v) { if (foot) exit(); view = v; pin = null; cur.mid = 0; place(from(v)); if (side(v) === 'tall') ctl.autoRotate = false; stay(); lift(); if (v === 'above') ctl.autoRotate = false; ask(); }
 
   // Every control changes `want`, and each frame brings the camera a share of the way there. The share depends on the time that passed, so the city moves evenly however often the mouse reports.
-  const SOFT = 60, want = { r: 1, up: 1, turn: 0, t: new THREE.Vector3(), mid: 0 }; let cur = { ...want }, moving = false, pin = null;   // SOFT: milliseconds; pin: the picked place, and up to which zoom it stays the centre; mid: 1 puts the target in the exact middle of the picture, 0 a little below it, so the sky shows
+  const SOFT = 60, HAND = 40, want = { r: 1, up: 1, turn: 0, t: new THREE.Vector3(), mid: 0 }; let cur = { ...want }, moving = false, pin = null;   // SOFT: milliseconds; HAND: the same for turning, which also starts gently; pin: the picked place, and up to which zoom it stays the centre; mid: 1 puts the target in the exact middle of the picture, 0 a little below it, so the sky shows
+  const speed = { up: 0, turn: 0 };                        // of the turning, per millisecond
   let coming = 0;                                          // 1 when a new city turns into place, 0 once it is there
   const overhead = () => new THREE.Vector3().setFromSphericalCoords(cur.r, cur.up, cur.turn).add(ctl.target);   // where the camera in the sky belongs
   // foot: the person who walks, see walk.js. Until they leave, the camera belongs to them, and home keeps its place in the sky.
@@ -469,13 +471,14 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
   function exit() { foot = null; cam.fov = 40; cam.near = 1; cam.position.copy(home); cam.lookAt(ctl.target); lift(); near(); ask(); }
   function fromSky(fn) { if (!foot) return fn(); const w = foot; exit(); const out = fn(); enter(w); return out; }   // does something with the camera in the sky while a person walks
   const zoom = () => cur.r / reach, near = () => host.parentElement.classList.toggle('near', !!foot || zoom() < 0.6);   // the title makes way for the city
-  function stay() { const v = cam.position.clone().sub(ctl.target), r = v.length(); slid = false; coming = 0; cur = { r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z), mid: cur.mid }; Object.assign(want, cur, { mid: pin ? cur.mid : 0 }); want.t.copy(ctl.target); moving = want.mid !== cur.mid; cam.lookAt(ctl.target); near(); }   // the camera was put somewhere, so it stays there
+  function stay() { const v = cam.position.clone().sub(ctl.target), r = v.length(); slid = false; coming = 0; cur = { r, up: Math.acos(v.y / r), turn: Math.atan2(v.x, v.z), mid: cur.mid }; Object.assign(want, cur, { mid: pin ? cur.mid : 0 }); want.t.copy(ctl.target); speed.up = speed.turn = 0; moving = want.mid !== cur.mid; cam.lookAt(ctl.target); near(); }   // the camera was put somewhere, so it stays there
   function move(dt) {
     if (ctl.autoRotate) want.turn = cur.turn += dt * 0.000026; else if (!moving && !coming) return;
     const k = still ? 1 : 1 - Math.exp(-dt / SOFT), r = cur.r * (want.r / cur.r) ** k, far = want.r - cur.r;
     ctl.target.lerp(want.t, Math.abs(far) > 1e-6 ? (r - cur.r) / far : k);   // in step with the distance, so the place under the mouse stays under the mouse
-    const mid = cur.mid; cur.r = r; for (const i of ['up', 'turn', 'mid']) cur[i] += (want[i] - cur[i]) * k;
-    if (Math.abs(want.r / cur.r - 1) + Math.abs(want.up - cur.up) + Math.abs(want.turn - cur.turn) + Math.abs(want.mid - cur.mid) + ctl.target.distanceTo(want.t) / cur.r < 1e-4) { const { t, ...rest } = want; cur = rest; ctl.target.copy(t); moving = false; if (slid && !held) centre(); }
+    const mid = cur.mid; cur.r = r; cur.mid += (want.mid - cur.mid) * k;
+    for (const i of ['up', 'turn']) { const left = cur[i] - want[i], push = (speed[i] + left / HAND) * dt, fade = still ? 0 : Math.exp(-dt / HAND); cur[i] = want[i] + (left + push) * fade; speed[i] = (speed[i] - push / HAND) * fade; }   // a soft spring: a jump of the mouse becomes a turn that speeds up and slows down
+    if (Math.abs(want.r / cur.r - 1) + Math.abs(want.up - cur.up) + Math.abs(want.turn - cur.turn) + Math.abs(want.mid - cur.mid) + (Math.abs(speed.up) + Math.abs(speed.turn)) * HAND + ctl.target.distanceTo(want.t) / cur.r < 1e-4) { const { t, ...rest } = want; cur = rest; ctl.target.copy(t); moving = false; if (slid && !held) centre(); }
     coming = Math.max(0, coming - dt / 1500); const c = coming ** 3;
     cam.position.setFromSphericalCoords(cur.r * (1 + 0.2 * c), cur.up, cur.turn - 0.6 * c).add(ctl.target); cam.lookAt(ctl.target); if (cur.mid !== mid) lift(); near();
   }
@@ -559,10 +562,15 @@ export function start(host, onPick, days, merge, theme, look, onReady) {
     eye.quaternion.copy(cam.quaternion).premultiply(spin.setFromAxisAngle(up, (0.2 - az + 0.35 * Math.sin(off)) * (1 - (foot?.k ?? 0)))); const close = foot ? cam.near : free(); cam.near = 1; cam.updateProjectionMatrix(); eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrixInverse.copy(cam.projectionMatrixInverse); cam.near = close; cam.updateProjectionMatrix();   // the background turns a little, as far things do; for a person on the street it turns fully
     renderer.render(sky, eye); renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = true; flags.move();
   }
-  let on = false, raf = 0, ready = false, gone = false, once = 0, born = 99, last = 0, slow = 0;
+  let on = false, raf = 0, ready = false, gone = false, once = 0, born = 99, last = 0, slow = 0, called = 0, gaps = [];
+  // About 60 drawings a second, at an even pace. A screen that refreshes 200 times a second would keep the graphics card busy all the time, and then the mouse reports late and the city moves in jumps.
+  function early(ms) {
+    if (ms > called && gaps.push(ms - called) === 30) { beat = Math.max(3, gaps.sort((a, b) => a - b)[2]); gaps = []; } called = ms;
+    return ms - last < (Math.max(1, Math.floor(1000 / 60 / beat + 0.2)) - 0.5) * beat;
+  }
   function ask() { if (!on && !once) once = requestAnimationFrame(() => { once = 0; if (ready) draw(); }); }   // several changes, one drawing
   function tick(ms) {
-    raf = requestAnimationFrame(tick); if (!ready) return; const dt = Math.min(Math.max(ms - last, 0), 100); last = ms;
+    raf = requestAnimationFrame(tick); if (!ready || early(ms)) return; const dt = Math.min(Math.max(ms - last, 0), 100); last = ms;
     if (born < RISE + 0.1) { born += dt / 1000; grow.value = born; renderer.shadowMap.needsUpdate = true; }
     else if (renderer.getPixelRatio() > 1) { slow += (dt - slow) * 0.03; if (slow > 24) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); } }   // a slow computer gets fewer pixels, not fewer frames
     if (!still) { time.value = ms / 1000; clouds.position.x = Math.sin(ms / 90000) * 40; ahead += (dt / 1000) * (foot?.hurry ?? 0); trains(ms / 1000 + ahead); blink.material.opacity = born < RISE ? 0 : pulse(ms / 1000); } else if (foot?.riding) trains(clock + (dt / 1000) * (1 + foot.hurry)); if (foot) { foot.step(dt); lift(); } else move(dt); draw();
