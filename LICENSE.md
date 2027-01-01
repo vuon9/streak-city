@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 Vuong (https://github.com/vuon9)
+Required Notice: Copyright 2026-2027 Vuong (https://github.com/vuon9)
 
 # PolyForm Shield License 1.0.0
 
